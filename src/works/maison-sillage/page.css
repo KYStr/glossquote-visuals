@@ -1,0 +1,462 @@
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/liquid-geist.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Plex Mono";
+  src: url("/fonts/prism-plex-mono.ttf") format("truetype");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  --alabaster: #f7f3ec;
+  --travertine: #ece4d7;
+  --porcelain: #fcfaf5;
+  --espresso: #1b1612;
+  --umber: #5e5045;
+  --amber: #a34e18;
+  --amber-deep: #7f390e;
+  --sage: #254334;
+  --hairline: rgba(27, 22, 18, 0.14);
+  --hairline-strong: rgba(27, 22, 18, 0.28);
+  --serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --sans: "Geist", system-ui, sans-serif;
+  --mono: "Plex Mono", ui-monospace, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--alabaster);
+  color: var(--espresso);
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+
+.skip {
+  position: absolute; left: -9999px; top: 0;
+  background: var(--espresso); color: var(--porcelain); padding: 0.75rem 1.25rem; z-index: 90;
+}
+.skip:focus { left: 1rem; top: 1rem; }
+
+.container { width: min(1300px, calc(100% - 2.5rem)); margin-inline: auto; }
+
+/* TOP BOUTIQUE MASTHEAD */
+.boutique-bar {
+  background: var(--porcelain);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.mast {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 0.75rem 1.5rem; padding: 1rem 0;
+}
+
+.wordmark {
+  display: inline-flex; align-items: center; gap: 0.7rem;
+  text-decoration: none; font-family: var(--serif);
+  font-size: 1.15rem; letter-spacing: 0.15em; text-transform: uppercase; min-height: 44px;
+}
+
+.seal-dot {
+  width: 18px; height: 18px; border-radius: 999px; flex-shrink: 0;
+  border: 1.5px solid var(--amber); display: inline-grid; place-items: center;
+}
+.seal-dot::after { content: ""; width: 7px; height: 7px; border-radius: 999px; background: var(--amber); }
+
+.mast nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1.45rem; }
+.mast nav a {
+  text-decoration: none; font-size: 0.84rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--umber); min-height: 44px; display: inline-flex; align-items: center;
+}
+.mast nav a:hover { color: var(--espresso); }
+.mast nav a[hreflang] {
+  font-family: var(--mono); font-size: 0.76rem; padding: 0.25rem 0.7rem;
+  border: 1px solid var(--hairline-strong); border-radius: 999px; color: var(--espresso);
+}
+
+.bag-pill {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  min-height: 44px; padding: 0.35rem 0.95rem;
+  background: var(--espresso); color: var(--porcelain) !important;
+  font-family: var(--mono); font-size: 0.76rem !important; letter-spacing: 0.08em;
+  text-decoration: none;
+}
+.bag-pill:hover { background: var(--amber-deep); }
+
+/* ACT I — SUNLIT PARFUMS GALLERY HERO */
+.hero-band {
+  padding: clamp(2.25rem, 5vh, 4.25rem) 0 clamp(2.75rem, 6vh, 4.75rem);
+  background: linear-gradient(180deg, var(--porcelain) 0%, var(--alabaster) 100%);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(1.75rem, 4vw, 3.75rem);
+  align-items: center;
+}
+
+.hero-copy { display: flex; flex-direction: column; gap: 1.2rem; }
+
+.hero-eyebrow {
+  margin: 0; font-family: var(--mono); font-size: 0.74rem;
+  letter-spacing: 0.15em; text-transform: uppercase; color: var(--amber-deep);
+}
+
+.hero-title {
+  margin: 0; font-family: var(--serif);
+  font-size: clamp(2.45rem, 5vw, 4.35rem); font-weight: 400; line-height: 1.08;
+  letter-spacing: -0.015em; max-width: 14ch; color: var(--espresso);
+}
+
+.hero-lead { margin: 0; color: var(--umber); font-size: 1rem; max-width: 44ch; }
+
+.hero-cta-row { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; }
+
+.btn-atelier {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 48px; padding: 0.72rem 1.55rem; text-decoration: none;
+  font-size: 0.84rem; letter-spacing: 0.11em; text-transform: uppercase; font-weight: 600;
+  border: 1px solid transparent; cursor: pointer;
+}
+.btn-atelier.ink { background: var(--espresso); color: var(--porcelain); }
+.btn-atelier.ink:hover { background: var(--amber-deep); }
+.btn-atelier.outline { background: transparent; border-color: var(--hairline-strong); color: var(--espresso); }
+.btn-atelier.outline:hover { border-color: var(--amber-deep); color: var(--amber-deep); }
+
+.edition-dock {
+  display: flex; flex-wrap: wrap; align-items: stretch; gap: 0.55rem;
+  padding-top: 1.1rem; border-top: 1px solid var(--hairline);
+}
+
+.edition-switch {
+  border: 0; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem;
+  flex: 1 1 320px;
+}
+
+.edition-pill {
+  display: flex; flex-direction: column; justify-content: center;
+  min-height: 54px; padding: 0.45rem 0.75rem;
+  background: var(--porcelain); border: 1px solid var(--hairline); cursor: pointer;
+}
+.edition-pill strong { font-family: var(--serif); font-size: 0.88rem; font-weight: 500; color: var(--espresso); line-height: 1.25; }
+.edition-pill span { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.08em; color: var(--umber); margin-top: 0.12rem; }
+.edition-pill:has(input:checked) { border-color: var(--amber); background: var(--travertine); }
+.edition-pill input { position: absolute; opacity: 0; pointer-events: none; }
+
+.pause-btn {
+  min-height: 54px; min-width: 72px; padding: 0.45rem 0.9rem;
+  background: var(--porcelain); border: 1px solid var(--hairline); color: var(--espresso);
+  font: 500 0.76rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
+}
+.pause-btn:hover { border-color: var(--amber); color: var(--amber-deep); }
+.pause-btn[hidden] { display: none; }
+
+.niche-frame {
+  border: 1px solid var(--hairline-strong);
+  background: var(--porcelain);
+  padding: 0.65rem;
+  box-shadow: 0 22px 48px rgba(27, 22, 18, 0.08);
+}
+
+.flacon-stage {
+  position: relative; aspect-ratio: 16 / 10; width: 100%; overflow: hidden; background: var(--travertine);
+}
+.flacon-stage img, .flacon-stage canvas {
+  position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: cover;
+}
+.flacon-stage canvas { opacity: 0; transition: opacity 380ms ease; }
+.flacon-stage[data-rendered] canvas { opacity: 1; }
+.flacon-stage[data-rendered] img { opacity: 0; }
+
+.batch-plate {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.4rem 1rem;
+  padding: 0.65rem 0.35rem 0.1rem;
+  font-family: var(--mono); font-size: 0.73rem; letter-spacing: 0.09em; color: var(--umber);
+}
+.batch-plate strong { color: var(--espresso); font-weight: 600; }
+.static-note { margin: 0; font-size: 0.84rem; color: var(--umber); }
+
+/* ACT II — OLFACTORY PYRAMID & EXTRACTION CREDENTIALS */
+.craft-band {
+  padding: clamp(3rem, 6vw, 5rem) 0;
+  background: var(--travertine);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.metrics-strip {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem;
+  margin-bottom: clamp(2rem, 4vw, 3.25rem);
+}
+
+.metric-tile {
+  background: var(--porcelain); border: 1px solid var(--hairline); padding: 1.15rem 1.25rem;
+}
+.metric-tile strong {
+  display: block; font-family: var(--serif); font-size: clamp(1.55rem, 2.6vw, 2.15rem);
+  font-weight: 400; color: var(--amber-deep); line-height: 1.15; margin-bottom: 0.25rem;
+}
+.metric-tile span { font-size: 0.85rem; color: var(--umber); }
+
+.pyramid-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem;
+}
+.pyramid-card {
+  background: var(--porcelain); border: 1px solid var(--hairline); padding: 1.35rem;
+}
+.pyramid-card h3 { margin: 0 0 0.25rem; font-family: var(--serif); font-size: 1.22rem; font-weight: 500; }
+.pyramid-family { margin: 0 0 1rem; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.1em; color: var(--amber-deep); text-transform: uppercase; }
+.notes-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hairline); }
+.notes-list li {
+  display: flex; justify-content: space-between; gap: 0.75rem;
+  padding: 0.5rem 0; border-bottom: 1px solid var(--hairline); font-size: 0.88rem;
+}
+.notes-list strong { font-family: var(--mono); font-size: 0.72rem; color: var(--umber); white-space: nowrap; }
+.notes-list span { text-align: right; color: var(--espresso); }
+
+/* ACT III — SIGNATURE BOUTIQUE SHELF */
+.shelf-band {
+  padding: clamp(4rem, 7.5vw, 6.5rem) 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.section-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem 2rem;
+  margin-bottom: clamp(2rem, 4vw, 3.25rem);
+}
+.section-kicker {
+  margin: 0 0 0.4rem; font-family: var(--mono); font-size: 0.74rem;
+  letter-spacing: 0.16em; text-transform: uppercase; color: var(--amber-deep);
+}
+.section-head h2 {
+  margin: 0; font-family: var(--serif);
+  font-size: clamp(1.9rem, 3.5vw, 2.95rem); font-weight: 400; line-height: 1.15;
+}
+.section-head p { margin: 0; color: var(--umber); max-width: 46ch; }
+
+.product-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.scent-card {
+  display: flex; flex-direction: column;
+  background: var(--porcelain); border: 1px solid var(--hairline);
+}
+
+.scent-media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--hairline); }
+.scent-media img { width: 100%; height: 100%; object-fit: cover; }
+.scent-tag {
+  position: absolute; left: 0.85rem; top: 0.85rem; padding: 0.22rem 0.6rem;
+  background: rgba(252, 250, 245, 0.92); border: 1px solid var(--hairline);
+  font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.1em; color: var(--espresso);
+}
+
+.scent-body { padding: 1.35rem; display: flex; flex-direction: column; flex: 1; }
+.scent-body h3 { margin: 0 0 0.25rem; font-family: var(--serif); font-size: 1.35rem; font-weight: 500; }
+.scent-suit { margin: 0 0 0.75rem; font-size: 0.84rem; color: var(--amber-deep); }
+.scent-desc { margin: 0 0 1.15rem; font-size: 0.92rem; color: var(--umber); }
+
+.size-fieldset {
+  border: 0; margin: 0 0 1rem; padding: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem;
+}
+.size-pill {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 48px; padding: 0.4rem 0.55rem;
+  border: 1px solid var(--hairline); background: var(--alabaster); cursor: pointer; text-align: center;
+}
+.size-pill strong { font-family: var(--mono); font-size: 0.8rem; color: var(--espresso); }
+.size-pill span { font-family: var(--mono); font-size: 0.72rem; color: var(--umber); }
+.size-pill:has(input:checked) { border-color: var(--espresso); background: var(--travertine); }
+.size-pill input { position: absolute; opacity: 0; pointer-events: none; }
+
+.scent-body .btn-atelier { width: 100%; margin-top: auto; }
+
+/* DISCOVERY COFFRET BANNER */
+.coffret-banner {
+  display: grid; grid-template-columns: minmax(0, 1.35fr) auto;
+  gap: 1.25rem 2rem; align-items: center;
+  padding: clamp(1.35rem, 3vw, 2.1rem);
+  background: var(--espresso); color: var(--porcelain);
+}
+.coffret-banner .section-kicker { color: #e2b887; }
+.coffret-banner h3 { margin: 0 0 0.35rem; font-family: var(--serif); font-size: clamp(1.35rem, 2.4vw, 1.85rem); font-weight: 400; }
+.coffret-banner p { margin: 0; color: rgba(252, 250, 245, 0.78); font-size: 0.94rem; max-width: 58ch; }
+.coffret-cta { display: flex; flex-direction: column; align-items: flex-end; gap: 0.55rem; }
+.coffret-price { font-family: var(--mono); font-size: 1.1rem; color: #f0cca0; }
+.btn-coffret {
+  min-height: 48px; padding: 0.7rem 1.45rem; background: #e2b887; color: var(--espresso);
+  border: 0; font-size: 0.84rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; cursor: pointer;
+}
+.btn-coffret:hover { background: #f2cfa6; }
+
+/* ACT IV — INTERACTIVE BOUTIQUE BAG & GIFT ENGRAVING */
+.bag-band {
+  padding: clamp(4rem, 8vw, 6.75rem) 0;
+  background: var(--travertine);
+}
+
+.bag-grid {
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.85fr);
+  gap: clamp(1.75rem, 4vw, 3.5rem); align-items: start;
+}
+
+.bag-builder { display: flex; flex-direction: column; gap: 1.65rem; }
+
+.bag-panel {
+  background: var(--porcelain); border: 1px solid var(--hairline); padding: 1.35rem;
+}
+.bag-panel-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding-bottom: 0.85rem; border-bottom: 1px solid var(--hairline); margin-bottom: 0.9rem;
+}
+.bag-panel-head h3 { margin: 0; font-family: var(--serif); font-size: 1.22rem; font-weight: 500; }
+.bag-panel-head span { font-family: var(--mono); font-size: 0.76rem; color: var(--umber); }
+
+.bag-list { list-style: none; margin: 0; padding: 0; }
+.bag-item {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem 1.25rem; align-items: center;
+  padding: 0.85rem 0; border-bottom: 1px solid var(--hairline);
+}
+.bag-item:last-child { border-bottom: 0; padding-bottom: 0; }
+.bag-item-title { margin: 0; font-weight: 600; font-size: 0.96rem; }
+.bag-item-sub { margin: 0.15rem 0 0; font-family: var(--mono); font-size: 0.76rem; color: var(--umber); }
+
+.qty-controls { display: flex; align-items: center; gap: 0.45rem; }
+.qty-btn {
+  min-width: 44px; min-height: 44px; border: 1px solid var(--hairline-strong);
+  background: var(--alabaster); color: var(--espresso);
+  font-family: var(--mono); font-size: 1rem; cursor: pointer;
+}
+.qty-btn:hover { border-color: var(--espresso); background: var(--travertine); }
+.qty-val { min-width: 2rem; text-align: center; font-family: var(--mono); font-size: 0.9rem; font-weight: 600; }
+.remove-btn {
+  min-height: 44px; padding: 0 0.65rem; border: 0; background: transparent;
+  color: var(--umber); font-size: 0.78rem; text-decoration: underline; cursor: pointer;
+}
+.remove-btn:hover { color: var(--amber-deep); }
+.bag-empty { margin: 0.5rem 0; font-size: 0.92rem; color: var(--umber); }
+
+.choice-group { border: 0; margin: 0; padding: 0; }
+.choice-group legend {
+  font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--amber-deep); margin-bottom: 0.75rem; padding: 0;
+}
+
+.ribbon-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.65rem; }
+.ribbon-pill {
+  display: flex; flex-direction: column; justify-content: center;
+  min-height: 54px; padding: 0.6rem 0.85rem;
+  border: 1px solid var(--hairline); background: var(--porcelain); cursor: pointer;
+}
+.ribbon-pill strong { font-size: 0.88rem; color: var(--espresso); }
+.ribbon-pill span { font-family: var(--mono); font-size: 0.72rem; color: var(--umber); }
+.ribbon-pill:has(input:checked) { border-color: var(--espresso); background: var(--alabaster); }
+.ribbon-pill input { position: absolute; opacity: 0; pointer-events: none; }
+
+.gift-fields { display: grid; grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr); gap: 1rem; }
+.text-field label {
+  display: block; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--amber-deep); margin-bottom: 0.5rem;
+}
+.text-field input, .text-field textarea {
+  width: 100%; max-width: 100%; min-width: 0;
+  padding: 0.75rem 0.9rem; background: var(--porcelain);
+  border: 1px solid var(--hairline-strong); color: var(--espresso); font: inherit;
+}
+.text-field textarea { resize: vertical; }
+
+.summary-card {
+  background: var(--porcelain); border: 1px solid var(--espresso);
+  padding: clamp(1.4rem, 3vw, 2.1rem);
+}
+.summary-kicker {
+  margin: 0 0 0.45rem; font-family: var(--mono); font-size: 0.72rem;
+  letter-spacing: 0.15em; text-transform: uppercase; color: var(--amber-deep);
+}
+.summary-card h3 { margin: 0 0 0.9rem; font-family: var(--serif); font-size: 1.5rem; font-weight: 400; }
+
+.shipping-meter {
+  padding: 0.75rem 0.9rem; margin-bottom: 1.15rem;
+  background: var(--alabaster); border: 1px solid var(--hairline);
+  font-size: 0.84rem; color: var(--espresso);
+}
+.shipping-meter[data-unlocked="true"] {
+  border-color: var(--sage); background: #edf3ef; color: var(--sage); font-weight: 600;
+}
+
+.summary-dl { margin: 0; }
+.summary-row {
+  display: flex; justify-content: space-between; gap: 1rem;
+  padding: 0.65rem 0; border-top: 1px solid var(--hairline); font-size: 0.9rem;
+}
+.summary-row dt { color: var(--umber); }
+.summary-row dd { margin: 0; font-family: var(--mono); color: var(--espresso); text-align: right; }
+
+.summary-total {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+  padding: 1rem 0; border-top: 1.5px solid var(--espresso); border-bottom: 1px solid var(--hairline);
+  margin: 0.45rem 0 1.25rem;
+}
+.summary-total span { font-size: 0.9rem; font-weight: 600; }
+.summary-total strong { font-family: var(--mono); font-size: 1.45rem; color: var(--espresso); }
+
+.summary-card .btn-atelier.ink { width: 100%; }
+.bag-feedback { margin: 0.75rem 0 0; font-size: 0.85rem; color: var(--sage); min-height: 1.4em; font-weight: 500; }
+.bag-notice { margin: 0.7rem 0 0; font-size: 0.78rem; color: var(--umber); }
+
+.site-footer {
+  background: var(--espresso); color: rgba(252, 250, 245, 0.74);
+  padding: 1.85rem 0 2.75rem; font-family: var(--mono); font-size: 0.78rem;
+}
+.footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 1.5rem; }
+
+@media (max-width: 1080px) {
+  .hero-grid, .bag-grid, .gift-fields, .coffret-banner { grid-template-columns: minmax(0, 1fr); }
+  .coffret-cta { align-items: flex-start; }
+  .metrics-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pyramid-grid, .product-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .container { width: min(1300px, calc(100% - 1.5rem)); }
+  .hero-band { padding: 1.35rem 0 1.85rem; }
+  .metrics-strip, .ribbon-grid { grid-template-columns: minmax(0, 1fr); }
+  .edition-switch { width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .edition-pill { min-width: 0; padding: 0.4rem 0.45rem; }
+  .edition-pill strong { font-size: 0.78rem; }
+  .edition-pill span { font-size: 0.64rem; }
+  .flacon-stage { aspect-ratio: 16 / 9; }
+  .bag-item { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 360px) {
+  .mast { padding: 0.6rem 0; gap: 0.35rem 0.75rem; }
+  .mast nav { gap: 0.25rem 0.75rem; }
+  .hero-band { padding: 1rem 0 1.35rem; }
+  .hero-copy { gap: 0.75rem; }
+  .hero-title { font-size: clamp(1.75rem, 8.8vw, 2.25rem); }
+  .hero-lead { font-size: 0.88rem; }
+  .niche-frame { padding: 0.4rem; }
+  .flacon-stage { max-height: 148px; }
+  .batch-plate { font-size: 0.68rem; }
+}
