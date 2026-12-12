@@ -1,6 +1,6 @@
 # GlossQuote Studio 商業系統試用版
 
-服務已在 VPS 內部驗證。預定網址 demo.glossquote.com 尚待 DNS 核對，請先使用下方的本機啟動方式。
+[線上作品集](https://demo.glossquote.com/) · [建立試用團隊](https://demo.glossquote.com/team/#register) · [第二台裝置登入](https://demo.glossquote.com/team/#login)
 
 ## 用兩台裝置試一次
 

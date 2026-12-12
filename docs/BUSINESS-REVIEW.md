@@ -2,6 +2,23 @@
 
 [發行程式版本 af87937](https://github.com/KYStr/glossquote-visuals/commit/af879374bd0ea835d7a14701d020c498a0a48eea) · [團隊操作與試用範圍](../systems/README.md) · [部署與還原](../systems/ops/README.md)
 
+## 2026-12-13 公開網址驗收
+
+[線上作品集](https://demo.glossquote.com/) 和 [團隊登入](https://demo.glossquote.com/team/) 已上線。此站以一個公開網域提供六套獨立系統，新增案例可沿用分路徑的架構。
+
+| 作品 | 線上入口 |
+| --- | --- |
+| 炭町 | [點餐與廚房](https://demo.glossquote.com/ember/) |
+| 合庫 | [進銷存](https://demo.glossquote.com/stockroom/) |
+| 留白髮所 | [預約與排班](https://demo.glossquote.com/bloom/) |
+| 巡修 | [到府派工](https://demo.glossquote.com/relay/) |
+| 土日陶所 | [課程與名冊](https://demo.glossquote.com/kiln/) |
+| 映樣 | [報價與合約](https://demo.glossquote.com/proof/) |
+
+經外部 HTTPS 連線以隔離的 Chrome 驗證首頁、團隊帳號頁與六套系統。1440px 繁中及 390px 英文共 16 組，入口 HTML 均與發行版一致。未見橫向溢出、頁面例外、HTTP 錯誤或第三方請求。手機使用瀏覽器模擬。
+
+在炭町以獨立帳號送出 12 桌的兩份海鹽串燒。廚房及負責人頁面無須重載即可收到訂單，同事接單、出餐後顧客看到已出餐，重開仍保留。收銀 API 核對 NT$640 收 NT$1,000 找 NT$360，並核對防止重複結帳、同店不同顧客和不同團隊的資料隔離、權限及成員撤銷。已移除該輪合成團隊與成員。其餘五件的完整操作驗收在下列本機與資料庫環境完成。
+
 ## 驗收範圍
 
 本次擴充 B01–B06，同步更新首頁、登入與六個管理端。品牌畫廊獨立運作。每件由原製作對話開發，整合者另跑共同測試。支援個人試玩與分開登入的團隊試用，資料互相隔離。客戶端在頁面可見時每三秒檢查更新。
