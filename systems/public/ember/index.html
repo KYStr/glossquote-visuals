@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f2e8">
+  <meta name="robots" content="noindex">
+  <title>炭町｜炭火小食堂 · Sumimachi</title>
+  <link rel="icon" href="seal.svg">
+  <link rel="stylesheet" href="menu.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <header id="mast">
+    <div class="wrap top">
+      <div class="identity">
+        <img src="seal.svg" width="54" height="54" alt="">
+        <h1>炭町</h1>
+        <div class="signature"><strong id="tagline">炭火小食堂</strong><small>SUMIMACHI</small></div>
+      </div>
+      <nav id="views" aria-label="切換畫面"></nav>
+      <div class="utility">
+        <span id="trial">試用版</span>
+        <a href="/" id="back">← 作品集</a>
+      </div>
+    </div>
+  </header>
+  <main class="wrap" id="app" tabindex="-1">
+    <p class="loading">炭火串燒盛合 · NT$ 320</p>
+    <noscript><p>請啟用 JavaScript 試用點餐。 Enable JavaScript to try the menu.</p>
+    <img class="fallback" src="moriawase.webp" alt="炭火串燒盛合 · Charcoal skewer platter"></noscript>
+  </main>
+  <dialog id="basket" aria-labelledby="receipt-title"></dialog>
+  <dialog id="dish" aria-labelledby="dish-title"></dialog>
+  <div class="notice" id="notice" role="status" aria-live="polite"></div>
+</body>
+</html>

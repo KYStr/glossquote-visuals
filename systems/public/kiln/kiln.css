@@ -1,0 +1,530 @@
+:root {
+  color-scheme: light;
+  --paper: #faf7f1;
+  --ink: #352c25;
+  --clay: #a54427;
+  --deep: #80331e;
+  --tint: #f2e5dc;
+  --soft: #71645a;
+  --line: #dcd2c6;
+  --leaf: #47614a;
+  --serif: Georgia, 'Times New Roman', 'Noto Serif TC', 'Songti TC', PMingLiU, serif;
+  --sans: 'Segoe UI', 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: anywhere;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  opacity: .065;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.9' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+}
+h1, h2, h3, p, ul { margin: 0 }
+h1, h2, h3, .course-name {
+  font-family: var(--serif);
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: .045em;
+  text-wrap: balance;
+}
+h2 { font-size: clamp(1.25rem, 1.75vw, 1.62rem) }
+h3 { font-size: 1.17rem }
+:lang(en):is(h1,h2,h3,.course-name) { letter-spacing: -.02em; font-weight: 500 }
+input, button { font: inherit; color: inherit; border-radius: 0 }
+button, a, summary {
+  transition: color .18s, background-color .18s, border-color .18s;
+  -webkit-tap-highlight-color: #a5442718;
+  touch-action: manipulation;
+  cursor: pointer;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
+}
+a, button, .seat-tag, .badge, .section-note, .roster-seats {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  justify-content: center;
+}
+button { border: 0; padding: 0; background: none }
+button:disabled { cursor: default; opacity: .42 }
+:focus-visible { outline: 3px solid #ae512e; outline-offset: 3px }
+[tabindex="-1"]:focus { outline: 0 }
+img { display: block; width: 100%; height: 100%; object-fit: cover }
+svg {
+  width: 1.2em;
+  height: 1.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.wrap { width: min(86%, 1232px); margin-inline: auto }
+.mast { border-bottom: 1px solid var(--line) }
+.top, #nav, .tab, .intro-note, .kicker, .month, .meta, .meta > span, .record-foot,
+.roster-title, .student-data, .row-actions, .party, .stepper, .total { display: flex; align-items: center }
+.top { min-height: 78px; gap: clamp(22px, 4vw, 72px) }
+.brand { margin-right: auto; gap: 11px; flex: none }
+.brand img { width: 46px; height: auto }
+.brand span {
+  font: 700 1.45rem/1.25 var(--serif);
+  letter-spacing: .16em;
+}
+.brand small { display: block; font: 600 .63rem/1.2 Georgia, serif; letter-spacing: .185em; margin-top: 5px }
+#nav { align-self: stretch; gap: clamp(20px, 3vw, 50px) }
+.tab { position: relative; min-width: 44px; min-height: max(44px, 100%); font-size: .96rem; font-weight: 500; letter-spacing: .05em }
+.tab:lang(en) { letter-spacing: 0 }
+.tab[aria-current], .tab:hover, #portfolio:hover { color: var(--clay) }
+.tab[aria-current]::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: currentColor;
+}
+.count { color: var(--clay); font: italic 1rem/1.4 Georgia, serif; padding: 0 2px }
+#portfolio { font-size: .875rem; color: var(--soft); position: relative }
+#portfolio::before { content: ''; position: absolute; right: calc(100% + clamp(11px, 2vw, 36px)); height: 18px; border-left: 1px solid var(--line) }
+#portfolio svg { width: 1rem }
+.hero {
+  background: linear-gradient(90deg, #22180d78 0%, #39261414 57%, transparent),
+    #553629 url('wheel.jpg') center 59% / cover;
+  color: #fffaf1;
+}
+.hero .wrap {
+  min-height: clamp(230px, 19.2vw, 315px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  flex-direction: column;
+  padding-block: 32px;
+}
+.kicker {
+  gap: 14px;
+  font: 500 .785rem/1.5 Georgia, serif;
+  text-transform: uppercase;
+  letter-spacing: .2em;
+}
+.kicker::before { content: ''; width: 36px; height: 1px; background: currentColor }
+.hero h1 {
+  font-size: clamp(2.85rem, 4.12vw, 4.55rem);
+  line-height: 1.3;
+  margin: 10px 0 17px;
+  letter-spacing: .11em;
+  font-weight: 500;
+}
+.hero h1:lang(en) { font-size: clamp(2.6rem, 4.05vw, 4.6rem); letter-spacing: -.035em }
+.intro-note { gap: 7px; font-size: .92rem; letter-spacing: .06em; flex-wrap: wrap }
+.intro-note:lang(en) { letter-spacing: 0 }
+.intro-note svg { width: 1.1em }
+.stem { display: inline-block; border-left: 1px solid; height: 13px; opacity: .63; margin-inline: 8px }
+#workspace { padding-bottom: 48px; min-height: 50vh }
+#calendar {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(140px, 16%) 44px 1fr 44px;
+  padding: clamp(21px, 2vw, 34px) 0;
+  gap: 14px;
+}
+.month { text-align: left; justify-content: flex-start; gap: 15px; border-right: 1px solid var(--line); margin-right: 10px }
+.month-label { color: var(--clay); font: 500 .805rem/1.4 Georgia, serif; letter-spacing: .12em }
+.month-name { display: block; font: 600 1.68rem/1.45 var(--serif); letter-spacing: .05em }
+.month-name:lang(en) { font-size: clamp(1.2rem, 1.68vw, 1.55rem); font-weight: 400; letter-spacing: -.025em }
+.month svg { width: 1rem; margin-top: 1.25rem }
+.month:hover { color: var(--clay) }
+.icon-button { width: 44px; height: 44px; border-radius: 50%; flex: none }
+#calendar .icon-button { border: 1px solid #cfc1b2 }
+#calendar .icon-button:enabled:hover, .icon-button:enabled:hover { background-color: var(--tint); border-color: var(--clay); color: var(--deep) }
+.days, .picker-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); justify-items: center }
+.date {
+  width: min(100%, 78px);
+  min-height: 80px;
+  flex-direction: column;
+  position: relative;
+  isolation: isolate;
+  gap: 3px;
+  padding-block: 7px;
+}
+.date::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: rotate(-4deg);
+  border-radius: 51% 49% 52% 48% / 46% 55% 45% 54%;
+}
+.weekday { font-size: .81rem; letter-spacing: .05em; color: var(--soft) }
+.date-number { font: 400 clamp(1.62rem, 2.1vw, 2rem)/1.2 var(--serif); font-variant-numeric: lining-nums tabular-nums }
+.date.past { color: #82766b }
+.date:hover::before { background: #f1e7dc }
+.date[aria-pressed=true], .date[aria-pressed=true] .weekday { color: #fffaf4 }
+.date[aria-pressed=true]::before { background: var(--clay) }
+.date:focus-visible { border-radius: 50% }
+.class-list, .session-tabs { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: clamp(18px, 2vw, 32px) }
+.class-card { position: relative }
+.photo { position: relative; overflow: hidden; aspect-ratio: 1.85; background: #e9dbcd; border-radius: 4px }
+.photo img { transition: transform .45s ease }
+.vase .photo img { object-position: center 80% }
+.seat-tag {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  color: #53372a;
+  background: #fffaf2f7;
+  padding: .37rem .8rem;
+  font-size: .86rem;
+  letter-spacing: .03em;
+  font-weight: 550;
+  border-radius: 2px;
+}
+.seat-tag::before, .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--clay); flex: none }
+.seat-tag.full { background: #3d322bea; color: #fff9ed }
+.seat-tag.full::before { background: #efbf92 }
+.seat-tag.ended::before { background: var(--soft) }
+.class-card h2 { margin: .9rem 0 .46rem }
+.meta { flex-wrap: wrap; color: var(--soft); font-size: .93rem; gap: 4px 14px; font-variant-numeric: tabular-nums }
+.meta > span { gap: 7px }
+.price::before { content: ''; height: 13px; border-left: 1px solid #ccbeb2; margin-right: 7px }
+.course-action, .closed, .text-link { font-size: .96rem; color: var(--clay); font-weight: 550; letter-spacing: .04em }
+.course-action, .closed {
+  display: flex;
+  align-items: center;
+  margin-top: .86rem;
+  min-height: 50px;
+  justify-content: space-between;
+  width: 100%;
+  border-top: 1px solid var(--line);
+}
+.closed { color: var(--soft) }
+.course-action::before { content: ""; position: absolute; inset: 0; border-radius: 3px }
+.course-action svg, .text-link svg { width: 1.35rem; height: 1.35rem; transition: transform .2s }
+.course-action:focus-visible, .course-action:hover { border-color: var(--clay); color: var(--deep) }
+.policies { border-block: 1px solid var(--line); margin-top: 28px; color: var(--soft); font-size: .93rem }
+.policies summary { display: flex; align-items: center; gap: 9px; padding-block: 16px }
+.policies summary::-webkit-details-marker { display: none }
+.policies summary svg:last-child { margin-left: auto }
+.policies[open] summary svg:last-child { transform: rotate(180deg) }
+.policies p { padding: 0 0 12px 27px }
+@media (hover:hover) {
+  .class-card:has(.course-action:hover) img { transform: scale(1.035) }
+  :is(.course-action,.text-link):hover svg { transform: translateX(3px) }
+}
+/* Bookings and teacher roster */
+.page-heading { background: #efe5da; border-bottom: 1px solid var(--line) }
+.page-heading .wrap { display: flex; align-items: center; gap: 10px 22px; padding-block: 25px; flex-wrap: wrap }
+.page-heading h1 { font-size: clamp(1.85rem, 2.45vw, 2.3rem) }
+.page-heading .kicker { display: none }
+.page-heading .intro-note { font-size: .91rem; letter-spacing: .02em; color: #665449 }
+#feedback:not(:empty), .highlight, .availability { background: var(--tint); color: var(--deep); padding: 12px 16px; border-radius: 3px; font-size: .93rem }
+#feedback:not(:empty) { display: flex; align-items: center; gap: 10px; color: #384c39; background: #e6eadf; margin-bottom: 20px }
+#feedback svg { flex: none }
+.record, .record-foot { display: grid; align-items: center; gap: 24px; padding-block: 26px }
+.record { grid-template-columns: minmax(120px, 17%) 1fr .8fr auto; border-bottom: 1px solid var(--line) }
+.record img { aspect-ratio: 1.6; height: auto; border-radius: 3px }
+.record-title h2 { margin-block: 5px }
+.record-info { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px }
+.record-info .hint { width: 100% }
+.who { font-weight: 550 }
+.hint, .demo, .when, .empty, .section-note { color: var(--soft); font: 400 .9rem/1.6 var(--sans); letter-spacing: 0 }
+.when { color: var(--clay); font-variant-numeric: tabular-nums }
+.record-foot { grid-template-columns: 1fr auto; align-items: start }
+.badge, .mine-tag {
+  background: #e7eadf;
+  color: #405741;
+  border-radius: 3px;
+  font: 500 .84rem/1.5 var(--sans);
+  padding: .28rem .6rem;
+}
+.badge::before { background: currentColor }
+.badge.cancelled { color: #655549; background: #e9e5df }
+.badge.waiting, .mine-tag { color: var(--deep); background: var(--tint) }
+.mine-tag { padding: .1rem .37rem; font-size: .74rem; margin-left: .4rem }
+.secondary, .checkIn, .cancel, .primary { padding: .65rem 1.15rem; border-radius: 3px; font-size: .96rem; font-weight: 550 }
+.secondary, .checkIn { border: 1px solid var(--clay); color: var(--clay) }
+.cancel { color: var(--soft); padding-inline: .65rem }
+.secondary:hover, .checkIn:hover, .primary { background: var(--clay); color: #fffaf2 }
+.cancel:hover, .text-link:hover { color: var(--deep); text-decoration: underline; text-underline-offset: .25em }
+.session-tabs { gap: 12px }
+.session-tab {
+  justify-content: flex-start;
+  padding: 11px 16px 11px 11px;
+  gap: 17px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  text-align: start;
+}
+.session-tab img { width: 28%; max-width: 105px; height: auto; aspect-ratio: 1.24; border-radius: 2px }
+.session-tab[aria-pressed=true] { background: #f5e7dc; border-color: var(--clay) }
+.session-tab:hover { border-color: var(--clay) }
+.session-inner { display: grid; gap: 2px; min-width: 0 }
+.course-name { font-size: 1.15rem }
+.roster-title { margin: 28px 0 18px; flex-wrap: wrap; gap: 8px 18px }
+.roster-seats { margin-left: auto; font-size: .95rem; color: var(--deep); font-weight: 550 }
+.rosters { display: grid; grid-template-columns: 1.45fr 1fr; gap: 4%; align-items: start; margin-bottom: 28px }
+.roster { border-top: 1px solid #9b8879 }
+.roster h3, .student { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; border-bottom: 1px solid var(--line) }
+.roster h3 { padding: 14px 0; color: #4a392e }
+.roster ul { padding: 0; list-style: none }
+.student { padding-block: 9px; min-height: 66px; font-size: .97rem }
+.student-data { flex-wrap: wrap; gap: 8px 15px }
+.student-name { min-width: 4em; font-weight: 550 }
+.group-size { font-size: .91rem; color: var(--soft) }
+.roster .highlight, .roster > .hint, .empty { margin-top: 16px }
+.row-actions { gap: 8px }
+.row-actions button { font-size: .9rem; padding-block: 7px }
+
+/* Dialogs keep their own scroll area and the draft survives background refreshes. */
+body:has(dialog[open]) { overflow: hidden }
+#popup {
+  width: min(480px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 40px);
+  padding: clamp(20px, 3vw, 32px);
+  color: var(--ink);
+  background: var(--paper);
+  border: 0;
+  border-radius: 7px;
+  box-shadow: 0 20px 100px #2616092e;
+  overscroll-behavior: contain;
+}
+#popup::backdrop { background: #281e17a6 }
+#popup h2 { font-size: 1.56rem; margin-right: 32px; margin-bottom: 18px }
+#popup .close { position: absolute; top: 18px; right: 16px }
+#popup .close svg { width: 23px; height: 23px }
+#popup.picker { width: min(570px, calc(100% - 24px)) }
+.picker-days { gap: 4px; margin-bottom: 22px }
+.picker-days .date { min-height: 62px }
+.picker-days .date-number { font-size: 1.25rem }
+.summary { display: grid; grid-template-columns: 28% 1fr; gap: 16px; align-items: center }
+.summary img { height: auto; aspect-ratio: 1.16; border-radius: 3px }
+.summary p { font-size: .9rem; color: var(--soft); margin-top: 2px }
+.summary h3 { font-size: 1.19rem }
+.detail, .receipt .hint { line-height: 1.65; margin-top: 15px; font-size: .94rem; color: #68594e }
+#popup form { padding-top: 17px; border-top: 1px solid var(--line); margin-top: 17px }
+.alias-field, .party, .total { font-weight: 550 }
+.alias-field input { width: 100%; display: block; padding: 10px 12px; border: 1px solid #cabbad; border-radius: 3px; background: #fffdf9; margin: 7px 0 4px; font-weight: 400 }
+.alias-field .hint, .party .hint, .demo { display: block; font-size: .815rem }
+.party, .total { justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 14px }
+.stepper { gap: 2px; border: 1px solid #cabbad; border-radius: 4px }
+.stepper output { min-width: 60px; font-size: .95rem; font-variant-numeric: tabular-nums; text-align: center }
+.stepper .icon-button { color: var(--clay); border-radius: 2px }
+.availability { margin-top: 14px; padding: 9px 12px; color: #3a533b; background: #e7ebdf }
+.availability.hold { color: var(--deep); background: var(--tint) }
+.availability + .hint:not(:empty) { margin-top: 10px }
+.total span { font-weight: 400; color: var(--soft); font-size: .875rem }
+.total strong { font-weight: 600; font-size: 1.15rem }
+.error:not(:empty) { color: #982913; margin-top: 12px; font-weight: 550 }
+.primary { width: 100%; min-height: 49px; margin-top: 18px; letter-spacing: .06em }
+.primary:hover { background: var(--deep) }
+.demo { margin-top: 8px; text-align: center }
+#popup .record-info { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line) }
+#popup .text-link { display: flex; margin: 8px auto 0 }
+@media (min-width: 921px) and (max-height: 850px) {
+  .top { min-height: 68px }
+  .hero .wrap { min-height: clamp(170px, 28vh, 238px); padding-block: 16px }
+  .hero h1 { margin-block: 7px 10px }
+  #calendar { padding-block: 17px }
+  .date { min-height: 70px; max-width: 70px }
+  .class-card h2 { margin-block: .63rem .32rem }
+  .course-action, .closed { margin-top: .67rem; min-height: 45px }
+}
+@media (max-width: 1120px) {
+  .wrap { width: 91% }
+  .top, #nav { gap: 28px }
+  #portfolio::before { right: calc(100% + 14px) }
+  .meta { font-size: .875rem; column-gap: 9px }
+  .price::before { margin-right: 2px }
+  .session-tab { gap: 12px }
+  .class-card h2 { font-size: 1.28rem }
+  .rosters { grid-template-columns: 1.25fr 1fr; gap: 22px }
+  .date { min-height: 70px; max-width: 70px }
+  .month { gap: 10px; margin-right: 0 }
+  .month-name { font-size: 1.52rem }
+  #calendar { gap: 10px; grid-template-columns: minmax(138px, 16%) 44px 1fr 44px }
+}
+@media (max-width: 920px) {
+  .session-tab img { display: none }
+  .session-tab { padding: 12px 16px }
+  .top, #nav { gap: 22px }
+  .brand { gap: 7px }
+  .brand img { width: 40px }
+  .tab { font-size: .9rem }
+  .price::before, #portfolio::before { display: none }
+  .meta { display: grid; gap: 3px }
+  .photo { aspect-ratio: 1.35 }
+  .seat-tag { padding: .3rem .58rem; left: 8px; top: 8px; font-size: .82rem }
+  .record { grid-template-columns: minmax(100px, 19%) 1fr auto; gap: 12px 20px }
+  .record img { grid-row: span 2; height: 100%; aspect-ratio: auto }
+  .record-info { grid-column: 2 }
+  .record .text-link { grid-area: 1 / 3 / span 2 / 4 }
+  .rosters { grid-template-columns: 1fr }
+  .date { min-height: 60px; max-width: 60px }
+  .date-number { font-size: 1.42rem }
+  .hero h1:lang(en) { max-width: 10ch; line-height: 1.07 }
+  .hero .intro-note:lang(en) { font-size: .82rem }
+  .intro-note:lang(en) .stem { margin-inline: 2px }
+  .roster-seats { margin-left: 0 }
+}
+@media (max-width: 740px) {
+  .wrap { width: calc(100% - 40px) }
+  .top { display: grid; grid-template-columns: 1fr auto; min-height: 0; gap: 0; padding-top: 8px }
+  .brand { min-height: 49px; align-self: center }
+  .brand img { width: 36px }
+  .brand span { font-size: 1.16rem }
+  .brand small { font-size: .52rem; margin-top: 3px }
+  #nav { grid-area: 2 / 1 / 3 / -1; justify-content: space-between; gap: 4px; margin-top: 5px }
+  #portfolio { justify-self: end; gap: 5px; font-size: .82rem }
+  .tab { min-height: 46px; gap: 4px; font-size: .92rem }
+  .tab[aria-current]::after { height: 2px }
+  .tab:lang(en) { font-size: .86rem }
+  .hero .wrap { min-height: 192px; padding-block: 25px }
+  .hero { background-position: center, 55% 55% }
+  .hero h1 { font-size: 2.28rem; margin: 7px 0 14px; letter-spacing: .08em }
+  .hero h1:lang(en) { font-size: 2.28rem }
+  .kicker { font-size: .66rem; gap: 10px; letter-spacing: .15em }
+  .kicker::before { width: 21px }
+  .intro-note { font-size: .82rem; letter-spacing: 0; gap: 5px }
+  .intro-note .stem { margin-inline: 3px }
+  #calendar { grid-template-columns: 1fr 44px 44px; gap: 7px 5px; padding: 12px 0 20px }
+  .days { grid-column: 1 / -1; grid-row: 2 }
+  .month { border-right: 0; justify-self: start }
+  .month-text { display: flex; flex-direction: row-reverse; gap: 11px; align-items: baseline }
+  .month-label { font-size: .71rem }
+  .month-name { font-size: 1.34rem }
+  .month svg { margin: 2px 0 0 }
+  #calendar .icon-button { border: 0; border-radius: 4px }
+  .date { max-width: 60px; min-height: 60px }
+  .date::before { inset: 0 1px }
+  .class-list { grid-template-columns: 1fr; gap: 30px }
+  .class-card h2 { font-size: 1.36rem; margin-top: .75rem }
+  .meta { display: flex; flex-wrap: wrap; column-gap: 11px; font-size: .9rem }
+  .price::before { display: inline-block; margin-right: 4px }
+  .photo { aspect-ratio: 1.8 }
+  .seat-tag { top: 12px; left: 12px; font-size: .86rem; padding: .35rem .68rem }
+  .course-action, .closed { margin-top: .64rem; border-bottom: 1px solid var(--line); min-height: 47px }
+  #workspace { padding-bottom: 28px }
+  .page-heading .wrap { padding-block: 18px; gap: 5px; display: grid }
+  .page-heading .intro-note { font-size: .85rem }
+  .session-tabs { gap: 6px }
+  .session-tab { padding: 9px; align-items: flex-start }
+  .session-inner { height: 100%; grid-template-rows: auto 1fr auto }
+  .session-inner .hint { font-size: .78rem }
+  .course-name { font-size: 1rem; font-weight: 600; letter-spacing: 0 }
+  .course-name:lang(en) { font-size: 1.08rem }
+  .session-inner .when { font-size: .85rem }
+  .roster-title { margin: 20px 0 14px; gap: 4px 12px; display: grid }
+  .record { gap: 10px 14px; grid-template-columns: 28% 1fr; padding-block: 20px 12px }
+  .record img { grid-row: 1; height: auto; aspect-ratio: 1 }
+  .record-info { grid-column: 1 / -1 }
+  .record .text-link { grid-area: auto; grid-column: 1 / -1; justify-self: end }
+  .record .when { font-size: .82rem }
+  .record-foot { grid-template-columns: 1fr; gap: 16px }
+  .student { gap: 5px; font-size: .94rem }
+  .student-data { gap: 6px 10px }
+  .row-actions { gap: 1px; margin-left: auto }
+  .row-actions button { padding-inline: 12px }
+  #popup { padding: 20px; max-height: calc(100dvh - 20px) }
+  #popup .close { right: 8px; top: 12px }
+  #popup h2 { margin-bottom: 12px; font-size: 1.35rem }
+  .picker-days { grid-template-columns: repeat(5, minmax(0,1fr)); gap: 2px }
+  .summary { gap: 12px }
+  .summary h3 { font-size: 1.1rem }
+  .summary p { font-size: .85rem }
+}
+@media (max-width: 490px) {
+  .hero { background-image: linear-gradient(90deg, #1b120cca, #2e180d66 57%, #160e0708), url('wheel.jpg') }
+  .hero .wrap { min-height: 175px }
+  .hero .intro-note:lang(en) { font-size: .78rem; gap: 5px }
+  .hero .intro-note:lang(en) .district, .hero .intro-note:lang(en) svg { display: none }
+  .date { min-height: 57px }
+  .weekday { font-size: .76rem }
+  .date-number { font-size: 1.33rem }
+  .picker-days .weekday { font-size: .74rem }
+  .session-inner .hint { line-height: 1.45 }
+}
+@media (max-width: 370px) {
+  .wrap { width: calc(100% - 28px) }
+  .tab { font-size: .86rem }
+  .tab:lang(en) { font-size: .8rem }
+  .tab.teacher svg { display: none }
+  .hero h1 { font-size: 1.96rem }
+  .hero .intro-note { font-size: .75rem }
+  .hero .intro-note .stem { margin-inline: 1px }
+  .session-tab { padding: 8px 6px }
+  .student-data { gap: 7px }
+  #popup { width: calc(100% - 18px); padding: 16px }
+  .stepper output { min-width: 53px }
+  .days { margin-inline: -8px }
+  .date { gap: 1px; min-height: 52px }
+  .date-number { font-size: 1.2rem }
+  .meta { column-gap: 8px; font-size: .84rem }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important }
+}
+/* Keep the layout responsive to an enlarged default font as well as viewport zoom. */
+.mast, #workspace, #popup { container-type: inline-size }
+@container (max-width: 42rem) {
+  .top { display: grid; grid-template-columns: minmax(0,1fr) auto; min-height: 0; gap: 0; padding-top: 8px }
+  #nav { grid-area: 2 / 1 / 3 / -1; flex-wrap: wrap; justify-content: space-between; gap: 4px; margin-top: 5px }
+  .tab { min-height: 46px; padding-block: 2px }
+  #portfolio::before { display: none }
+  #calendar { grid-template-columns: minmax(0,1fr) 44px 44px; gap: 7px 5px }
+  .days { grid-column: 1 / -1; grid-row: 2 }
+  .month { border-right: 0; justify-self: start }
+  .month-text { display: flex; flex-direction: row-reverse; flex-wrap: wrap; gap: 0 11px; align-items: baseline; justify-content: flex-end }
+  .month svg { margin-top: 2px }
+  .class-list, .rosters { grid-template-columns: 1fr }
+  .photo { aspect-ratio: 1.8 }
+  .seat-tag { max-width: calc(100% - 24px) }
+  .session-tab img { display: none }
+  .record { grid-template-columns: 28% minmax(0,1fr); gap: 10px 14px }
+  .record img { grid-row: 1; height: auto; aspect-ratio: 1 }
+  .record-info { grid-column: 1 / -1 }
+  .record .text-link { grid-area: auto; grid-column: 1 / -1; justify-self: end }
+  .record-foot { grid-template-columns: 1fr }
+}
+@container (max-width: 20rem) {
+  .tab { flex-shrink: 0 }
+  .date { max-width: 4rem }
+  .session-tabs { gap: 6px }
+  .session-tab { padding: 8px 6px }
+  .picker-days { grid-template-columns: repeat(auto-fit, minmax(2.8rem,1fr)) }
+}
+@container (max-width: 17.75rem) {
+  .top { grid-template-columns: minmax(0,1fr); padding-top: 12px }
+  #portfolio { grid-row: 2; justify-self: start; margin-block: 6px }
+  #nav { grid-row: 3; margin: 0; gap: 2px 14px }
+  .tab { min-height: 52px; padding-block: 5px }
+  .days { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 4px 0 }
+  .month-name { font-size: 1rem }
+  .month-label { font-size: .68rem }
+  .month { gap: 4px }
+  .month svg { width: .65rem }
+  .session-tabs, .record { grid-template-columns: 1fr }
+  .session-inner { gap: 0 10px; display: flex; flex-wrap: wrap; align-items: baseline }
+  .photo { aspect-ratio: 1.45 }
+  .record img { aspect-ratio: 2 }
+  .summary { grid-template-columns: 1fr }
+  .summary img { aspect-ratio: 2 }
+  .party, .stepper { width: 100% }
+  .stepper { justify-content: space-between }
+}
+@media (max-width: 490px) {
+  .hero h1:lang(en) { font-size: min(2.28rem, 17vw) }
+}

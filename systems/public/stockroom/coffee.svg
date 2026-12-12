@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 240 230" fill="none" stroke="#8eacbe" stroke-width="1" stroke-linecap="round">
+  <defs>
+    <g id="leaf">
+      <path d="M1 0C6-7 10-19 22-20Q30-27 41-25C57-26 59-20 69-20Q80-16 87-9L109-4 88 1Q77 12 67 11Q59 18 48 16Q34 21 27 15Q13 16 1 0Z"/>
+      <path d="M1 0Q51-12 106-4M12-2Q11-8 22-20M20-4Q22-15 37-24M30-5Q39-20 49-24M43-7Q51-19 63-20M55-7Q63-13 75-17M69-7Q78-11 87-9M12-1Q16 8 24 13M22-3Q33 10 38 17M34-5Q44 9 55 15M46-6Q57 8 68 11M58-6Q70 4 79 6M71-6Q81-1 88 1"/>
+      <path opacity=".55" d="M16-4Q17-8 22-14M25-5Q30-14 37-18M35-6Q41-15 47-18M48-8Q54-15 60-16M62-8 71-12M17-1 24 8M28-3 37 9M40-4 49 7M52-5 63 5M65-5 73 1"/>
+    </g>
+    <g id="cherry" stroke="#e7bc78">
+      <path d="M0 0C-15 4-17 24-6 27 9 31 16 6 0 0Z"/>
+      <path d="M-3 2Q-8 12-7 17M-4 24l2-1 1 2 2-2M9 10Q8 17 5 20"/>
+    </g>
+    <g id="stem">
+      <path d="M0 0q0-7 7-11m-7 11q3-2 12 0M0 0q-12 4-14 11M0 0q1 9 6 17"/>
+      <use xlink:href="#cherry" transform="translate(7 -11) rotate(-39) scale(.82)"/>
+      <use xlink:href="#cherry" transform="translate(-14 11) rotate(23) scale(.9)"/>
+      <use xlink:href="#cherry" transform="translate(6 17) rotate(-12) scale(.94)"/>
+      <use xlink:href="#cherry" transform="translate(16 8) rotate(-59) scale(.8)"/>
+    </g>
+  </defs>
+  <path stroke-width="2" d="M-9 220Q47 173 82 117T181 47M43 169L39 128M77 124Q98 124 132 112M113 82L122 38M112 83L154 79"/>
+  <use xlink:href="#leaf" transform="translate(41 140) rotate(-106) scale(.97)"/>
+  <use xlink:href="#leaf" transform="translate(69 143) rotate(14) scale(1.15)"/>
+  <use xlink:href="#leaf" transform="translate(79 121) rotate(-100) scale(1)"/>
+  <use xlink:href="#leaf" transform="translate(124 115) rotate(3) scale(.86)"/>
+  <use xlink:href="#leaf" transform="translate(116 68) rotate(-64) scale(.65)"/>
+  <use xlink:href="#leaf" transform="translate(148 80) rotate(-8) scale(.95)"/>
+  <use xlink:href="#leaf" transform="translate(162 54) rotate(-35) scale(.8)"/>
+  <use xlink:href="#stem" transform="translate(41 171) rotate(-15)"/>
+  <use xlink:href="#stem" transform="translate(104 89) rotate(35) scale(.75)"/>
+  <use xlink:href="#stem" transform="translate(148 57) rotate(25) scale(.54)"/>
+</svg>

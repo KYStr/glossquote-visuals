@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f9f8f5">
+  <meta name="description" content="試用 GlossQuote 的點餐出單、進銷存、沙龍預約、維修派工、課程報名與設計報價系統，整理專屬的開發需求。">
+  <title>GlossQuote Studio｜商業系統作品集</title>
+  <link rel="icon" href="/studio.svg">
+  <link rel="stylesheet" href="/studio.css">
+  <link rel="preload" href="/workbench.webp" as="image">
+  <script type="module" src="/studio.mjs"></script>
+</head>
+<body>
+  <a href="#systems" class="skip" data-en="Skip to demos">跳到試用清單</a>
+  <header>
+    <div class="frame mast">
+      <a href="/" class="brand"><i class="symbol" aria-hidden="true"></i>GlossQuote <span>Studio</span></a>
+      <nav aria-label="作品集" data-aria="Portfolio">
+        <a href="#systems" data-en="Systems">商業系統</a>
+        <a id="brands" href="https://visuals.glossquote.com/zh-hant/"><span data-en="Brand sites">品牌網站</span> ↗</a>
+        <a id="language" href="/?lang=en" lang="en">EN</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="frame cover">
+        <div class="story">
+          <h1 data-en="Make everyday|work flow.">把日常工作，<br>做得更順手。</h1>
+          <p data-en="Take an order. Book an appointment. Send a quote. Try both sides of the job, from the first request to the final handoff.">從客人點餐到廚房出單，從預約到排班。<br>換個角色，親手試一遍。</p>
+          <div class="actions"><a class="primary" href="#systems"><span data-en="Try a demo">挑一套試用</span><span aria-hidden="true">↓</span></a><button class="brief" data-en="Project brief">整理開發需求</button></div>
+        </div>
+        <div class="art"><img src="/workbench.webp" width="1536" height="1024" alt="" fetchpriority="high"></div>
+      </div>
+    </section>
+    <section class="frame gallery" id="systems" aria-labelledby="section-title">
+      <div class="index">
+        <h2 id="section-title" data-en="Try the systems">系統試用</h2>
+        <div class="filters" role="group" aria-label="依工作篩選" data-aria="Filter by task">
+          <button aria-pressed="true" data-filter="all" data-en="All">全部</button>
+          <button aria-pressed="false" data-filter="sales" data-en="Orders & sales">接單銷售</button>
+          <button aria-pressed="false" data-filter="booking" data-en="Bookings">預約報名</button>
+          <button aria-pressed="false" data-filter="ops" data-en="Operations">營運管理</button>
+        </div>
+      </div>
+      <div id="cards"></div>
+      <noscript>
+        <p>選擇示範系統。請啟用 JavaScript 以操作前後台。 / Enable JavaScript to use the demos.</p>
+        <a href="/ember/">炭町 Kitchen</a> · <a href="/stockroom/">合庫 ERP</a> · <a href="/bloom/">留白髮所 Salon</a> ·
+        <a href="/relay/">巡修 Dispatch</a> · <a href="/kiln/">土日陶所 Classes</a> · <a href="/proof/">映樣 Estimates</a>
+      </noscript>
+    </section>
+    <section class="frame outro">
+      <div><h2 data-en="What does your team need?">你的工作還差哪一步？</h2><p data-en="Pick the workflows you liked. Save a project brief to share with your team.">選出用得上的功能，把團隊的需求整理成一份可帶走的開發清單。</p></div>
+      <button class="brief primary"><span data-en="Project brief">整理開發需求</span><span aria-hidden="true">↗</span></button>
+    </section>
+  </main>
+  <footer class="frame">
+    <span>GlossQuote Studio</span>
+    <span data-en="Sample data only. Demos reset after 7 days at the latest.">試用請用虛構資料，紀錄最多保留 7 天。</span>
+  </footer>
+  <dialog id="planner" aria-labelledby="plan-title">
+    <form id="plan">
+      <div class="row"><h2 id="plan-title" data-en="Project brief">整理開發需求</h2><button type="button" class="close" aria-label="關閉" data-aria="Close">×</button></div>
+      <p data-en="Choose one or more workflows. Your notes stay on this device.">勾選想採用的工作流程，內容只會儲存到你的裝置。</p>
+      <fieldset><legend data-en="Workflows">需要的功能</legend><div id="choices"></div></fieldset>
+      <label for="notes" data-en="What takes the most time today?">目前最花時間的是哪一步？</label>
+      <textarea id="notes" rows="3" maxlength="1200" placeholder="例如，需要手動把訂單抄到倉庫的出貨單。"></textarea>
+      <p id="message" role="status"></p>
+      <button type="submit" class="primary"><span data-en="Download brief">下載需求清單</span> ↓</button>
+    </form>
+  </dialog>
+</body>
+</html>

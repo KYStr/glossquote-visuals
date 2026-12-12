@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<defs>
+  <radialGradient id="field" cx=".7" cy=".4" r=".83">
+    <stop stop-color="#18035d"/><stop offset=".38" stop-color="#3300ed"/>
+    <stop offset=".77" stop-color="#8051ff"/><stop offset="1" stop-color="#4821ff"/>
+  </radialGradient>
+  <linearGradient id="iron" x1="0" y1=".2" x2=".86" y2=".88">
+    <stop stop-color="#130039"/><stop offset=".1" stop-color="#c7c5ee"/><stop offset=".15" stop-color="#282438"/>
+    <stop offset=".24" stop-color="#090714"/><stop offset=".25" stop-color="#d9ddff"/>
+    <stop offset=".28" stop-color="#fff"/><stop offset=".33" stop-color="#4c4180"/><stop offset=".38" stop-color="#e7f5ff"/>
+    <stop offset=".48" stop-color="#201048"/><stop offset=".54" stop-color="#08080d"/><stop offset=".55" stop-color="#8981d0"/>
+    <stop offset=".65" stop-color="#eeeaff"/><stop offset=".69" stop-color="#fff"/>
+    <stop offset=".74" stop-color="#655b95"/><stop offset=".78" stop-color="#16042f"/><stop offset=".87" stop-color="#423588"/>
+    <stop offset=".91" stop-color="#efecff"/><stop offset=".98" stop-color="#191437"/>
+  </linearGradient>
+  <linearGradient id="light" x1=".3" y1="0" x2=".7" y2="1">
+    <stop stop-color="white"/><stop offset=".17" stop-color="#040012"/><stop offset=".29" stop-color="white"/>
+    <stop offset=".3" stop-color="#3a2d71"/><stop offset=".49" stop-color="white"/><stop offset=".5" stop-color="#090024"/>
+    <stop offset=".86" stop-color="#080011"/><stop offset=".87" stop-color="#fff"/><stop offset="1" stop-color="#2a006c"/>
+  </linearGradient>
+  <path id="loop" d="M-172 0C-172-78 126-107 169-29S-119 110-165 24Q-172 13-172 0Z"/>
+  <g id="ring" fill="none">
+    <use href="#loop" stroke="#0f0620" stroke-width="45"/>
+    <use href="#loop" stroke="url(#iron)" stroke-width="43"/>
+    <use href="#loop" stroke="url(#light)" stroke-width="32"/>
+    <use href="#loop" stroke="#050416" stroke-width="26"/>
+    <use href="#loop" stroke="url(#iron)" stroke-width="21"/>
+    <use href="#loop" stroke="url(#light)" stroke-width="9"/>
+    <use href="#loop" stroke="#e5ddff" stroke-width="1"/>
+  </g>
+  <filter id="print"><feTurbulence baseFrequency=".83" numOctaves="3" stitchTiles="stitch"/></filter>
+  <path id="star" d="M-36 0Q0 0 0-42Q0 0 36 0Q0 0 0 42Q0 0-36 0" fill="white"/>
+</defs>
+<path fill="url(#field)" d="M0 0h400v300H0z"/>
+<g transform="translate(221 155)">
+  <use href="#ring" transform="rotate(-55) scale(1.2 .95)"/>
+  <use href="#ring" transform="rotate(31) scale(1.18 1.15)"/>
+  <use href="#ring" transform="rotate(-17) scale(1.21 .9)"/>
+</g>
+<use href="#star" x="329" y="51"/>
+<use href="#star" x="61" y="222"/>
+<path d="M0 0H400V300H0Z" filter="url(#print)" opacity=".35" style="mix-blend-mode:overlay"/>
+<g fill="#fff" font-family="Arial,sans-serif" font-weight="bold">
+  <text x="16" y="29" font-size="12" letter-spacing="2">SOUND + CULTURE</text>
+  <text x="345" y="29" font-size="13">(01)</text>
+  <text transform="translate(7 189) skewX(-9) scale(1.09 1)" font-size="136" letter-spacing="-13" stroke="white" stroke-width="3">ECHO</text>
+  <text x="17" y="281" font-size="12" letter-spacing="2">MUSIC FESTIVAL</text>
+  <path d="M319 269h63v3h-63zm0 6h63v1h-63zm0 4h63v3h-63z"/>
+</g>
+</svg>

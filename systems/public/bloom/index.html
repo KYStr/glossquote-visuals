@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f9f9f4">
+  <meta name="robots" content="noindex">
+  <title>留白髮所 · Bloom Hair Studio</title>
+  <link rel="icon" href="./bloom.svg">
+  <link rel="stylesheet" href="./studio.css">
+  <script type="module" src="./studio.mjs"></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="identity">
+      <img src="./bloom.svg" alt="" width="52" height="52">
+      <div><strong>留白髮所</strong><small>BLOOM HAIR STUDIO</small></div>
+    </div>
+    <nav id="views"></nav>
+    <div class="meta"><span id="trial">試用</span><a id="back" href="/">← 作品集</a></div>
+  </header>
+  <main>
+    <div id="studio">
+      <figure id="gallery">
+        <img id="look" src="./cut.jpg" fetchpriority="high" alt="輕盈短髮">
+        <figcaption id="caption"></figcaption>
+      </figure>
+      <section id="booking">
+        <h1>留白髮所</h1>
+        <noscript>剪髮、染髮與護髮 · 請啟用 JavaScript 試用線上預約。<br>Cut, color & treatment · Enable JavaScript to try booking.</noscript>
+      </section>
+    </div>
+    <section id="office" hidden></section>
+  </main>
+  <dialog id="sheet" aria-labelledby="dialog-title"></dialog>
+</body>
+</html>
