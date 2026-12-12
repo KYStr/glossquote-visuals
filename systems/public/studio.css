@@ -103,6 +103,8 @@ textarea{width:100%;resize:vertical;margin-top:10px;padding:12px;border-radius:8
   .caption{padding-top:14px}#cards{row-gap:30px}
   .outro{margin-top:44px;padding-block:32px}
 }
+.mobile-brands{display:none}
+@media(max-width:610px){#brands{display:none}.mobile-brands{color:var(--blue);display:flex;align-items:center;min-height:44px}}
 @media(max-width:570px){#cards{grid-template-columns:1fr}#choices{grid-template-columns:1fr}}
 @media(max-width:420px){.brand{font-size:19px}.mast{gap:4px}nav{gap:6px}.actions{gap:16px}.actions button{font-size:14px}.filters button{padding-inline:8px}}
 @media(max-width:360px){.brand span{display:none}.filters button{font-size:13px;padding-inline:6px}.primary{font-size:14px}.actions{gap:8px}h1,:lang(en) h1{font-size:39px}.story p{font-size:14px}.story p br{display:initial}:lang(en) .actions button{font-size:13px}}

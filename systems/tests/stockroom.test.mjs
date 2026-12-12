@@ -125,3 +125,113 @@ test('input boundaries, forged totals, duplicate lines and illegal transitions',
   reconcile(apply(s, 'sale', { ...order({ lot, qty: 9999 }), customer: 'a'.repeat(48), due: date(365) }));
   reconcile(apply(s, 'purchase', purchase(lot, 9999)));
 });
+
+import { authorize, project } from '../domains/stockroom.mjs';
+const owner = { id: 'owner-id', role: 'owner' };
+const staff = { id: 'staff-id', role: 'staff' };
+const guest = { id: 'guest-id', role: 'guest' };
+const payment = (id, amount, expectedPaid = 0) => ({ id, amount, method: 'transfer', expectedPaid });
+
+test('role allowlist, denied writes, and a detached warehouse projection', () => {
+  const s = seed();
+  for (const a of ['sale','purchase','receive','ship']) {
+    assert.equal(authorize(s, a, {}, staff), true);
+    assert.equal(authorize(s, a, {}, guest), false);
+  }
+  for (const a of ['settle','addSupplier','editSupplier','__reset','constructor','',null]) {
+    assert.equal(authorize(s, a, {}, staff), false);
+  }
+  for (const actor of [guest, {role:'STAFF'}, {}, null]) {
+    assert.deepEqual(project(s, actor), {});
+    assert.equal(authorize(s, 'sale', {}, actor), false);
+    assert.throws(() => apply(s, 'receive', {id: s.purchases.at(-1).id}, actor));
+  }
+  assert.throws(() => apply(s, 'settle', payment('SO-2042', 1), staff));
+  assert.throws(() => apply(s, 'addSupplier', {name:'X', contact:'', terms:1}, staff));
+  assert.deepEqual(project(s), project(s, owner));
+  const redacted = project(s, staff);
+  assert.equal(redacted.accounts, undefined);
+  assert.equal(redacted.payments, undefined);
+  assert.equal(redacted.suppliers[0].terms, undefined);
+  assert.equal(redacted.purchases[0].terms, undefined);
+  redacted.lots[0].onHand = -1;
+  assert.ok(s.lots[0].onHand >= 0);
+  const posted = apply(s, 'settle', payment('SO-2042', 1), owner);
+  assert.deepEqual(project(s, staff), project(posted, staff));
+  assert.equal(posted.payments.at(-1).by, owner.id);
+});
+
+test('supplier edits only affect future purchases and archived vendors cannot take new orders', () => {
+  let s = seed();
+  const info = {name: '試用原豆', contact: 'A', terms: 10};
+  s = apply(s, 'addSupplier', info, owner);
+  const {id, revision} = s.suppliers.at(-1);
+  const po = {...purchase(s.lots[1].id, 2), supplier:id};
+  s = apply(s, 'purchase', po, staff);
+  const ref = s.purchases.at(-1).id;
+  const changed = { ...info, id, revision, active:false, name:'供應商乙', terms:60 };
+  assert.throws(() => apply(s, 'editSupplier', changed, staff));
+  s = apply(s, 'editSupplier', changed, owner);
+  reject(s, 'editSupplier', changed);
+  reject(s, 'purchase', po);
+  reject(s, 'purchase', {...po,supplier:'V-unknown'});
+  s = apply(s, 'receive', {id:ref}, staff);
+  const invoice = s.accounts.at(-1);
+  assert.equal(s.purchases.at(-1).vendor[0], info.name);
+  assert.equal(invoice.kind, 'ap');
+  assert.equal(invoice.total, s.purchases.at(-1).total);
+  assert.equal(invoice.due, date(10));
+  for (const input of [{...info,name:' '},{...info,contact:null},{...info,name:changed.name},{...info,terms:-1},
+    {...info,terms:181},{...info,terms:1.5},{...info,name:'a'.repeat(49)},{...info, cost:12}]) reject(s,'addSupplier',input);
+});
+
+test('warehouse posts once per order, partial payments reject replay and overpayment, books reconcile', () => {
+  let s = seed();
+  const records = s.accounts.length;
+  const l = s.lots[2];
+  s = apply(s, 'purchase', purchase(l.id, 3), staff);
+  s = apply(s, 'sale', order({lot:l.id,qty:3}, {lot:s.lots[3].id,qty:2}), staff);
+  const po = s.purchases.at(-1), so = s.sales.at(-1);
+  assert.equal(s.accounts.length, records);
+  for (const o of [po, so]) reject(s, 'settle', payment(o.id, 1));
+  s = apply(s, 'receive', {id:po.id}, staff);
+  s = apply(s, 'ship', {id:so.id}, staff);
+  assert.equal(s.accounts.length, records + 2);
+  assert.equal(s.accounts.at(-1).kind, 'ar');
+  const original = structuredClone(s.moves);
+  for (const o of [po, so]) {
+    const first = payment(o.id, 100);
+    s = apply(s, 'settle', first, owner);
+    reject(s, 'settle', first);
+    for (const amount of [o.total-99, '50', 2.5, 0, -1, Infinity, null, true]) reject(s,'settle',payment(o.id,amount,100));
+    reject(s, 'settle', {...payment(o.id,1,100),method:'wire'});
+    reject(s, 'settle', {...payment(o.id,1,100),balance:0});
+    const last = payment(o.id,o.total-100,100);
+    s = apply(s, 'settle', last);
+    reject(s,'settle',last);
+    assert.equal(s.accounts.find(a => a.id === o.id).balance, 0);
+  }
+  for (const a of s.accounts) {
+    assert.equal(a.balance + a.paid, a.total);
+    assert.equal(a.paid, s.payments.filter(p => p.ref === a.id).reduce((v,p)=>v+p.amount,0));
+  }
+  assert.deepEqual(s.moves,original);
+  reconcile(s);
+});
+
+test('legacy snapshot receives one account per closed order and keeps original inventory', () => {
+  const s = seed();
+  delete s.suppliers;
+  delete s.accounts;
+  delete s.payments;
+  for (const l of s.lots) delete l.supplier;
+  for (const p of s.purchases) {delete p.supplier; delete p.vendor; delete p.terms;}
+  const upgraded = project(s,owner);
+  assert.equal(upgraded.accounts.length,4);
+  assert.ok(upgraded.accounts.every(a => a.paid === 0));
+  const next = apply(s, 'settle', payment(upgraded.accounts[0].id,1));
+  assert.equal(next.accounts.length,4);
+  assert.deepEqual(next.moves,s.moves);
+  assert.deepEqual(project(next,owner), next);
+  assert.equal(s.accounts,undefined);
+});

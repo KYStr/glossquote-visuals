@@ -12,7 +12,7 @@ const request = t('要求修改','Request changes')
 const revise = t('建立修訂版','Create revision')
 const action = (id, label, glyph, variant = 'primary') => button(id, variant, label, icon(glyph))
 
-function commands(value, role) {
+function commands(value, role, account) {
   const designer = role === 'designer'
   if (value === 'draft') return [
     action('send', t('送交客戶檢閱','Send for review'),'send'),
@@ -20,7 +20,10 @@ function commands(value, role) {
   if (value === 'approved') return [
     action('print', t('列印定稿','Print final quote'), 'print'),
     action('download', t('下載定稿 · HTML','Download HTML'), 'download','secondary'),
+    action('contract',t('查看合約','View contract'),'compare','secondary'),
+    role === 'designer' && account !== 'staff' && action('office',t('分期請款與收款','Manage payments'),'arrow','secondary'),
   ]
+  if (value === 'sent' && account === 'staff') return [action('revise',revise,'pen')]
   if (value === 'sent') return designer ? [
     action('client', t('切換至客戶檢閱','Open client review'), 'arrow'),
     action('revise', revise, 'pen','secondary'),
@@ -28,6 +31,7 @@ function commands(value, role) {
     action('approve', approve,'check'),
     action('request', request,'chat','secondary'),
   ]
+  if (account === 'guest') return [action('compare-current',t('查看版本明細','Review details'),'compare')]
   if (designer) return [action('revise', revise, 'pen')]
   return [action('designer',t('回到設計師','Back to designer'),'arrow')]
 }
@@ -38,7 +42,7 @@ function feedback(quote) {
     el('p','',noteOf(quote)))
 }
 
-export function panel(versions, quote, role, latest) {
+export function panel(versions, quote, role, latest, account) {
   const value = status(quote, latest)
   const draft = value === 'draft'
   const discount = draft ? el('label','percent',numeric('discount', quote.discount, t('折扣百分比','Discount percentage')),'%') : ' ' + quote.discount + '%'
@@ -46,6 +50,7 @@ export function panel(versions, quote, role, latest) {
   const note = quote.note ? quote : (previous?.note && draft ? previous : null)
   let hint = ''
   if (value === 'approved') hint = t('客戶已確認，定稿已鎖定。','Approved and locked by the client.')
+  if (value === 'replaced') hint = t('此版本已停止簽核，請等候新版。','Review is closed. Please wait for a new version.')
   if (value === 'expired') hint = t('有效期限已過，需由設計師改版重送。','Expired. The designer must send a revision.')
   if (role === 'client' && latest.status === 'draft') hint = t('設計師修訂中，目前顯示上次送出的版本。','Revision in progress. This is the last version sent.')
   else if (value === 'changes') hint = role === 'client' ? t('已送出修改需求，等待設計師更新。','Changes requested. Awaiting a new quote.') : t('請依客戶的回饋建立修訂版。','Create a revision based on the client feedback.')
@@ -58,7 +63,7 @@ export function panel(versions, quote, role, latest) {
       el('div','math',el('span','',t('小計','Subtotal')),el('span','subtotal',money(quote.subtotal))),
       el('div','math',el('span','',t('折扣','Discount'),discount), el('span','deduction','−' + money(quote.deduction))),
       hint && el('p','hint',hint),
-      el('div','commands',commands(value,role))),
+      el('div','commands',commands(value,role,account))),
     note && feedback(note),
     el('section','history',
       el('h2','',icon('history',19),t('版本紀錄','Version history')),
@@ -108,7 +113,7 @@ export function picker(quote) {
   ]
 }
 
-export function confirmation(id, quote, noteText) {
+export function confirmation(id, quote, noteText, company = client) {
   const {version,total} = quote
   const [heading, description, submit] = ({
     request:[request,t('請說明希望設計師調整的內容。','Describe the changes you need.'), t('送出修改需求','Send request')],
@@ -116,7 +121,7 @@ export function confirmation(id, quote, noteText) {
     revise:[revise,t('目前版本會封存，客戶需等新版送出後才能簽核。','This version will close for approval until you send the revision.'),t('建立新版草稿','Create new draft')],
   })[id]
   return [heading,el('form','confirm',
-    el('p','',client + '  /  ' + ver(version) + '  /  ' + nt(total)),
+    el('p','',company + '  /  ' + ver(version) + '  /  ' + nt(total)),
     el('p','',description),
     id === 'request' && el('textarea',{rows:5,required:true,maxlength:limits.note,'aria-label':t('修改需求','Requested changes'),
       placeholder:t('請輸入修改需求…','Enter your comments…')},noteText),

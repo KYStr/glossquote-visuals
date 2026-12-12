@@ -1,3 +1,5 @@
+import { prepareBooks, preferredSupplier } from '../public/stockroom/books.mjs';
+
 // Stock is tracked in whole kilograms. All unit prices are in whole TWD.
 const dayMs = 86_400_000;
 const localDay = (offset = 0) => new Date(Date.now() + 8 * 3600_000 + offset * dayMs).toISOString().slice(0, 10);
@@ -106,8 +108,83 @@ function ship(s, id, at) {
   sale.closed = at;
 }
 
-export function apply(state, action, payload) {
-  const s = structuredClone(state);
+const demo = { role: 'demo', id: 'demo' };
+const operational = ['sale', 'purchase', 'ship', 'receive'];
+const management = ['addSupplier', 'editSupplier', 'settle'];
+
+export function authorize(state, action, payload, actor = demo) {
+  if (actor?.role === 'staff') return operational.includes(action);
+  if (actor?.role === 'demo' || actor?.role === 'owner') return operational.includes(action) || management.includes(action);
+  return false;
+}
+
+function pick(row, keys) {
+  return Object.fromEntries(keys.map(k => [k, row[k]]).filter(([, v]) => v !== undefined));
+}
+
+export function project(state, actor = demo) {
+  if (actor?.role === 'owner' || actor?.role === 'demo') return prepareBooks(structuredClone(state));
+  if (actor?.role !== 'staff') return {};
+  const s = prepareBooks(structuredClone(state), false);
+  // Daily order prices are needed for order entry. Never send journals, cash
+  // balances, settlement references or operator IDs to the warehouse.
+  return {
+    customers: s.customers,
+    lots: s.lots.map(l => pick(l, ['id', 'name', 'method', 'vendor', 'supplier', 'price', 'cost', 'safety', 'onHand',
+      'available', 'short', 'reserved', 'incoming'])),
+    suppliers: s.suppliers.map(v => pick(v, ['id', 'name', 'contact', 'active'])),
+    sales: s.sales.map(o => ({ ...pick(o, ['id', 'customer', 'due', 'total', 'at', 'status', 'closed']),
+      items: o.items.map(i => pick(i, ['lot', 'qty', 'price', 'reserved', 'short'])) })),
+    purchases: s.purchases.map(p => pick(p, ['id', 'lot', 'qty', 'cost', 'total', 'at', 'due', 'status', 'closed', 'vendor', 'supplier'])),
+    moves: s.moves.map(m => pick(m, ['ref', 'lot', 'delta', 'balance', 'at'])),
+  };
+}
+
+function updateSupplier(s, action, payload) {
+  const edit = action === 'editSupplier';
+  fields(payload, 'name', 'contact', 'terms', ...(edit ? ['id', 'revision', 'active'] : []));
+  const { name, contact, terms, id, revision, active } = payload;
+  const valid = x => typeof x === 'string' && x.trim().length && x.length <= 48 && !/[\p{Cc}\p{Cf}]/u.test(x);
+  requireThat(valid(name) && (contact === '' || valid(contact)),
+    '請輸入 1 至 48 字的供應商名稱，聯絡別名可留白。 | Enter a supplier name of 1–48 characters. The contact alias is optional.');
+  requireThat(Number.isInteger(terms) && terms >= 0 && terms <= 180,
+    '帳期請填 0 到 180 的整數。 | Terms must be 0–180 whole days.');
+  const current = edit && s.suppliers.find(v => v.id === id);
+  requireThat(!edit || (current && current.revision === revision && typeof active === 'boolean'),
+    '名冊已變動，請重新開啟供應商資料。 | Directory changed. Reopen the supplier.');
+  const key = x => x.normalize('NFKC').trim().toLowerCase();
+  requireThat(!s.suppliers.some(v => v !== current && v.name.some(n => key(n) === key(name))),
+    '供應商名稱已存在，請使用其他別名。 | This supplier already exists. Choose another alias.');
+  const names = current && current.name.includes(name.trim()) ? current.name : [name.trim(), name.trim()];
+  const data = { name: names, contact: contact.trim(), terms };
+  if (!edit) {
+    s.suppliers.push({ id: 'V-' + (101 + s.suppliers.length), ...data, active: true, revision: 1 });
+    return;
+  }
+  requireThat(active || s.suppliers.some(v => v.id !== id && v.active),
+    '請至少保留一家可下單的供應商。 | Keep at least one supplier active.');
+  Object.assign(current, data, { active, revision: revision + 1 });
+  for (const l of s.lots) if (l.supplier === id) l.vendor = [...names];
+}
+
+function settle(s, payload, actor, at) {
+  fields(payload, 'id', 'amount', 'method', 'expectedPaid');
+  const { id, amount, method, expectedPaid } = payload;
+  const account = s.accounts.find(a => a.id === id);
+  requireThat(account, '僅已入庫或已出貨單據可核銷。 | Only received or shipped orders can be settled.');
+  requireThat(account.balance > 0, '此單已結清，請勿重複核銷。 | This account has already been settled.');
+  requireThat(expectedPaid === account.paid, '已核銷金額有變，請重新開啟單據核對。 | Payments changed. Reopen and review the balance.');
+  requireThat(Number.isSafeInteger(amount) && amount > 0 && amount <= account.balance,
+    '請輸入正整數，金額不可超過未結餘額。 | Enter a positive whole amount within the balance.');
+  requireThat(['transfer', 'cash', 'check'].includes(method), '請選擇有效的收付方式。 | Select a valid payment method.');
+  account.paid += amount;
+  account.balance -= amount;
+  s.payments.push({ id: 'TX-' + (1001 + s.payments.length), ref: id, amount, method, at, by: actor.id });
+}
+
+export function apply(state, action, payload, actor = demo) {
+  requireThat(authorize(state, action, payload, actor), '無權執行此操作。 | This action is not permitted.');
+  const s = prepareBooks(structuredClone(state));
   const at = new Date().toISOString();
   switch (action) {
     case 'sale': {
@@ -124,10 +201,23 @@ export function apply(state, action, payload) {
       addSale(s, customer.trim(), due, items, at);
       break;
     }
-    case 'purchase':
-      fields(payload, 'lot', 'qty', 'due');
+    case 'purchase': {
+      const selected = Object.hasOwn(payload ?? {}, 'supplier');
+      fields(payload, 'lot', 'qty', 'due', ...(selected ? ['supplier'] : []));
       checkDate(payload.due);
+      const l = getLot(s, payload.lot);
+      const supplier = selected ? s.suppliers.find(v => v.id === payload.supplier) : preferredSupplier(s, l);
+      requireThat(supplier?.active, '請選擇啟用中的供應商。 | Select an active supplier.');
       addPurchase(s, payload.lot, payload.qty, payload.due, at);
+      Object.assign(s.purchases.at(-1), { supplier: supplier.id, vendor: [...supplier.name], terms: supplier.terms });
+      break;
+    }
+    case 'addSupplier':
+    case 'editSupplier':
+      updateSupplier(s, action, payload);
+      break;
+    case 'settle':
+      settle(s, payload, actor, at);
       break;
     case 'ship':
     case 'receive':
@@ -138,7 +228,7 @@ export function apply(state, action, payload) {
     default:
       throw new Error('不支援此操作。 | Unsupported action.');
   }
-  return allocate(s);
+  return prepareBooks(allocate(s));
 }
 
 export function seed() {
@@ -182,5 +272,9 @@ export function seed() {
   addSale(s, customers[0][0], localDay(), [item(0, 24)], ago(.14));
   addPurchase(s, lots[1].id, 50, localDay(2), ago(.11));
   addPurchase(s, lots[4].id, 30, localDay(), ago(.08));
-  return allocate(s);
+  prepareBooks(allocate(s));
+  s.suppliers.forEach((v, i) => { v.contact = ['Ren', 'Milo', 'Kay'][i]; });
+  settle(s, { id: first, amount: s.purchases[0].total, expectedPaid: 0, method: 'transfer' }, demo, ago(5));
+  settle(s, { id: a, amount: 4000, expectedPaid: 0, method: 'cash' }, demo, ago(2));
+  return s;
 }

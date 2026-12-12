@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { seed, apply } from '../domains/relay.mjs';
+import { seed, apply, project, authorize } from '../domains/relay.mjs';
+import { statement, monthOf, contactKey, csvCell } from '../public/relay/records.mjs';
 
 const dateAt = date => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(date);
 const today = dateAt(new Date());
@@ -112,4 +113,111 @@ test('strict report schema, item limits, integer prices and server totals', () =
   assert.equal(total, 12 * 99 * 99999);
   for (const invalid of [String(total), 0, total + 1, null]) reject(state, 'close', { id: actor.id, total: invalid });
   apply(state, 'close', { id: actor.id, total });
+});
+
+const owner = { role:'owner', id:'lead' };
+const staff = { role:'staff', id:'staff1' };
+// A 16 x 16 black canvas encoded by Chrome, no original file metadata.
+const photo = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAQABADASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAj/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AJUAB//Z';
+
+test('actor default, role allowlists, server enforcement and bounded staff projection', () => {
+  const state = seed();
+  state.reconciled = { private:true };
+  state.jobs[0].internal = 'sensitive';
+  state.jobs[0].history[0].by = 'private-id';
+  assert.deepEqual(project(state), state);
+  assert.deepEqual(project(state,owner), state);
+  for (const action of ['create','assign','accept','arrive','finish']) {
+    assert.equal(authorize(state,action,{},staff),true);
+  }
+  for (const action of ['close','reconcile','__reset','export','constructor','other',null]) {
+    assert.equal(authorize(state,action,{},staff),false);
+    assert.throws(()=>apply(state,action,{},staff),/not permitted/);
+  }
+  for (const actor of [{role:'guest',id:'g'}, {role:'admin'}, {}, null]) {
+    assert.deepEqual(project(state,actor),{});
+    assert.equal(authorize(state,'finish',{},actor),false);
+    assert.throws(()=>apply(state,'create',order,actor),/not permitted/);
+  }
+  const result = project(state,staff);
+  assert.equal(result.jobs.length,state.jobs.length);
+  assert.doesNotMatch(JSON.stringify(result), /"(items|total|invoice|price|reconciled|internal|by)"|private-id/);
+  result.jobs[0].history[0].at = 0;
+  assert.notEqual(result.jobs[0].history[0].at,state.jobs[0].history[0].at);
+});
+
+test('staff can complete a photographed job, but only owner can verify and bill it', () => {
+  const state = seed();
+  const job = byStatus(state,'onsite');
+  apply(state,'finish',{...ref(job),...work,photo},staff);
+  assert.equal(job.photo,photo);
+  assert.equal(project(state,staff).jobs.find(j=>j.id===job.id).photo,photo);
+  const close = { id:job.id, total:1400 };
+  assert.throws(()=>apply(state,'close',close,staff), /not permitted/);
+  apply(state,'close',close,owner);
+  reject(state,'finish',{...ref(job),...work,photo});
+  assert.equal(project(state,staff).jobs.find(j=>j.id===job.id).invoice,undefined);
+  assert.equal(job.invoice,'INV-'+job.id);
+});
+
+test('photo format, decoded byte and cumulative quotas reject before changing state', () => {
+  const state = seed();
+  const job = byStatus(state,'onsite');
+  const badFrame = Buffer.from(photo.split(',')[1],'base64');
+  badFrame.writeUInt16BE(4096,badFrame.indexOf(Buffer.from([255,192]))+5);
+  const encode = b => 'data:image/jpeg;base64,'+b.toString('base64');
+  for (const value of [undefined,42,[],null,'','https://example.invalid/x.jpg',photo+'\n',
+    'data:image/svg+xml,<svg/>',encode(badFrame),photo.slice(0,-12)+'/9k=',encode(Buffer.alloc(36*1024)),
+    encode(Buffer.from([255,216,255,217])),photo.replace('jpeg','png')]) {
+    reject(state,'finish',{...ref(job),...work,photo:value}, /JPEG/);
+  }
+  state.jobs[0].photo = 'x'.repeat(640*1024);
+  reject(state,'finish',{...ref(job),...work,photo}, /storage/);
+  apply(state,'finish',{...ref(job),...work},staff);
+});
+
+test('monthly reconciliation uses Taipei close time, rejects stale snapshots and reopens on added invoices', () => {
+  const state = seed();
+  const final = byStatus(state,'closed');
+  const jan = '2025-01';
+  final.history.at(-1).at = Date.parse('2024-12-31T16:00:00Z');
+  assert.equal(monthOf(final),jan);
+  assert.equal(statement(state,jan).total,final.total);
+  const pending = byStatus(state,'review');
+  apply(state,'close',{id:pending.id,total:pending.total},owner);
+  const month = monthOf(pending);
+  const { count, total } = statement(state,month);
+  const payload = { month,count,total };
+  for (const patch of [{month:'2025-13'},{month:'__proto__'},{month:'9999-01'},{month:'2020-12',count:0,total:0},
+    {count:count+1},{total:String(total)},{total:total-1},{by:'forged'}]) {
+    reject(state,'reconcile',{...payload,...patch});
+  }
+  assert.throws(()=>apply(state,'reconcile',payload,staff),/not permitted/);
+  apply(state,'reconcile',payload,owner);
+  assert.equal(statement(state,month).verified,true);
+  assert.equal(state.reconciled[month].by,owner.id);
+  reject(state,'reconcile',payload,/already reconciled/);
+  const current = byStatus(state,'onsite');
+  apply(state,'finish',{...ref(current),...work},staff);
+  apply(state,'close',{id:current.id,total:current.total},owner);
+  assert.equal(statement(state,month).verified,false);
+  reject(state,'reconcile',payload);
+  apply(state,'reconcile',{month,count:count+1,total:total+1400},owner);
+  const updated = statement(JSON.parse(JSON.stringify(state)),month);
+  assert.equal(updated.verified,true);
+  assert.equal(updated.labor+updated.parts,total+1400);
+  assert.equal(project(state,staff).reconciled,undefined);
+});
+
+test('repeat visit preserves bilingual location identity, distinct sites stay separate and CSV escapes formulas', () => {
+  const state = seed();
+  const job = byStatus(state,'closed');
+  const next = { ...order,customer:job.customer[1],area:job.area,address:job.address[1],repeatOf:job.id };
+  reject(state,'create',{...next,address:'elsewhere'});
+  reject(state,'create',{...next,repeatOf:'unknown'});
+  apply(state,'create',next,staff);
+  assert.equal(contactKey(state.jobs[0]),contactKey(job));
+  assert.notEqual(contactKey(job),contactKey({...job,address:'other'}));
+  assert.equal(csvCell('=1+2'),'"\'=1+2"');
+  assert.equal(csvCell('A,"B"'),'"A,""B"""');
 });

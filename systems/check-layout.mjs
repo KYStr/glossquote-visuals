@@ -1,11 +1,11 @@
-// node systems/check-layout.mjs [home|ember|stockroom|bloom|relay|kiln|proof ...]
+// node systems/check-layout.mjs [home|team|ember|stockroom|bloom|relay|kiln|proof ...]
 import { once } from 'node:events';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { createSystemServer } from './server.mjs';
 
-const slugs = ['home', 'ember', 'stockroom', 'bloom', 'relay', 'kiln', 'proof'];
+const slugs = ['home', 'team', 'ember', 'stockroom', 'bloom', 'relay', 'kiln', 'proof'];
 const subset = [...new Set(process.argv.slice(2).map(value => value === '/' ? 'home' : value))];
 if (subset.some(value => !slugs.includes(value))) {
   throw Error('Choose one or more of: ' + slugs.join(', '));
@@ -115,7 +115,7 @@ async function check(browser, origin, slug, lang, view) {
     });
     page.on('response', response => {
       if (response.status() >= 400) errors.add(response.status() + ' ' + new URL(response.url()).pathname);
-      if (new URL(response.url()).pathname === '/api/' + slug && response.ok()) result.api = response.status();
+      if (new URL(response.url()).pathname === '/api/' + (slug === 'team' ? 'team/me' : slug) && response.ok()) result.api = response.status();
     });
     const address = origin + (slug === 'home' ? '/' : '/' + slug + '/') + (lang === 'en' ? '?lang=en' : '');
     const response = await page.goto(address);

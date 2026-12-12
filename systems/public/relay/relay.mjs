@@ -1,7 +1,11 @@
 import { connect, lang } from '../client.mjs';
 import { t, taipei, amount, local, html } from './ui.mjs';
 import { roles, header, workspace, rows } from './screens.mjs';
-import { createPanel, detailPanel, itemRow, choices } from './details.mjs';
+import { createPanel, detailPanel, itemRow, choices, panelBody } from './details.mjs';
+
+import { routes, directory, profile, customers, exportLedger } from './service.mjs';
+import { statement } from './records.mjs';
+import { preview } from './photo.mjs';
 
 const $ = selector => document.querySelector(selector);
 const mast = $('#mast');
@@ -11,7 +15,9 @@ const toast = $('#toast');
 const [role, tech, date] = location.hash.slice(1).split('/');
 const validDay = value => /^\d{4}-\d\d-\d\d$/.test(value) && Number.isFinite(Date.parse(value)) &&
   new Date(value).toISOString().startsWith(value);
+const demo = { role:'demo', id:'demo' };
 const view = {
+  month: taipei().slice(0,7),
   role: Object.hasOwn(roles, role) ? role : matchMedia('(max-width: 700px)').matches ? 'field' : 'desk',
   tech, date: validDay(date) ? date : taipei(), filter:'', query:'',
 };
@@ -41,6 +47,7 @@ function render() {
 }
 
 function changeView(patch, scroll = false) {
+  if (!view.manager && patch.role === 'office') return;
   if (patch.role || patch.tech) Object.assign(view, { filter:'', query:'' });
   Object.assign(view, patch);
   history.replaceState(null, '', '#' + [view.role, view.tech, view.date].join('/'));
@@ -96,12 +103,32 @@ function updateForm(refresh = false) {
   assign.querySelector('[type=submit]').disabled = !assign.querySelector('input[type=radio]:enabled');
 }
 
-function sync(next) {
+function sync(next, actor = demo) {
+  const switched = view.actor && (view.actor.role !== actor?.role || view.actor.id !== actor?.id);
+  if (switched && panel.open) panel.close();
+  if (!['staff','owner','demo'].includes(actor?.role)) {
+    data = null;
+    mast.replaceChildren();
+    main.innerHTML = html`<h1>${t('巡修僅供團隊成員使用','Relay is for team members only')}</h1>
+      <a href="${lang === 'en' ? '/team/?system=relay&lang=en' : '/team/?system=relay'}">${t('返回團隊','Return to team')}</a>`;
+    return;
+  }
+  if (switched) Object.assign(view,{ filter:'',query:'',role:'desk' });
+  if (actor.role === 'staff' && (view.role === 'office' || (!view.actor && !role))) view.role = 'field';
+  view.actor = actor;
+  view.manager = actor.role !== 'staff';
+  main.classList.toggle('staff',!view.manager);
   data = next;
   if (!Object.hasOwn(data.crew, view.tech)) view.tech = Object.keys(data.crew)[0];
   if (saving) return;
   render();
-  if (!panel.open || !selected) return;
+  if (!panel.open) return;
+  if ($('#route-tech')) return showRoutes();
+  if ($('#contact-query')) {
+    $('#contacts').innerHTML = customers(data,$('#contact-query').value);
+    return;
+  }
+  if (!selected) return;
   const latest = jobById(selected.id);
   if (latest?.history[0].at !== selected.history[0].at || latest.status !== selected.status) {
     if (latest && !$('#finish')) {
@@ -120,12 +147,20 @@ function sync(next) {
 const api = connect('relay', sync);
 async function send(action, payload) {
   if (saving) return;
+  if (['accept','arrive','finish'].includes(action) && jobById(payload.id)?.tech !== view.tech) {
+    return message(t('請先切換至負責技師。','Switch to the assigned technician first.'));
+  }
   saving = true;
   document.body.setAttribute('aria-busy','true');
   if (panel.open) $('#panel-error').replaceChildren();
   try {
     const next = await api.send(action,payload);
     data = next;
+    if (action === 'reconcile') {
+      render();
+      notify(t('本月結案金額已核對。','Monthly total reconciled.'));
+      return;
+    }
     const job = action === 'create' ? data.jobs[0] : jobById(payload.id);
     const feedback = {
       create: t('已建立工單，請選擇技師','Created. Choose a technician.'),
@@ -135,7 +170,7 @@ async function send(action, payload) {
       finish: t('完工單已送主管核對','Report sent for review.'),
       close: t('已結案，可列印完工單','Closed. Report ready to print.'),
     };
-    changeView({ date: job.date, ...(job.tech ? { tech: job.tech } : {}) });
+    changeView({ date: job.date, ...(job.tech && view.role !== 'field' ? { tech: job.tech } : {}) });
     openJob(job,action === 'create' ? preferred : null);
     const result = document.createElement('div');
     result.className = 'success';
@@ -144,7 +179,7 @@ async function send(action, payload) {
     $('#panel-error').after(result);
   } catch (error) {
     saving = false;
-    sync(data);
+    sync(data,view.actor);
     message(error.message);
   } finally {
     saving = false;
@@ -168,13 +203,18 @@ panel.addEventListener('submit', event => {
   if (form.dataset.stale) return;
   const payload = Object.fromEntries(new FormData(form));
   const id = form.dataset.id;
-  if (form.id === 'create') send('create', { ...payload, urgent: payload.urgent === 'on' });
+  if (form.id === 'create') send('create', { ...payload, urgent: payload.urgent === 'on',
+    ...(form.dataset.repeat && { repeatOf:form.dataset.repeat }) });
   if (form.id === 'assign') send('assign', { ...payload, id });
-  if (form.id === 'finish') send('finish', { id, tech: view.tech, items: editLines(), summary: payload.summary });
+  if (form.id === 'finish' && !$('#photo').disabled) {
+    const photo = $('#preview img')?.getAttribute('src');
+    send('finish', { id, tech: view.tech, items: editLines(), summary: payload.summary, ...(photo && { photo }) });
+  }
   if (form.id === 'close' && payload.verified) send('close', { id, total: selected.total });
 });
 
 document.addEventListener('input', ({ target }) => {
+  if (target.id === 'contact-query') $('#contacts').innerHTML = customers(data,target.value);
   if (target.id === 'query') {
     view.query = target.value;
     $('#rows').innerHTML = html`${rows(data,view)}`;
@@ -183,6 +223,17 @@ document.addEventListener('input', ({ target }) => {
 });
 
 document.addEventListener('change', ({ target }) => {
+  if (target.id === 'photo') preview(target);
+  if (target.id === 'route-tech') {
+    view.routeTech = target.value;
+    view.area = '';
+    showRoutes();
+    $('#route-tech').focus();
+  }
+  if (target.id === 'month' && view.manager) {
+    if (validDay(target.value+'-01') && target.value <= taipei().slice(0,7)) view.month = target.value;
+    render();
+  }
   if (target.id === 'tech') changeView({ tech: target.value });
   if (target.id === 'filter') {
     view.filter = target.value;
@@ -195,10 +246,47 @@ document.addEventListener('change', ({ target }) => {
   if (target.closest('#assign') && target.name !== 'tech') updateForm(true);
 });
 
+function showRoutes() {
+  selected = null;
+  show(panelBody(t('區域路線示意圖','District route diagram'),routes(data,view)));
+}
+
 document.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button || saving || !data) return;
   const d = button.dataset;
+  if ('clearPhoto' in d) {
+    $('#photo').value = '';
+    $('#preview').replaceChildren();
+    $('#photo').focus();
+  }
+  if ('map' in d) {
+    view.routeTech = view.tech;
+    view.area = '';
+    showRoutes();
+  }
+  if ('area' in d) {
+    view.area = d.area === view.area ? '' : d.area;
+    showRoutes();
+    panel.querySelector('[data-area="'+d.area+'"]')?.focus();
+  }
+  if ('directory' in d) {
+    selected = null;
+    show(panelBody(t('客戶歷程','Customers'),directory(data)));
+  }
+  if (d.customer) {
+    const job = jobById(d.customer);
+    if (!job) return;
+    selected = null;
+    show(panelBody(t('客戶歷次工單','Customer history'),profile(data,job)));
+  }
+  if (view.manager && view.role === 'office') {
+    if ('export' in d) exportLedger(data,view.month);
+    if ('reconcile' in d) {
+      const { count,total } = statement(data,view.month);
+      send('reconcile',{month:view.month,count,total});
+    }
+  }
   if (d.role) changeView({ role:d.role }, true);
   if (d.move) {
     const date = new Date(view.date);
@@ -208,10 +296,20 @@ document.addEventListener('click', event => {
     main.querySelector('[data-move="' + d.move + '"]')?.focus({ preventScroll: true });
   }
   if ('today' in d) changeView({ date: taipei() });
-  if ('new' in d) {
+  if ('new' in d || d.repeat) {
     selected = null;
     preferred = d.new;
     show(createPanel(data,view,d.slot));
+    const form = $('#create');
+    if (d.district) form.elements.area.value = d.district;
+    if (d.repeat) {
+      const job = jobById(d.repeat);
+      form.dataset.repeat = job.id;
+      for (const key of ['customer','address','area','device']) form.elements[key].value = local(job[key]);
+      form.elements.customer.readOnly = form.elements.address.readOnly = true;
+      for (const option of form.elements.area.options) option.disabled = option.value !== job.area;
+      form.elements.issue.focus();
+    }
   }
   if ('dismiss' in d) panel.close();
   if (d.job) openJob(jobById(d.job));
@@ -220,7 +318,7 @@ document.addEventListener('click', event => {
     changeView({ role:'field', tech:d.field, date: job?.date || view.date }, true);
     if (job) openJob(job);
   }
-  if (d.review) {
+  if (view.manager && d.review) {
     changeView({ role:'office' }, true);
     openJob(jobById(d.review));
   }
@@ -236,5 +334,5 @@ document.addEventListener('click', event => {
     editLines();
     $('[data-add]').focus();
   }
-  if ('print' in d) window.print();
+  if (view.manager && 'print' in d) window.print();
 });

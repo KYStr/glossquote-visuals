@@ -122,10 +122,10 @@ export function timePicker(events, entry, now, onDate, onTime) {
 
 export function status(entry, now) {
   if (entry.cancelled) return t('已取消', 'Cancelled');
-  if (started(entry, now)) {
-    return entry.date === now.date && entry.end > now.minute ? t('進行中', 'In progress') : t('已結束', 'Ended');
-  }
-  return entry.revision > 1 ? t('已改期', 'Rescheduled') : t('已預約', 'Booked');
+  if (entry.completed) return t('已完工', 'Completed');
+  if (entry.arrived) return t('已到店', 'Checked in');
+  if (started(entry, now)) return entry.date === now.date ? t('待到店', 'Awaiting arrival') : t('已過期', 'Expired');
+  return (entry.moved ?? (entry.revision > 1 && !entry.reminded)) ? t('已改期', 'Rescheduled') : t('已預約', 'Booked');
 }
 
 export function details(entry, now) {
@@ -138,7 +138,9 @@ export function details(entry, now) {
     row(t('設計師', 'Stylist'), entry.stylist),
     row(t('日期', 'Date'), dateLabel(entry.date, true)),
     row(t('台北時間', 'Taipei time'), period(entry)),
-    service ? row(t('費用', 'Total'), price(service.price)) : null);
+    service ? row(t('費用', 'Total'), price(service.price)) : null,
+    entry.arrived ? row(t('到店時間', 'Checked in'), entry.arrived) : null,
+    entry.completed ? row(t('完工時間', 'Completed'), entry.completed) : null);
 }
 
 export function problem(message) {

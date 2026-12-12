@@ -31,20 +31,23 @@ export function badge(type, text = status[type]) {
 export const stockBadge = l => badge(stockStatus(l), l.short ? t('缺 ', 'Short ') + kg(l.short) : undefined);
 export const product = (l, info = label(l.method) + ' · ' + l.id) => html`<span class="product">${bag(l.id)}<span><strong>${label(l.name)}</strong><small>${info}</small></span></span>`;
 export const names = {
+  suppliers: t('供應商名冊', 'Suppliers'), finance: t('收支對帳', 'Accounts'),
   home: t('工作總覽', 'Overview'), stock: t('庫存管理', 'Inventory'), sales: t('銷貨訂單', 'Sales orders'),
   purchases: t('採購入庫', 'Purchasing'), moves: t('異動紀錄', 'Stock ledger'),
   catalog: t('咖啡豆目錄', 'Bean catalog'), orders: t('銷貨查詢', 'Order lookup'),
 };
 export const isFront = page => ['catalog', 'orders'].includes(page);
-const navIcons = { home: 'grid', stock: 'box', sales: 'orders', purchases: 'inbound', moves: 'ledger', catalog: 'shop', orders: 'orders' };
+const navIcons = { suppliers: 'suppliers', finance: 'finance', home: 'grid', stock: 'box', sales: 'orders', purchases: 'inbound', moves: 'ledger', catalog: 'shop', orders: 'orders' };
 const navLabel = (page, mobile) => mobile ? ({
+  suppliers: t('廠商', 'Vendors'), finance: t('對帳', 'Books'),
   home: t('總覽', 'Home'), stock: t('庫存', 'Stock'), sales: t('銷貨', 'Sales'),
   purchases: t('採購', 'Supply'), moves: t('異動', 'Ledger'),
 })[page] || names[page] : page === 'sales' && en ? 'Sales' : names[page];
 
-function navigation(current, sales, purchases) {
+function navigation(current, sales, purchases, role) {
   const front = isFront(current);
-  const tabs = front ? ['catalog', 'orders'] : ['home', 'stock', 'sales', 'purchases', 'moves'];
+  const tabs = front ? ['catalog', 'orders'] : ['home', 'stock', 'sales', 'purchases', 'moves', 'suppliers'];
+  if (!front && role !== 'staff') tabs.push('finance');
   const counts = { sales, purchases };
   const brand = html`<a class="brand" href="#${front ? 'catalog' : 'home'}"><img src="./mark.svg" width="37" height="37" alt=""><span>合庫<small>STOCKROOM</small></span></a>`;
   const back = html`<a class="back" href="${t('/', '/?lang=en')}">${icon('back', 17)}${t('返回作品集', 'Portfolio')}</a>`;
@@ -59,7 +62,7 @@ function navigation(current, sales, purchases) {
     ${back}
   </aside>
   <header>
-    <div class="location">${icon('depot', 20)}${t('台北主倉', 'Taipei depot')}<span>${t('試用版', 'Demo')}</span></div>
+    <div class="location">${icon('depot', 20)}${t('台北主倉', 'Taipei depot')}<span>${role === 'owner' ? t('負責人', 'Owner') : role === 'staff' ? t('同事', 'Staff') : t('試用版', 'Demo')}</span></div>
     <div class="compact mobile-brand">${brand}${back}</div>
     <div class="switch" aria-label="${t('切換工作區', 'Workspace')}">
       <a href="#catalog" aria-current="${front}">${icon('shop', 17)}${t('銷售前台', 'Sales desk')}</a>
@@ -72,22 +75,22 @@ function navigation(current, sales, purchases) {
 export const newSale = () => html`<button class="primary" data-action="sale">${icon('plus')}${t('新增銷貨單', 'New sale')}</button>`;
 export const newPurchase = () => html`<button class="outline" data-action="purchase">${icon('plus')}${t('新增採購單', 'New purchase')}</button>`;
 const exportButton = () => html`<button class="outline" data-action="export">${icon('download', 17)}${t('匯出 CSV', 'Export CSV')}</button>`;
-export function workspace(s, page, filter, query, mobileTab) {
+export function workspace(s, page, filter, query, mobileTab, role, office) {
   const front = isFront(page);
   const pending = s.sales.filter(o => o.status !== 'shipped').reverse().sort((a, b) => a.due.localeCompare(b.due));
   const inbound = s.purchases.filter(o => o.status === 'open').reverse().sort((a, b) => a.due.localeCompare(b.due));
-  return html`${art}${navigation(page, pending.length, inbound.length)}
+  return html`${art}${navigation(page, pending.length, inbound.length, role)}
     <main>
       <div class="heading">
         <div class="title"><h1 tabindex="-1">${names[page]}</h1>
         ${page === 'home' ? html`<span class="today">${icon('calendar', 16)}${date.format(new Date())}</span>` : ''}</div>
         <div class="actions">
-          ${['home', 'catalog'].includes(page) ? '' : exportButton()}
+          ${['home', 'catalog'].includes(page) ? '' : exportButton()}${office?.actions}
           ${['home', 'purchases', 'stock'].includes(page) ? newPurchase() : ''}
           ${page === 'home' || page === 'sales' || front ? newSale() : ''}
         </div>
       </div>
-      ${page === 'home' ? dashboard(s, pending, inbound, mobileTab) : records(s, page, filter, query)}
+      ${office?.body ?? (page === 'home' ? dashboard(s, pending, inbound, mobileTab) : records(s, page, filter, query))}
     </main>`;
 }
 
@@ -184,7 +187,7 @@ function matchRows(s, page, filter, query) {
     case 'orders':
       return s.sales.filter(o => fits(o.status) && match(o.id, o.customer, alias(s, o.customer), o.due, o.items.map(i => bean(lot(s, i.lot))))).reverse();
     case 'purchases':
-      return s.purchases.filter(o => fits(o.status) && match(o.id, o.due, bean(lot(s, o.lot)))).reverse();
+      return s.purchases.filter(o => fits(o.status) && match(o.id, o.due, o.vendor, o.supplier, o.lot, lot(s, o.lot).name)).reverse();
     case 'moves':
       return s.moves.filter(m => fits(moveType(m)) && match(m.ref, bean(lot(s, m.lot)), stamp(m.at), stamp(m.at).replaceAll('/', '-'))).reverse();
     default:
@@ -212,7 +215,7 @@ export function results(s, page, filter, query) {
       const l = lot(s, r.items?.[0].lot ?? r.lot);
       const action = r.ref === 'OPEN' ? 'lot' : 'detail';
       const id = r.ref === 'OPEN' ? r.lot : r.ref ?? r.id;
-      const title = ledger ? stamp(r.at) : po ? label(l.vendor) : alias(s, r.customer);
+      const title = ledger ? stamp(r.at) : po ? label(r.vendor) : alias(s, r.customer);
       return html`<tr data-action="${action}" data-id="${id}">
         <td><button class="open-row" data-action="${action}" data-id="${id}"><span><strong>${title}</strong><small>${r.ref === 'OPEN' ? status.opening : id}</small></span></button></td>
         <td>${product(l, l.id + (r.items?.length > 1 ? ' +' + (r.items.length - 1) : ''))}</td>
@@ -243,10 +246,14 @@ export function csv(s, page, filter, query) {
       ...rows.flatMap(o => (o.items ?? [o]).map(i => {
         const l = lot(s, i.lot);
         const price = i.price ?? i.cost;
-        return [o.id, o.items ? alias(s, o.customer) : label(l.vendor), status[o.status], o.due,
+        return [o.id, o.items ? alias(s, o.customer) : label(o.vendor), status[o.status], o.due,
           ...bean(l), i.qty, price, i.qty * price, stamp(o.at), o.closed ? stamp(o.closed) : ''];
       }))];
   }
+  return encodeCsv(records);
+}
+
+export function encodeCsv(records) {
   const cell = v => {
     const prefix = typeof v === 'string' && /^[\s]*[=+@\-]/.test(v.normalize('NFKC')) ? "'" : '';
     return '"' + prefix + String(v).replaceAll('"', '""') + '"';

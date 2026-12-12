@@ -1,4 +1,5 @@
 import { t, local, html, icon, avatar, amount, range, timestamp, status, taipei } from './ui.mjs';
+import { picture, upload } from './photo.mjs';
 import { dayJobs, district, device, nameOf, statusTag, urgentTag, fieldButton, progress } from './screens.mjs';
 
 export function panelBody(title, body) {
@@ -75,6 +76,7 @@ function report(job) {
     <button type="button" class="add-line" data-add>${icon('plus',18)}${t('新增工料','Add item')}</button>
     <div class="total">${t('工料合計','Total')}<output id="total">—</output></div>
     <label>${t('完工摘要','Repair summary')}<textarea required maxlength="500" rows="3" name="summary" placeholder="${t('處理方式與試機結果','Repair and test results')}"></textarea></label>
+    ${upload()}
     ${footer(t('提交完工，送主管核對','Submit for review'))}
   </form>`;
 }
@@ -103,6 +105,9 @@ function history(data, job) {
 }
 
 function nextSteps(data, job, view) {
+  if (!view.manager && ['closed','review'].includes(job.status)) {
+    return html`<p class="note">${job.status === 'review' ? t('已提交，待主管核對。','Submitted for manager review.') : t('主管已核對結案。','Closed by the manager.')}</p>`;
+  }
   if (job.status === 'closed') return html`<div class="actions"><button class="primary" data-print>${icon('printer')}${t('列印完工單','Print report')}</button></div>`;
   if (job.status === 'review') {
     if (view.role !== 'office') return html`<div class="actions"><button class="primary" data-review="${job.id}">${t('前往主管核對','Open billing desk')}${icon('arrow')}</button></div>`;
@@ -114,6 +119,13 @@ function nextSteps(data, job, view) {
     </form>`;
   }
   if (view.role !== 'field') return html`<div class="actions"><button class="primary" data-field="${job.tech}" data-id="${job.id}">${t('前往技師端','Open in field view')}${icon('arrow')}</button></div>`;
+  if (view.tech !== job.tech) {
+    const current = local(data.crew[view.tech]);
+    const assigned = nameOf(data,job);
+    return html`<p class="note">${t('目前顯示 ' + current + ' 的路線。請先切換至負責技師，再處理這張工單。',
+      'You are viewing ' + current + '’s route. Switch to the assigned technician before working on this order.')}</p>
+      <div class="actions"><button class="primary" data-field="${job.tech}" data-id="${job.id}">${t('切換至 ','Switch to ')}${assigned}${icon('arrow')}</button></div>`;
+  }
   if (job.status === 'accepted') {
     const conflict = data.jobs.find(other => other.tech === job.tech && other.status === 'onsite');
     if (conflict) return html`<p class="warning">${t('請先完成維修中的案件。','Complete the active job first.')}</p><div class="actions"><button class="primary" data-job="${conflict.id}">${conflict.id} ${icon('arrow')}</button></div>`;
@@ -123,7 +135,7 @@ function nextSteps(data, job, view) {
 
 export function detailPanel(data, job, view, preferred) {
   const assign = job.status === 'pending';
-  const editing = view.role === 'field' && job.status === 'onsite';
+  const editing = view.role === 'field' && view.tech === job.tech && job.status === 'onsite';
   const title = assign ? t('指派工單','Assign order') : editing ? t('完工回報','Service report') :
     job.status === 'closed' ? t('完工單','Service report') : t('工單明細','Order details');
   return panelBody(html`${title} <small>${job.id}</small>`,html`
@@ -134,7 +146,10 @@ export function detailPanel(data, job, view, preferred) {
       <div>${icon('clock',16)} ${job.date} · ${range(job.slot)} ${job.tech ? ' · ' + nameOf(data,job) : ''}</div>
     </section>
     ${assign ? dispatch(data,job,preferred) : editing ? report(job) : ''}
-    ${job.items ? receipt(job) : ''}
+    ${job.items && view.manager ? receipt(job) : job.summary ? html`<section class="receipt">
+      <h3>${t('完工摘要','Repair summary')}</h3><p>${local(job.summary)}</p></section>` : ''}
+    ${picture(job.photo)}
     ${!assign && !editing ? nextSteps(data,job,view) : ''}
+    ${editing ? '' : html`<button class="past" data-customer="${job.id}">${icon('person',17)}${t('客戶歷次工單','Customer history')}${icon('next',15)}</button>`}
     ${history(data,job)}`);
 }

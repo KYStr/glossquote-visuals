@@ -1,5 +1,5 @@
 import { connect, lang } from '../client.mjs';
-import { partyLimit, phase, roster } from './schedule.mjs';
+import { balance, partyLimit, phase, roster, studentKey, totals } from './schedule.mjs';
 
 const en = lang === 'en';
 const t = (zh, english) => en ? english : zh;
@@ -105,7 +105,15 @@ const nowClass = () => state.sessions.find(s => s.date === state.firstDate && ph
   || state.sessions.find(s => phase(s) === 'open') || state.sessions.at(-1);
 const locationKey = new URLSearchParams(location.hash.slice(1));
 let page = locationKey.get('view');
-if (!Object.hasOwn(pages, page)) page = 'classes';
+const demo = { role: 'demo', id: 'demo' };
+let actor = demo;
+const isGuest = () => actor.role === 'guest';
+const canSettle = () => ['owner', 'demo'].includes(actor.role);
+let panel = locationKey.get('panel') || 'roster';
+let periodId = 0, studentFilter = '', selectedStudent = null;
+const domKey = s => s.id === s.date + '-' + s.kind ? s.kind : s.id;
+const linkState = () => history.replaceState(null, '', '#view=' + page + '&class=' + selected +
+  (page === 'teacher' && panel !== 'roster' ? '&panel=' + panel : ''));
 let selected = locationKey.get('class');
 let state, dates, modal, sending = false;
 let lastAlias = t('小陶', 'Tao');
@@ -126,6 +134,7 @@ function announce(message) {
 function navigate(view, sessionId = selected) {
   if (popup.open) popup.close();
   page = view;
+  panel = 'roster';
   selected = sessionId;
   announce('');
   render();
@@ -133,7 +142,9 @@ function navigate(view, sessionId = selected) {
   window.scrollTo(0, 0);
 }
 function renderIntro() {
-  const [, text, kicker] = pages[page];
+  const [, titleText, kicker] = pages[page];
+  const text = page === 'teacher' && panel === 'students' ? t('學員紀錄', 'Student history')
+    : page === 'teacher' && panel === 'finance' ? t('收退費結算', 'Settlement') : titleText;
   document.title = text + t(' · 土日陶所', ' · Turi Pottery');
   heading.textContent = text;
   intro.className = page === 'classes' ? 'hero' : 'page-heading';
@@ -142,14 +153,17 @@ function renderIntro() {
   if (page === 'classes') {
     const place = en ? span('', span('district', 'Dadaocheng, '), 'Taipei') : span('', '台北・大稻埕');
     note.replaceChildren(icon('pin'), place, span('stem'),
-      span('', t('6–8 人小班', '6–8 per class')), span('stem'), span('', t('試用體驗', 'Demo')));
+      span('', state.sessions.some(s => s.capacity < 6 || s.capacity > 8) ? t('小班教學', 'Small groups') : t('6–8 人小班', '6–8 per class')), span('stem'), span('', t('試用體驗', 'Demo')));
   } else {
     note.textContent = page === 'teacher'
-      ? t('試用可提前整組簽到，簽到後無法取消。', 'In this demo, groups can check in early. Check-in is final.')
-      : t('這裡會保留本次試用中所有暱稱的報名。', 'All nicknames used in this demo appear here.');
+      ? panel === 'students' ? t('依暱稱查詢報名、出席和收退費紀錄。', 'Look up bookings, attendance and balances by nickname.')
+        : panel === 'finance' ? t('核對本期收支或切換已結算期間。', 'Review open entries or select a closed period.')
+        : t('試用可提前整組簽到，簽到後無法取消。', 'In this demo, groups can check in early. Check-in is final.')
+      : actor.role === 'demo' ? t('這裡會保留本次試用中所有暱稱的報名。', 'All nicknames used in this demo appear here.')
+      : t('顯示此帳號的報名與候補紀錄。', 'Bookings and waitlist entries for this account.');
   }
   const count = mine().filter(b => b.status !== 'cancelled' && phase(findSession(b.sessionId)) !== 'ended').length;
-  const links = Object.entries(pages).map(([view, [name]]) => {
+  const links = Object.entries(pages).filter(([view]) => !isGuest() || view !== 'teacher').map(([view, [name]]) => {
     const node = button('tab ' + view, () => navigate(view), name);
     node.id = 'tab-' + view;
     if (view === 'teacher') node.prepend(icon('teacher'));
@@ -181,7 +195,7 @@ function chooseDate(date) {
   get('#day-' + date).focus({ preventScroll: true });
 }
 function renderDates() {
-  calendar.hidden = page === 'mine';
+  calendar.hidden = page === 'mine' || (page === 'teacher' && panel !== 'roster');
   if (calendar.hidden) return;
   const { date } = current();
   const position = dates.indexOf(date);
@@ -196,7 +210,7 @@ function renderDates() {
   monthBtn.setAttribute('aria-label', t('選擇日期，', 'Choose a date, ') + longDate(date));
   monthBtn.setAttribute('aria-haspopup', 'dialog');
   const prev = iconButton('prev', t('上一週', 'Previous week'), () => chooseDate(dates[position - 7]), position < 7);
-  const next = iconButton('next', t('下一週', 'Next week'), () => chooseDate(dates[position + 7]), position + 7 >= dates.length);
+  const next = iconButton('next', t('下一週', 'Next week'), () => chooseDate(dates[Math.min(position + 7, dates.length - 1)]), start + 7 >= dates.length);
   calendar.replaceChildren(monthBtn, prev, el('div', 'days', ...dates.slice(start, start + 7).map(d => dateButton(d, false))), next);
 }
 function seatLabel(s, info) {
@@ -211,11 +225,12 @@ function classCard(s) {
   const wait = !info.available;
   const status = span('seat-tag' + (closed ? ' ended' : wait ? ' full' : ''), seatLabel(s, info));
   const visual = el('div', 'photo', picture(s), status);
-  const action = wait ? t('加入候補', 'Join waitlist') : t('立即報名', 'Book now');
-  const cta = button('course-action', () => openBooking(s), action, icon('arrow'));
-  cta.id = 'book-' + s.kind;
+  const booked = isGuest() && mine().some(b => b.sessionId === s.id && b.status !== 'cancelled');
+  const action = booked ? t('查看我的報名', 'View my bookings') : wait ? t('加入候補', 'Join waitlist') : t('立即報名', 'Book now');
+  const cta = button('course-action', () => booked ? navigate('mine', s.id) : openBooking(s), action, icon('arrow'));
+  cta.id = 'book-' + domKey(s);
   cta.setAttribute('aria-label', action + ' · ' + title(s));
-  cta.setAttribute('aria-haspopup', 'dialog');
+  if (!booked) cta.setAttribute('aria-haspopup', 'dialog');
   const meta = el('p', 'meta', span('', icon('clock'), timeSlot(s)), span('price', money(s.price) + t(' / 人', ' / person')));
   const card = el('article', 'class-card ' + s.kind, visual, el('h2', '', title(s)), meta);
   if (!closed) card.append(cta);
@@ -238,16 +253,17 @@ function statusText(s, row) {
   if (row.status === 'checkedIn') return t('已簽到', 'Checked in');
   if (row.status === 'waiting') {
     if (phase(s) !== 'open') return t('未遞補', 'Not admitted');
-    const rank = roster(state, s).waiting.findIndex(b => b.id === row.id) + 1;
+    const rank = row.rank ?? (roster(state, s).waiting.findIndex(b => b.id === row.id) + 1);
     return t('候補第 ' + rank + ' 組', 'Waitlist #' + rank);
   }
   if (phase(s) === 'ended') return t('未出席', 'Absent');
-  return row.promotedBy ? t('已遞補正取', 'Promoted') : t('報名成功', 'Confirmed');
+  return (row.promotedBy || row.promoted) ? t('已遞補正取', 'Promoted') : t('報名成功', 'Confirmed');
 }
 function statusBadge(s, row) {
   return span('badge ' + row.status, statusText(s, row));
 }
 function queueNote(s) {
+  if (isGuest()) return t('開課前可在此查看最新順位。', 'Check here for your current position before class.');
   const { free, waiting } = roster(state, s);
   if (!waiting.length || phase(s) !== 'open') return '';
   const missing = waiting[0].seats - free;
@@ -256,7 +272,8 @@ function queueNote(s) {
 }
 function bookingInfo(s, row) {
   const box = el('div', 'record-info', el('p', 'who', row.alias + ' · ' + people(row.seats)), statusBadge(s, row));
-  if (row.promotedBy && row.status !== 'confirmed') box.append(span('hint', t('曾候補遞補', 'From waitlist')));
+  if (row.studentId && !isGuest()) box.append(span('hint', t('學員 #', 'Student #') + row.studentId + t(' · 報名 #', ' · Booking #') + row.id));
+  if ((row.promotedBy || row.promoted) && row.status !== 'confirmed') box.append(span('hint', t('曾候補遞補', 'From waitlist')));
   if (row.status === 'waiting' && phase(s) === 'open') box.append(el('p', 'hint', queueNote(s)));
   return box;
 }
@@ -266,12 +283,15 @@ function myBookings() {
     const when = el('p', 'when', longDate(s.date) + ' · ' + timeSlot(s));
     const main = el('div', 'record-title', when, el('h2', '', title(s)),
       el('p', 'hint', t('整組學費 ', 'Group fee ') + money(s.price * row.seats)));
+    if (isGuest()) return el('article', 'record', picture(s), main, bookingInfo(s, row));
     const view = button('text-link', () => navigate('teacher', s.id), t('查看名冊', 'View roster'), icon('arrow'));
     view.id = 'record-' + row.id;
     return el('article', 'record', picture(s), main, bookingInfo(s, row), view);
   });
   const book = button('secondary', () => navigate('classes'), t('回到課程報名', 'Browse classes'), icon('arrow'));
-  const policy = el('p', 'hint', t('取消報名請至老師後台。', 'Use the teacher view to cancel. ') + rules);
+  if (!cards.length) cards.push(el('p', 'empty', t('尚無報名，選一堂課開始吧。', 'No bookings yet. Choose a class to begin.')));
+  const policy = el('p', 'hint', (isGuest() ? t('如需取消，請聯絡老師。', 'Ask your teacher to cancel. ') :
+    t('取消報名請至老師後台。', 'Use the teacher view to cancel. ')) + rules);
   content.replaceChildren(...cards, el('div', 'record-foot', policy, book));
 }
 function sessionTab(s) {
@@ -281,18 +301,23 @@ function sessionTab(s) {
     selected = s.id;
     announce('');
     render();
-    get('#session-' + s.kind).focus({ preventScroll: true });
+    get('#session-' + domKey(s)).focus({ preventScroll: true });
   }, picture(s), span('session-inner', span('when', s.start), span('course-name', title(s)),
     span('hint', info.taken + ' / ' + s.capacity + ' · ' + label)));
   btn.setAttribute('aria-pressed', s.id === selected);
-  btn.id = 'session-' + s.kind;
+  btn.id = 'session-' + domKey(s);
   return btn;
 }
 function studentRow(s, row) {
   const status = row.status;
   const label = span('student-name', row.alias);
   if (row.mine) label.append(span('mine-tag', t('我的', 'Mine')));
-  const summary = el('div', 'student-data', label, span('group-size', people(row.seats)));
+  const profile = button('student-profile', () => showStudent(row), label);
+  profile.id = 'student-' + row.id;
+  profile.title = t('查看歷次報名', 'Booking history');
+  profile.setAttribute('aria-label', row.alias + ' · ' + profile.title + ' #' + row.id);
+  const summary = el('div', 'student-data', profile, span('group-size', people(row.seats)));
+  if (row.studentId) summary.append(span('hint', '#' + row.studentId));
   if (status === 'waiting' || status === 'checkedIn' || row.promotedBy) summary.append(statusBadge(s, row));
   if (status === 'cancelled') {
     summary.append(span('hint', row.cancelledFrom === 'waiting' ? t('退出候補', 'Left waitlist') : t('取消正取', 'Seat released')));
@@ -305,6 +330,20 @@ function studentRow(s, row) {
     btn.setAttribute('aria-haspopup', 'dialog');
     actions.append(btn);
   };
+  if (status !== 'waiting' && row.cancelledFrom !== 'waiting') {
+    const paid = balance(state, row);
+    const due = status === 'cancelled' ? paid : s.price * row.seats - paid;
+    const refund = status === 'cancelled';
+    const label = refund ? t('退費', 'Refund') : t('收款', 'Collect');
+    if (due) {
+      const btn = button('fee-action', () => paymentDialog(row), label, span('', money(due)));
+      btn.id = 'payment-' + row.id;
+      btn.setAttribute('aria-label', label + ' · ' + row.alias + ' · ' + money(due));
+      actions.append(btn);
+    } else if (!refund || row.cancelledFrom === 'confirmed') {
+      actions.append(span('hint', refund ? t('無待退', 'No refund due') : t('已收清', 'Paid')));
+    }
+  }
   if (phase(s) !== 'ended' && status === 'confirmed') addAction('checkIn', t('簽到', 'Check in'));
   if (phase(s) === 'open' && ['confirmed', 'waiting'].includes(status)) addAction('cancel', t('取消', 'Cancel'));
   const item = el('li', 'student', summary);
@@ -336,12 +375,14 @@ function render() {
   const focusId = document.activeElement.id;
   dates = [...new Set(state.sessions.map(s => s.date))];
   if (!current()) selected = nowClass().id;
-  history.replaceState(null, '', '#view=' + page + '&class=' + selected);
+  if (!Object.hasOwn(pages, page) || (isGuest() && page === 'teacher')) page = 'classes';
+  if (!['students', 'roster', 'finance'].includes(panel) || (panel === 'finance' && !canSettle())) panel = 'roster';
+  linkState();
   renderIntro();
   renderDates();
   if (page === 'classes') classList();
   if (page === 'mine') myBookings();
-  if (page === 'teacher') teacherView();
+  renderBackstage();
   if (focusId && !popup.open) document.getElementById(focusId)?.focus({ preventScroll: true });
 }
 function openModal(type, label, ...children) {
@@ -381,10 +422,10 @@ function summary(s) {
 
 function openBooking(s) {
   selected = s.id;
-  history.replaceState(null, '', '#view=classes&class=' + selected);
+  linkState();
   const draft = drafts.get(s.id) || { alias: lastAlias, seats: 1 };
   drafts.set(s.id, draft);
-  modal = { type: 'booking', sessionId: s.id, opener: 'book-' + s.kind };
+  modal = { type: 'booking', sessionId: s.id, opener: 'book-' + domKey(s) };
   const input = el('input');
   input.id = 'alias';
   input.value = draft.alias;
@@ -406,41 +447,58 @@ function openBooking(s) {
   };
   const minus = iconButton('minus', t('減少人數', 'Remove person'), () => adjust(-1));
   const plus = iconButton('plus', t('增加人數', 'Add person'), () => adjust(1));
-  const party = el('div', 'party', el('div', '', t('報名人數', 'Group size'),
-    el('small', 'hint', t('每組最多 4 人', 'Up to 4 people'))), el('div', 'stepper', minus, number, plus));
+  const maximum = el('small', 'hint');
+  const party = el('div', 'party', el('div', '', t('報名人數', 'Group size'), maximum),
+    el('div', 'stepper', minus, number, plus));
   const seats = el('p', 'availability');
   seats.setAttribute('aria-live', 'polite');
   const total = el('strong');
-  const cost = el('div', 'total', span('', money(s.price) + t(' / 人', ' / person')), total);
+  const unit = span('');
+  const cost = el('div', 'total', unit, total);
   const submit = el('button', 'primary');
   submit.type = 'submit';
   const rulesLine = el('p', 'hint');
   const demo = el('p', 'demo', t('試用報名，不會收取費用。', 'Demo only. No payment will be taken.'));
   const form = el('form', '', alias, party, seats, rulesLine, cost, errorBox(), submit, demo);
   const update = () => {
-    const session = findSession(s.id);
-    const closed = !session || phase(session) !== 'open';
-    const info = roster(state, s);
-    const wait = draft.seats > info.available;
-    const rank = info.waiting.length + 1;
+    // A guest's capacity snapshot belongs to the latest projection, not the opening render.
+    const session = findSession(modal.sessionId);
+    const booked = isGuest() && mine().some(b => b.sessionId === modal.sessionId && b.status !== 'cancelled');
     number.textContent = people(draft.seats);
-    minus.disabled = draft.seats === 1 || sending;
-    plus.disabled = draft.seats === partyLimit || sending;
     input.readOnly = sending;
-    total.textContent = t('合計 ', 'Total ') + money(draft.seats * s.price);
-    submit.disabled = closed || sending;
-    submit.textContent = sending ? t('處理中…', 'Saving…') : closed ? t('報名已截止', 'Booking closed')
+    if (!session || phase(session) !== 'open' || booked) {
+      submit.disabled = minus.disabled = plus.disabled = true;
+      modal.action = null;
+      cost.hidden = true;
+      rulesLine.textContent = maximum.textContent = '';
+      submit.textContent = booked ? t('已報名', 'Already booked') : t('報名已截止', 'Booking closed');
+      seats.textContent = booked ? t('此帳號已有報名，請查看我的報名。', 'See My bookings for this class.')
+        : t('這堂課已停止報名，請選擇其他日期。', 'This class is closed. Choose a different date.');
+      return;
+    }
+    cost.hidden = false;
+    const info = roster(state, session);
+    const wait = draft.seats > info.available;
+    const rank = info.queueCount + 1;
+    const limit = Math.min(partyLimit, session.capacity);
+    maximum.textContent = t('每組最多 ' + limit + ' 人', 'Up to ' + limit + ' per group');
+    minus.disabled = draft.seats === 1 || sending;
+    plus.disabled = draft.seats >= limit || sending;
+    unit.textContent = money(session.price) + t(' / 人', ' / person');
+    total.textContent = t('合計 ', 'Total ') + money(draft.seats * session.price);
+    submit.disabled = draft.seats > limit || sending;
+    submit.textContent = sending ? t('處理中…', 'Saving…')
       : wait ? t('確認加入候補', 'Confirm waitlist') : t('確認報名', 'Confirm booking');
     seats.classList.toggle('hold', wait);
-    const left = seatLabel(s, info);
-    if (closed) {
-      seats.textContent = t('這堂課已停止報名，請選擇其他日期。', 'This class is closed. Choose a different date.');
+    const left = seatLabel(session, info);
+    if (draft.seats > limit) {
+      seats.textContent = t('人數超過本場上限，請減少人數。', 'Reduce your group to fit this class.');
     } else if (wait) {
       seats.textContent = left + t('，整組將排在候補第 ' + rank + ' 組。', '. Your group will be #' + rank + ' on the waitlist.');
     } else {
       seats.textContent = left + t('，可直接報名。', '. Your whole group fits.');
     }
-    rulesLine.textContent = wait && !closed ? rules : '';
+    rulesLine.textContent = wait ? rules : '';
     modal.action = wait ? 'waitlist' : 'register';
   };
   modal.update = update;
@@ -458,7 +516,7 @@ function openBooking(s) {
       const row = result.bookings.at(-1);
       lastAlias = row.alias;
       drafts.delete(s.id);
-      modal = { type: 'receipt', bookingId: row.id, opener: 'book-' + s.kind, sessionId: s.id };
+      modal = { type: 'receipt', bookingId: row.id, opener: 'book-' + domKey(s), sessionId: s.id };
       receipt();
     });
   });
@@ -474,7 +532,7 @@ function receipt() {
     t('報名與出席狀態會保留在「我的報名」。', 'See your booking and attendance status in My bookings.');
   openModal('receipt', text, summary(s), bookingInfo(s, row), el('p', 'hint', hint),
     button('primary', () => navigate('mine'), t('查看我的報名', 'View my bookings'), icon('arrow')),
-    button('text-link', () => navigate('teacher', s.id), t('前往老師後台', 'Go to teacher view'), icon('arrow')));
+    isGuest() ? '' : button('text-link', () => navigate('teacher', s.id), t('前往老師後台', 'Go to teacher view'), icon('arrow')));
 }
 
 function confirmAction(s, row, action) {
@@ -489,7 +547,9 @@ function confirmAction(s, row, action) {
       const changes = names.length ? t('已遞補 ', 'Promoted ') + names.join(t('、', ', ')) : check ? '' : queueNote(s);
       popup.close();
       const done = check ? t('已簽到', 'checked in') : t('已取消', 'cancelled');
-      announce(row.alias + ' · ' + people(row.seats) + ' ' + done + (changes ? ' · ' + changes : ''));
+      const paid = balance(state, row);
+      const pending = !check && paid ? t(' · 待退費 ', ' · Refund due ') + money(paid) : '';
+      announce(row.alias + ' · ' + people(row.seats) + ' ' + done + (changes ? ' · ' + changes : '') + pending);
       feedback.scrollIntoView({ block: 'nearest' });
     });
   }, text);
@@ -534,8 +594,29 @@ popup.addEventListener('close', () => {
   modal = null;
 });
 
-function receive(next) {
+function receive(next, who = demo) {
   const previous = state;
+  const changed = who?.id !== actor.id || who?.role !== actor.role;
+  if (changed) {
+    popup.close();
+    drafts.clear();
+    lastAlias = t('小陶', 'Tao');
+    studentFilter = '';
+    selectedStudent = null;
+    periodId = 0;
+    if (previous) { page = null; panel = 'roster'; selected = null; }
+  }
+  actor = who;
+  if (!['demo','owner','staff','guest'].includes(actor?.role) || !Array.isArray(next?.sessions)) {
+    popup.close();
+    get('#nav').replaceChildren();
+    get('#backstage')?.remove();
+    calendar.replaceChildren();
+    announce('');
+    content.replaceChildren(el('p', 'error', t('請重新登入。', 'Please sign in again.')));
+    return;
+  }
+  if (!page) page = ['staff', 'owner'].includes(actor.role) ? 'teacher' : 'classes';
   state = next;
   if (previous && !sending) announce('');
   render();
@@ -546,7 +627,7 @@ function receive(next) {
     const prior = modal.action;
     modal.update();
     if (prior && prior !== modal.action) {
-      problem(t('名額有變動，請重新確認報名方式。', 'Availability changed. Review the booking type.'));
+      problem(modal.action ? t('名額有變動，請重新確認報名方式。', 'Availability changed. Review the booking type.') : '');
     }
   }
 }
@@ -555,3 +636,263 @@ const api = connect('kiln', receive);
 api.ready.catch(error => {
   content.replaceChildren(el('p', 'error', error.message));
 });
+function panelButton(name, text) {
+  const btn = button('panel-link', () => {
+    panel = name;
+    announce('');
+    render();
+    get('#panel-' + name).focus({ preventScroll: true });
+  }, text);
+  btn.setAttribute('aria-pressed', panel === name);
+  btn.id = 'panel-' + name;
+  return btn;
+}
+
+function renderBackstage() {
+  get('#backstage')?.remove();
+  if (page !== 'teacher' || isGuest()) return;
+  const toolbar = el('div', 'backstage',
+    panelButton('roster', t('課堂名冊', 'Roster')),
+    panelButton('students', t('學員紀錄', 'Students')));
+  toolbar.id = 'backstage';
+  if (canSettle()) toolbar.append(panelButton('finance', t('當期結算', 'Settlement')));
+  const create = button('add-class', createDialog, icon('plus'), t('新增場次', 'New class'));
+  create.id = 'create-session';
+  toolbar.append(create);
+  calendar.before(toolbar);
+  if (panel === 'roster') teacherView();
+  if (panel === 'students') studentsView();
+  if (panel === 'finance') financeView();
+}
+
+function field(label, name, type, value, options = {}) {
+  const input = el('input');
+  Object.assign(input, { id: name, name, type, value, required: true, ...options });
+  return el('label', 'team-field', label, input);
+}
+function choice(label, name, values, chosen) {
+  const select = el('select');
+  select.id = name;
+  select.name = name;
+  for (const [value, text] of values) select.add(new Option(text, value, false, value === chosen));
+  return el('label', 'team-field', label, select);
+}
+const demoMoney = t('僅登記試用明細，不會實際轉帳。', 'Local demo record only. No money is transferred.');
+function editDialog({ opener, label, body, submitText, warning, stale, save }) {
+  const submit = el('button', 'primary', submitText);
+  submit.type = 'submit';
+  const form = el('form', 'team-form', ...body, el('p', 'hint', warning), errorBox(), submit);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!sending && !submit.disabled) save(Object.fromEntries(new FormData(form)));
+  });
+  modal = { type: 'team', opener, update() {
+    const changed = stale?.();
+    submit.disabled = sending || changed;
+    submit.textContent = sending ? t('處理中…', 'Saving…') : submitText;
+    if (!sending && changed) problem(t('資料已更新，請關閉後重新核對。', 'Data changed. Close and review the latest details.'));
+  } };
+  openModal('team-dialog', label, form);
+}
+
+function createDialog() {
+  const s = current();
+  const date = phase(s) === 'open' ? s.date : nowClass().date;
+  const last = state.sessions.filter(item => item.date === date).at(-1);
+  const start = last && last.end <= '21:00' ? last.end : '08:00';
+  const end = String(Number(start.slice(0, 2)) + 2).padStart(2, '0') + start.slice(2);
+  const fields = el('div', 'field-grid',
+    choice(t('課程', 'Workshop'), 'kind', Object.entries(course).map(([key, value]) => [key, value.title]), s.kind),
+    field(t('上課日期', 'Date'), 'date', 'date', date),
+    field(t('開始時間', 'Start'), 'start', 'time', start),
+    field(t('結束時間', 'End'), 'end', 'time', end),
+    field(t('名額（人）', 'Seats'), 'capacity', 'number', s.capacity, { min: 1, max: 12 }),
+    field(t('每人學費（元）', 'Fee per person (NT$)'), 'price', 'number', s.price, { min: 1, max: 50000 }));
+  fields.addEventListener('change', event => {
+    if (event.target.id === 'kind') {
+      const sample = state.sessions.find(item => item.kind === event.target.value && item.id === item.date + '-' + item.kind);
+      if (sample) {
+        get('#price').value = sample.price;
+        get('#capacity').value = sample.capacity;
+      }
+    }
+  });
+  editDialog({
+    opener: 'create-session', label: t('新增場次', 'New class'), body: [fields],
+    submitText: t('建立場次', 'Create class'),
+    warning: t('台北時間。每堂 30 分鐘至 4 小時，教室同時只開一堂課。', 'Taipei time. One class at a time, 30 minutes to 4 hours.'),
+    save(data) {
+      const payload = { ...data, capacity: Number(data.capacity), price: Number(data.price) };
+      transact('createSession', payload, result => {
+        const added = result.sessions.find(item => item.date === data.date && item.start === data.start);
+        navigate('teacher', added.id);
+        announce(t('已建立場次 ', 'Class added · ') + title(added) + ' · ' + longDate(added.date) + ' · ' + timeSlot(added));
+      });
+    }
+  });
+}
+
+function paymentDialog(row) {
+  const s = findSession(row.sessionId);
+  const paid = balance(state, row);
+  const refund = row.status === 'cancelled';
+  const limit = refund ? paid : s.price * row.seats - paid;
+  const label = refund ? t('登記退費', 'Record refund') : t('登記收款', 'Record payment');
+  const note = (refund ? t('可退 ', 'Refundable ') : t('未收 ', 'Outstanding ')) + money(limit);
+  const input = el('div', 'field-grid',
+    field(t('金額（元）', 'Amount (NT$)'), 'amount', 'number', limit, { min: 1, max: limit }),
+    choice(t('方式', 'Method'), 'method', [['cash', t('現金', 'Cash')], ['transfer', t('轉帳', 'Transfer')]], 'cash'));
+  editDialog({
+    opener: 'payment-' + row.id, label,
+    body: [summary(s), bookingInfo(s, row), el('p', 'highlight', note), input],
+    submitText: refund ? t('確認退費', 'Confirm refund') : t('確認收款', 'Confirm payment'),
+    warning: demoMoney,
+    stale() {
+      const live = state.bookings.find(item => item.id === row.id);
+      return !live || live.status !== row.status || live.sessionId !== s.id || balance(state, live) !== paid;
+    },
+    save({ amount, method }) {
+      transact(refund ? 'refund' : 'collect', { sessionId: s.id, bookingId: row.id, amount: Number(amount), method }, () => {
+        popup.close();
+        announce(row.alias + ' · ' + (refund ? t('已登記退費 ', 'Refund recorded ') : t('已登記收款 ', 'Payment recorded ')) + money(Number(amount)));
+        feedback.scrollIntoView({ block: 'nearest' });
+      });
+    }
+  });
+}
+
+function showStudent(row) {
+  selectedStudent = studentKey(row);
+  studentFilter = '';
+  panel = 'students';
+  announce('');
+  render();
+  get('#student-heading').focus();
+}
+
+function studentsView() {
+  const focus = get('#student-query') === document.activeElement;
+  const at = get('#student-query')?.selectionStart;
+  const students = new Map();
+  for (const row of state.bookings) {
+    const key = studentKey(row);
+    if (!students.has(key)) students.set(key, []);
+    students.get(key).push(row);
+  }
+  const search = field(t('搜尋學員暱稱', 'Find a nickname'), 'student-query', 'search', studentFilter, { required: false, maxLength: 16 });
+  const container = el('div', 'student-directory');
+  const detail = el('div', 'student-history');
+  const draw = () => {
+    const term = studentFilter.normalize('NFKC').toLowerCase().trim();
+    const list = [...students].reverse().filter(([, rows]) => rows.some(b => b.alias.toLowerCase().includes(term)));
+    if (!list.some(([key]) => key === selectedStudent)) selectedStudent = list[0]?.[0] ?? null;
+    container.replaceChildren();
+    detail.replaceChildren();
+    for (const [key, rows] of list) {
+      const latest = rows.at(-1);
+      const select = button('person', () => {
+        selectedStudent = key;
+        draw();
+        get('#student-heading').focus();
+        get('#student-heading').scrollIntoView({ block: 'nearest' });
+      }, span('', latest.alias + (latest.studentId ? ' #' + latest.studentId : '')),
+        span('hint', t(rows.length + ' 筆', String(rows.length))));
+      select.setAttribute('aria-pressed', key === selectedStudent);
+      container.append(select);
+    }
+    const history = students.get(selectedStudent);
+    if (!history) {
+      detail.append(el('p', 'empty', t('找不到相符的學員。', 'No matching students.')));
+      return;
+    }
+    const latest = history.at(-1);
+    const h = el('h2', '', latest.alias, span('hint', t('歷次報名 ', 'Bookings ') + history.length +
+      t(' · 已簽到 ', ' · Checked in ') + history.filter(b => b.status === 'checkedIn').length));
+    h.id = 'student-heading';
+    h.tabIndex = -1;
+    detail.append(h);
+    const order = row => {
+      const s = findSession(row.sessionId);
+      return s.date + s.start;
+    };
+    for (const row of history.toSorted((a, b) => order(b).localeCompare(order(a)))) {
+      const s = findSession(row.sessionId);
+      const paid = balance(state, row);
+      const line = el('article', 'history-line',
+        el('div', '', el('p', 'when', longDate(s.date) + ' · ' + s.start),
+          el('h3', '', title(s)), el('p', 'hint', row.alias + ' · ' + people(row.seats) + ' · #' + row.id)),
+        el('div', '', statusBadge(s, row),
+          el('p', 'hint', (row.status === 'cancelled' ? t('待退 ', 'Refund due ') : t('實收 ', 'Paid ')) + money(paid))),
+        button('text-link', () => navigate('teacher', s.id), t('查看名冊', 'View roster'), icon('arrow')));
+      detail.append(line);
+    }
+  };
+  search.addEventListener('input', event => { studentFilter = event.target.value; draw(); });
+  content.replaceChildren(el('div', 'student-book', el('div', 'student-index', search, container), detail));
+  draw();
+  if (focus) {
+    get('#student-query').focus({ preventScroll: true });
+    get('#student-query').setSelectionRange(at, at);
+  }
+}
+const stamp = date => new Intl.DateTimeFormat(lang, {
+  timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+}).format(new Date(date));
+
+function ledgerTotals(data) {
+  return el('div', 'figures',
+    ...[[t('收款', 'Payments'), data.collected], [t('退費', 'Refunds'), data.refunded],
+      [t('淨收款', 'Net receipts'), data.net]].map(([label, amount]) =>
+      el('div', '', span('hint', label), el('strong', '', money(amount)))));
+}
+function reviewPeriod(entries) {
+  const through = entries.at(-1).id;
+  const last = state.settlements?.length ?? 0;
+  editDialog({
+    opener: 'settle', label: t('核對當期明細', 'Review this period'),
+    body: [el('p', 'when', '#' + entries[0].id + ' – #' + through + t(' · 共 ' + entries.length + ' 筆', ' · ' + entries.length + ' entries')),
+      ledgerTotals(totals(entries))],
+    submitText: t('確認結算', 'Confirm settlement'),
+    warning: t('結算後封存本期明細。後續收款與退費會列入下一期。', 'Close this period permanently. New payments and refunds will go into the next one.'),
+    stale: () => through !== state.transactions?.length || (state.settlements?.length ?? 0) !== last,
+    save: () => transact('settle', { through }, result => {
+      popup.close();
+      periodId = result.settlements.at(-1).id;
+      render();
+      announce(t('已完成第 ' + periodId + ' 期結算。', 'Period ' + periodId + ' closed.'));
+    })
+  });
+}
+function financeView() {
+  const periods = state.settlements ?? [];
+  const period = periods.find(item => item.id === periodId);
+  const from = period?.from ?? (periods.at(-1)?.through ?? 0) + 1;
+  const entries = (state.transactions ?? []).slice(from - 1, period?.through);
+  const selector = choice(t('結算期間', 'Period'), 'period',
+    [['0', t('當期 · 未結算', 'Current · Open')], ...periods.toReversed().map(item =>
+      [String(item.id), t('第 ' + item.id + ' 期 · ', 'Period ' + item.id + ' · ') + stamp(item.at)])], String(period?.id ?? 0));
+  selector.addEventListener('change', event => { periodId = Number(event.target.value); announce(''); render(); });
+  const settle = button('add-class', () => reviewPeriod(entries), t('結算本期', 'Close period'));
+  settle.id = 'settle';
+  settle.disabled = !entries.length;
+  const heading = el('div', 'period-switch', selector,
+    period ? span('badge', t('已結算', 'Closed')) : settle);
+  const register = el('section', 'ledger',
+    el('h3', '', t('收款與退費明細', 'Payments and refunds'), span('hint', t(entries.length + ' 筆 · 台北時間', entries.length + ' entries · Taipei'))));
+  for (const entry of entries.toReversed()) {
+    const row = state.bookings.find(b => b.id === entry.bookingId);
+    const s = findSession(row.sessionId);
+    const refund = entry.type === 'refund';
+    register.append(el('article', 'ledger-row',
+      el('div', '', el('p', 'when', '#' + entry.id + ' · ' + stamp(entry.at)), el('strong', '', row.alias + ' · ' + people(row.seats))),
+      el('div', '', title(s), el('p', 'hint', s.date + ' · ' + s.start + ' · #' + row.id)),
+      el('div', refund ? 'outgoing' : 'incoming',
+        el('p', 'hint', (refund ? t('退費', 'Refund') : t('收款', 'Payment')) + ' · ' +
+          (entry.method === 'cash' ? t('現金', 'Cash') : t('轉帳', 'Transfer'))),
+        el('strong', '', (refund ? '− ' : '+ ') + money(entry.amount))),
+      button('text-link', () => navigate('teacher', s.id), t('查看名冊', 'View roster'), icon('arrow'))));
+  }
+  if (!entries.length) register.append(el('p', 'empty', t('尚無新明細。請在課堂名冊登記收款或退費。', 'No new entries. Record payments or refunds in the roster.')));
+  content.replaceChildren(heading, ledgerTotals(period ?? totals(entries)),
+    el('p', 'hint', t('按登記順序結算，不以開課日期分期。', 'Periods follow the order of entries, not class dates. ') + demoMoney), register);
+}

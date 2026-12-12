@@ -1,0 +1,430 @@
+const url = new URL(location.href);
+const en = url.searchParams.get('lang') === 'en';
+const t = (zh, english) => en ? english : zh;
+const $ = selector => document.querySelector(selector);
+const dialog = $('dialog');
+const roles = {owner:t('負責人','Owner'), staff:t('同事','Staff'), guest:t('受邀顧客','Guest')};
+const systems = {
+  ember: [t('炭町','Sumimachi'), t('餐飲點餐','Table ordering'), t('客人一送單，廚房就接手。','From table to kitchen.'), t('一台手機點餐，另一台看廚房出單。','Place an order on one device and see it in the kitchen on another.')],
+  stockroom: [t('合庫','Stockroom'), t('進銷存 ERP','Inventory'), t('採購一收貨，倉庫就出貨。','From restock to dispatch.'), t('核對採購與出貨，兩邊看同一份庫存。','Receive a purchase and watch the same stock update in the warehouse.')],
+  bloom: [t('留白髮所','Bloom'), t('美髮預約','Salon appointments'), t('預約一送出，櫃檯就排好。','From booking to chair.'), t('客人在手機選時間，櫃檯開班表確認預約。','Book a cut on a phone and check the appointment at the front desk.')],
+  relay: [t('巡修','Relay'), t('維修派工','Service dispatch'), t('出門接案，回報就到店。','From dispatch to sign-off.'), t('技師在現場填工料，主管在店裡核帳。','Record parts on site and review the work order back at the office.')],
+  kiln: [t('土日陶所','Kiln'), t('課程報名','Class bookings'), t('學員一報名，老師就看見。','From booking to roll call.'), t('一台手機報名，另一台在名冊裡確認席次。','Reserve a seat by phone and check the teacher’s roster on a second device.')],
+  proof: [t('映樣','Proof'), t('設計報價','Estimates'), t('傳出報價，接回修改。','From quote to approval.'), t('設計師送出報價，客戶在另一台裝置回覆。','Send a quote as the designer and review it as the client on a second device.')]
+};
+const home = en ? '/?lang=en' : '/';
+const requested = url.searchParams.get('system');
+let selected = Object.hasOwn(systems,requested) ? requested : '';
+let current = null;
+let busy = false;
+const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('gq-account') : null;
+const otherLanguage = () => {
+  const other = new URL(location.href);
+  if (en) other.searchParams.delete('lang');
+  else other.searchParams.set('lang','en');
+  $('#language').href = other;
+};
+if (en) {
+  document.documentElement.lang = 'en';
+  document.title = 'Team trial | GlossQuote Studio';
+  document.querySelectorAll('[data-en]').forEach(node => { node.textContent = node.dataset.en; });
+  $('.brand').href = home;
+  $('#systems').href = home + '#systems';
+  $('#language').textContent = '繁中';
+  $('#language').lang = 'zh-Hant';
+}
+otherLanguage();
+$('nav').setAttribute('aria-label',t('作品集','Portfolio'));
+$('.switch').setAttribute('aria-label',t('選擇登入或建立團隊','Account options'));
+
+const el = (tag, text, cls) => {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+};
+const local = ['127.0.0.1','localhost','[::1]'].includes(location.hostname);
+const loginLink = new URL('/team/' + (en ? '?lang=en' : '') + '#login',url.origin).href;
+let feedbackTimer;
+function notice(message = '', error = false) {
+  const feedback = $('#feedback');
+  feedback.className = error ? 'error' : '';
+  feedback.replaceChildren(message);
+  clearTimeout(feedbackTimer);
+  if (message) feedbackTimer = setTimeout(() => feedback.replaceChildren(),error ? 8500 : 5000);
+}
+
+async function request(op, body) {
+  const options = {cache:'no-store', credentials:'same-origin', signal:AbortSignal.timeout(15000)};
+  if (body) Object.assign(options,{method:'POST', headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  let response, data;
+  try {
+    response = await fetch('/api/team/' + op, options);
+    data = await response.json();
+  } catch {
+    throw new Error(t('連線中斷，請檢查網路後再試。','Connection interrupted. Check your network and try again.'));
+  }
+  if (!response.ok) {
+    const parts = (data.error || '').split(/ \| | \/ /);
+    const error = new Error(parts[en ? 1 : 0] || parts[0] || t('操作失敗，請稍後再試。','Could not complete this action. Please try again.'));
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+}
+function clearDrafts() {
+  try {
+    for (const key of Object.keys(sessionStorage)) {
+      if (/^(ember[.:]|proof:|gq-actor)/.test(key)) sessionStorage.removeItem(key);
+    }
+  } catch { /* Browser storage may be unavailable. */ }
+}
+function reloadAccount() {
+  clearDrafts();
+  location.reload();
+}
+if (channel) channel.onmessage = reloadAccount;
+window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
+window.addEventListener('pagehide', () => {
+  document.querySelectorAll('input[data-secret]').forEach(input => { input.value = ''; });
+  $('#workspace').hidden = true;
+});
+
+function preview(area, slug) {
+  const node = $(area);
+  node.className = slug || 'general';
+  $(area + ' img').src = slug ? '/shots/' + slug + (en ? '-en' : '') + '.webp' : '/workbench.webp';
+}
+function displaySystem(slug) {
+  selected = slug;
+  const product = systems[slug];
+  preview('#poster', slug);
+  $('#headline').textContent = product ? product[2] : t('兩台裝置，一起試用。','Try it together.');
+  $('#story').textContent = product ? product[3] : t('從前台到後台，用不同帳號一起完成一筆工作。','Try both sides of a job with separate accounts and shared records.');
+}
+function setMode(mode) {
+  const next = new URL(location.href);
+  next.hash = mode;
+  if (selected) next.searchParams.set('system', selected);
+  history.replaceState(null,'',next);
+  otherLanguage();
+}
+
+// Form templates contain only fixed, translated strings. Account data is inserted as text.
+function field(name, label, hint, attributes) {
+  const desc = hint ? '<span class="helper" id="hint-' + name + '">' + hint + '</span>' : '';
+  const secret = name === 'password' || name === 'current';
+  const show = secret ? '<button type="button" class="reveal" aria-pressed="false">' + t('顯示','Show') + '</button>' : '';
+  return '<div class="field"><label for="field-' + name + '">' + label + '</label>' +
+    '<div class="input"><input id="field-' + name + '" name="' + name + '" required ' + attributes +
+    (hint ? ' aria-describedby="hint-' + name + '"' : '') + '>' + show + '</div>' + desc + '</div>';
+}
+const username = (newAccount) => field('username',t('帳號','Username'),newAccount ?
+  t('3–32 字元，可用英文字母、數字、點、底線與連字號。','3–32 letters, numbers, dots, underscores or hyphens.') : '',
+  'type="text" minlength="3" maxlength="32" pattern="[A-Za-z0-9._\\-]{3,32}" spellcheck="false" autocapitalize="none" autocomplete="off"');
+const password = (title,options = {}) => field(options.current ? 'current' : 'password', title, options.fresh ?
+  t('12–96 字元。請為試用帳號設定專用密碼。','Use 12–96 characters and a unique password for this trial.') : '',
+  'data-secret type="password" minlength="12" maxlength="96" autocomplete="off"');
+function wireForm(node) {
+  node.querySelectorAll('.reveal').forEach(button => {
+    const input = button.previousElementSibling;
+    const toggle = show => {
+      input.type = show ? 'text' : 'password';
+      button.textContent = show ? t('隱藏','Hide') : t('顯示','Show');
+      button.setAttribute('aria-pressed',String(show));
+      button.setAttribute('aria-label',button.textContent + ' ' + input.labels[0].textContent);
+    };
+    toggle(false);
+    button.onclick = () => toggle(input.type === 'password');
+  });
+  node.onsubmit = event => {
+    event.preventDefault();
+    const body = Object.fromEntries(new FormData(node));
+    if (body.username) body.username = body.username.trim().toLowerCase();
+    if (body.name) body.name = body.name.trim();
+    submit(node.getAttribute('id'),body,node.querySelector('[type=submit]'),node.querySelector('[role=alert]'));
+  };
+}
+const problem = '<p role="alert" class="error"></p>';
+function entry(creating) {
+  $('#workspace').hidden = true;
+  $('#entry').hidden = false;
+  $('#show-login').setAttribute('aria-pressed', String(!creating));
+  $('#show-register').setAttribute('aria-pressed', String(creating));
+  $('#access-title').textContent = creating ? t('建立試用團隊','Create a trial team') : t('登入團隊','Team sign-in');
+  $('#introduction').textContent = creating ?
+    t('一個團隊試用一套系統。你是負責人，可再新增 9 位成員。','Choose one system. As the owner, you can add up to nine more people.') :
+    t('初次登入的成員，請向負責人取得帳號和初始密碼。','Use your team account. New members can ask the owner for a username and initial password.');
+  const action = creating ? t('建立並登入','Create and sign in') : t('登入','Sign in');
+  const extra = creating ? '<div class="field"><label for="system">' + t('試用系統','System') +
+    '</label><select id="system" name="slug" required></select></div>' +
+    field('name',t('團隊名稱','Team name'),'','type="text" maxlength="40" pattern=".*\\S.*" autocomplete="off"') : '';
+  $('#access').innerHTML = '<form method="post" autocomplete="off" id="' + (creating ? 'register' : 'login') + '">' +
+    extra + username(creating) + password(t('密碼','Password'),{fresh:creating}) + problem +
+    '<button type="submit" class="primary"><span>' + action + '</span><span aria-hidden="true">→</span></button></form>';
+  if (creating) {
+    const select = $('#system');
+    for (const [slug,[name,type]] of Object.entries(systems)) select.add(new Option(name + ' · ' + type,slug));
+    select.value = selected || 'ember';
+    select.onchange = () => { displaySystem(select.value); setMode('register'); };
+    displaySystem(select.value);
+  } else displaySystem(selected);
+  wireForm($('#access form'));
+}
+function changeMode(creating) {
+  if (busy || Boolean($('#register')) === creating) return;
+  notice();
+  entry(creating);
+  setMode(creating ? 'register' : 'login');
+}
+$('#show-login').onclick = () => changeMode(false);
+$('#show-register').onclick = () => changeMode(true);
+
+const auditNames = {
+  updateDish:t('更新菜單','Edited menu'), checkout:t('結帳','Checked out'),
+  addSupplier:t('新增供應商','Added supplier'), editSupplier:t('更新供應商','Edited supplier'),
+  settle:t('完成結算','Settled accounts'), setRate:t('調整抽成','Adjusted commission'),
+  reconcile:t('月結對帳','Reconciled month'), createSession:t('開立新場次','Added class'),
+  collect:t('登記收費','Recorded fee'), refund:t('登記退費','Recorded refund'),
+  updateClient:t('修改客戶資料','Updated client'), issue:t('分期請款','Issued invoice'),
+  recordPayment:t('登記收款','Recorded payment'), remind:t('登記提醒','Logged reminder'),
+  register:t('建立團隊','Created team'), login:t('登入','Signed in'), logout:t('登出','Signed out'),
+  password:t('變更密碼','Changed password'), __reset:t('重設試用資料','Reset trial data'),
+  placeOrder:t('送出餐單','Placed order'), acceptOrder:t('廚房接單','Accepted order'), serveOrder:t('出餐','Served order'),
+  setSoldOut:t('更改供餐狀態','Updated dish availability'), sale:t('建立銷貨單','Created sales order'),
+  purchase:t('開立採購單','Placed purchase order'), ship:t('出貨','Dispatched order'), receive:t('入庫','Received stock'),
+  book:t('新增預約','Booked appointment'), block:t('封鎖時段','Blocked time'), unblock:t('開放時段','Opened time'),
+  reschedule:t('預約改期','Rescheduled appointment'), cancel:t('取消預訂','Cancelled booking'),
+  create:t('建立工單','Created work order'), assign:t('指派技師','Assigned technician'), accept:t('接案','Accepted job'),
+  arrive:t('到場','Arrived'), finish:t('回報完工','Reported completion'), close:t('結案','Closed job'),
+  'app:register':t('報名課程','Booked class'), waitlist:t('加入候補','Joined waitlist'), checkIn:t('簽到','Checked in'),
+  save:t('儲存報價','Saved estimate'), send:t('送出報價','Sent estimate'), revise:t('建立修訂版','Created revision'),
+  request:t('要求修改','Requested changes'), approve:t('確認報價','Approved estimate')
+};
+function actionName(key) {
+  if (key.startsWith('add:')) return t('新增成員 ','Added member ') + key.slice(4);
+  if (key.startsWith('remove:')) return t('移除成員 ','Removed member ') + key.slice(7);
+  if (Object.hasOwn(auditNames,key)) return auditNames[key];
+  const action = key.replace(/^app:/,'');
+  return Object.hasOwn(auditNames,action) ? auditNames[action] : action;
+}
+const taipei = new Intl.DateTimeFormat(en ? 'en-GB' : 'zh-TW',{
+  timeZone:'Asia/Taipei', month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'
+});
+function audit(rows,expanded = false) {
+  const list = $('#audit');
+  list.replaceChildren();
+  for (const {username,action,at} of rows.slice(0,expanded ? rows.length : 6)) {
+    const row = el('li');
+    const detail = el('div');
+    detail.append(el('strong',username),el('span',actionName(action)));
+    const time = el('time',taipei.format(new Date(at)));
+    time.dateTime = at;
+    row.append(detail,time);
+    list.append(row);
+  }
+  if (!rows.length) list.append(el('li',t('尚無操作紀錄。','No activity yet.')));
+  const more = $('#more');
+  more.hidden = rows.length <= 6;
+  more.textContent = expanded ? t('收合紀錄','Show less') : t('查看全部紀錄','View all activity') + ' (' + rows.length + ')';
+  more.onclick = () => {
+    audit(rows,!expanded);
+    if (expanded) $('#log-title').scrollIntoView({block:'nearest'});
+  };
+}
+function canAddGuest() {
+  const {team,members} = current;
+  return !['stockroom','relay'].includes(team.slug) &&
+    !(team.slug === 'proof' && members.some(member => member.role === 'guest'));
+}
+function memberList({user,members}) {
+  const list = $('#members');
+  list.replaceChildren();
+  $('#count').textContent = members.length + ' / 10';
+  $('#invite').disabled = members.length >= 10;
+  $('#permissions').textContent = members.length >= 10 ? t('已滿 10 人，移除成員後才能再新增。','The team is full. Remove a member to add someone new.') :
+    canAddGuest() ? t('同事能處理日常作業。受邀顧客只能使用顧客端。','Staff handle daily work. Guests only see the customer side.') :
+    current.team.slug === 'proof' ? t('這份報價已有一位客戶對口，還可新增同事。','This quote already has one client contact. You can still add staff.') :
+    t('這套系統僅供內部使用，可新增同事。','This internal system accepts staff accounts only.');
+  for (const member of members) {
+    const row = el('li');
+    const avatar = el('span', member.username[0].toUpperCase(), 'avatar ' + member.role);
+    avatar.setAttribute('aria-hidden','true');
+    const info = el('div');
+    const you = member.id === user.id;
+    info.append(el('strong',member.username),el('span',roles[member.role] + (you ? t(' · 我',' · You') : '')));
+    row.append(avatar,info);
+    if (!you && member.role !== 'owner') {
+      const remove = el('button',t('移除','Remove'));
+      remove.type = 'button';
+      remove.setAttribute('aria-label',remove.textContent + ' ' + member.username);
+      remove.onclick = () => openDialog('remove',member);
+      row.append(remove);
+    }
+    list.append(row);
+  }
+}
+function workspace(data) {
+  const {team,user} = data;
+  const owner = user.role === 'owner';
+  const [name,category] = systems[team.slug];
+  $('#entry').hidden = true;
+  $('#access').replaceChildren();
+  $('#workspace').hidden = false;
+  $('#username').textContent = user.username;
+  $('#role').textContent = roles[user.role];
+  $('#category').textContent = name + '  /  ' + category;
+  $('#team-name').textContent = team.name;
+  preview('#banner',team.slug);
+  $('#launch').href = '/' + team.slug + home;
+  $('#launch span').textContent = t('進入','Open ') + name;
+  $('#guide-title').textContent = owner ? t('在另一台裝置加入團隊','Bring in a second device') : t('換一台裝置接著做','Continue on another device');
+  $('#guide').textContent = owner ?
+    t('先新增成員，再請對方用自己的帳號登入下方網址。成員會看到同一個團隊的資料，依角色分工。','Add a member, then have them sign in below on another device with their own account. Each role works on the same team data.') :
+    t('用自己的帳號登入下方網址。共用裝置使用完畢後，記得登出。','Use your account at this address. Sign out when you finish on a shared device.');
+  if (local) {
+    $('#guide-title').textContent = t('在本機試用多個帳號','Try multiple accounts locally');
+    $('#guide').textContent = owner ?
+      t('新增成員後，請在這台電腦的無痕視窗開啟下方網址，用新帳號登入。','Add a member, then open this address in a private window on this computer and sign in with the new account.') :
+      t('本機網址僅能在這台電腦使用。共用裝置使用完畢後，記得登出。','This local address works only on this computer. Sign out after using a shared device.');
+  }
+  $('#device-link').href = loginLink;
+  $('#device-link').textContent = loginLink;
+  $('#admin').hidden = !owner;
+  if (owner) {
+    memberList(data);
+    audit(data.audit);
+  }
+}
+function openDialog(op,member) {
+  if (busy) return;
+  notice();
+  let fields, title, button, description;
+  if (op === 'add') {
+    title = t('新增成員','Add member');
+    button = t('建立成員帳號','Create member');
+    description = t('另行告知本人帳號與初始密碼，請成員登入後立即改密碼。','Give the new member their credentials privately and ask them to change the password after signing in.');
+    const handoff = current.team.slug === 'proof' && canAddGuest() ?
+      '<label class="handover" hidden><input type="checkbox" disabled><span>' +
+      t('我了解此帳號將承接本案所有已送出報價、客戶回覆、合約與待簽核權限。不同客戶請另建團隊。',
+        'I understand this account will inherit all sent estimates, client replies, agreements and pending approvals for this project. Use a separate team for a different client.') +
+      '</span></label>' : '';
+    fields = '<div class="field"><label for="permission">' + t('成員角色','Role') + '</label><select name="role" id="permission">' +
+      '<option value="staff">' + t('同事 · 日常作業','Staff · Daily operations') + '</option>' +
+      (canAddGuest() ? '<option value="guest">' + t('受邀顧客 · 顧客端','Guest · Customer access') + '</option>' : '') +
+      '</select></div>' + handoff + username(true) + password(t('初始密碼','Initial password'),{fresh:true});
+  } else if (op === 'password') {
+    title = button = t('修改密碼','Change password');
+    description = t('變更後，此帳號在其他裝置上的登入會失效。','Changing your password will sign this account out on other devices.');
+    fields = password(t('目前密碼','Current password'),{current:true}) + password(t('新密碼','New password'),{fresh:true});
+  } else {
+    title = t('要移除這位成員嗎？','Remove this member?');
+    button = t('確認移除','Remove member');
+    description = member.username + t(' 將立即登出所有裝置，無法再存取團隊資料。',' will be signed out on all devices and lose access to team data.');
+    fields = '<input type="hidden" name="id">';
+  }
+  dialog.innerHTML = '<form method="post" autocomplete="off" id="' + op + '"><h2 id="dialog-title">' + title +
+    '</h2><p class="description"></p>' + fields + problem + '<div class="controls"><button type="button" class="cancel">' +
+    t('取消','Cancel') + '</button><button class="primary" type="submit">' + button + '</button></div></form>';
+  $('.description').textContent = description;
+  if (member) $('input[name=id]').value = member.id;
+  $('.cancel').onclick = () => { if (!busy) dialog.close(); };
+  if ($('.handover')) {
+    const consent = $('.handover input');
+    $('#permission').onchange = event => {
+      const needed = event.target.value === 'guest';
+      $('.handover').hidden = !needed;
+      consent.disabled = !needed;
+      consent.required = needed;
+      consent.checked = false;
+    };
+  }
+  wireForm($('dialog form'));
+  dialog.showModal();
+}
+dialog.oncancel = event => { if (busy) event.preventDefault(); };
+dialog.onclose = () => { if (!dialog.open) dialog.replaceChildren(); };
+$('#invite').onclick = () => openDialog('add');
+$('#change').onclick = () => openDialog('password');
+$('#logout').onclick = event => submit('logout',{},event.currentTarget);
+$('#refresh').onclick = event => submit('me',undefined,event.currentTarget);
+
+function render(data) {
+  current = data;
+  $('#pending').hidden = true;
+  if (data.user) workspace(data);
+  else entry(location.hash === '#register' || (location.hash !== '#login' && !!selected));
+}
+async function submit(op,body,button,alert) {
+  if (busy) return;
+  busy = true;
+  notice();
+  if (alert) alert.textContent = '';
+  if (button) {
+    button.disabled = true;
+    button.setAttribute('aria-busy','true');
+  }
+  try {
+    const data = await request(op,body);
+    if (dialog.open) dialog.close();
+    if (['register','login','logout','password'].includes(op)) {
+      if (op !== 'password') clearDrafts();
+      channel?.postMessage('changed');
+      if (op === 'logout') {
+        history.replaceState(null,'',loginLink);
+        location.reload();
+        return;
+      }
+    }
+    if (op === 'me' && current?.user && current.user.id !== data.user?.id) { reloadAccount(); return; }
+    render(data);
+    if (op === 'register' || op === 'login') {
+      window.scrollTo({top:0,behavior:'instant'});
+      $('#launch').focus({preventScroll:true});
+    }
+    if (op === 'add' || op === 'remove' || op === 'password') {
+      if (op === 'remove') $('#invite').focus();
+      notice(op === 'add' ? t('已建立成員帳號。請將登入資料私下交給對方。','Member added. Share sign-in details privately.') :
+        op === 'remove' ? t('已移除成員。','Member removed.') : t('已更新密碼。','Password changed.'));
+    }
+  } catch (error) {
+    if (error.status === 401 && current?.user && op !== 'password') { reloadAccount(); return; }
+    if (alert) alert.textContent = error.message;
+    else if (!current) {
+      $('#pending').textContent = error.message;
+      const retry = el('button',t('重新連線','Retry'),'primary');
+      retry.onclick = () => submit('me',undefined,retry);
+      $('#pending').append(retry);
+    } else notice(error.message,true);
+  } finally {
+    busy = false;
+    if (button) {
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
+    }
+  }
+}
+// Recheck access when a shared device returns to the page or a member is removed.
+let checking = false;
+async function checkSession() {
+  if (checking || busy || document.hidden || !current?.user) return;
+  const previous = current;
+  checking = true;
+  try {
+    const data = await request('me');
+    if (current !== previous || busy) return;
+    if (previous.user.id !== data.user?.id) {
+      history.replaceState(null,'',loginLink);
+      reloadAccount();
+    } else if (!dialog.open && data.user.role === 'owner' && JSON.stringify(data) !== JSON.stringify(previous)) {
+      current = data;
+      if (JSON.stringify(previous.members) !== JSON.stringify(data.members)) memberList(data);
+      audit(data.audit, $('#audit').children.length > 6);
+    }
+  } catch { /* Keep any unsent draft. The next refresh will retry. */ }
+  finally { checking = false; }
+}
+window.addEventListener('focus',checkSession);
+document.addEventListener('visibilitychange',checkSession);
+setInterval(checkSession,12000);
+submit('me');

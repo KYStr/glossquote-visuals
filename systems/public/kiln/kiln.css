@@ -528,3 +528,115 @@ body:has(dialog[open]) { overflow: hidden }
 @media (max-width: 490px) {
   .hero h1:lang(en) { font-size: min(2.28rem, 17vw) }
 }
+/* Team workspace */
+.backstage, .period-switch, .student-history h2, .ledger h3 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.backstage { padding: 14px 0; border-bottom: 1px solid var(--line) }
+.panel-link, .student-profile, .fee-action { min-width: 44px; font-weight: 550 }
+.panel-link { padding: 6px 2px; color: var(--soft); border-bottom: 2px solid transparent }
+.panel-link[aria-pressed=true] { color: var(--clay); border-color: var(--clay) }
+.add-class {
+  margin-left: auto;
+  padding: .6rem 1rem;
+  background: var(--clay);
+  color: var(--paper);
+  border-radius: 3px;
+  font-weight: 550;
+}
+.add-class:enabled:hover { background: var(--deep) }
+.student-profile { color: var(--ink); text-align: left; justify-content: start }
+.student-name { text-decoration: underline; text-decoration-color: #bba697; text-underline-offset: .32em }
+.student-profile:hover, .panel-link:hover, .fee-action:hover { color: var(--clay) }
+.fee-action {
+  color: var(--deep);
+  background: var(--tint);
+  padding: 6px 11px;
+  border-radius: 3px;
+  font-size: .875rem;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.fee-action:hover { background: #ead6c7 }
+.row-actions { flex-wrap: wrap; justify-content: flex-end; gap: 4px 8px; margin-left: auto }
+.row-actions > .hint { padding-right: 10px }
+.student-data, .student-name, .student-book > *, .team-field, .session-inner { min-width: 0 }
+.student-profile { max-width: 100% }
+.roster .hint { font-variant-numeric: tabular-nums }
+.student-book, .history-line, .ledger-row, .figures, .field-grid { display: grid; align-items: center; gap: 16px }
+.student-book { grid-template-columns: minmax(215px, 25%) minmax(0, 1fr); align-items: start; gap: 4%; padding-top: 24px }
+.student-directory { margin-top: 16px; max-height: 55vh; overflow-y: auto }
+.person { display: flex; width: 100%; text-align: left; gap: 10px; justify-content: space-between; padding: 12px; border-bottom: 1px solid var(--line) }
+.person:focus-visible { outline-offset: -3px }
+.person[aria-pressed=true], .person:hover { background: var(--tint); color: var(--deep) }
+.person .hint { flex: none }
+.student-history h2, .ledger h3 { justify-content: space-between; border-bottom: 1px solid #948071; padding-block: 10px }
+.history-line { grid-template-columns: 1.3fr 1fr auto }
+.history-line, .ledger-row { border-bottom: 1px solid var(--line); padding-block: 16px }
+.history-line h3 { margin: 4px 0 }
+.history-line .badge { margin-bottom: 6px }
+.team-field { display: grid; gap: 6px; font-size: .91rem; font-weight: 550; align-content: start }
+.team-field input, .team-field select {
+  font: 400 1rem/1.45 var(--sans);
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  color: var(--ink);
+  border: 1px solid #cabbad;
+  background: #fffdf9;
+  border-radius: 3px;
+  padding: 7px 9px;
+}
+.field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 14px }
+#popup.team-dialog { width: min(540px, calc(100% - 24px)) }
+#popup .team-form .record-info { margin-top: 12px; padding-top: 12px }
+.team-form .highlight, .team-form > .hint { margin-block: 14px }
+.team-form .primary { margin-top: 8px }
+.period-switch { margin: 22px 0 16px; align-items: end; justify-content: space-between }
+.period-switch .team-field { width: min(340px,100%) }
+.figures { grid-template-columns: repeat(3, minmax(0,1fr)); background: #efe5da; gap: 20px; padding: 20px 24px; margin: 12px 0 }
+.figures > div + div { padding-left: 18px; border-left: 1px solid #d5c3b3 }
+.figures strong { display: block; font: 500 clamp(1.35rem,2vw,2.05rem)/1.5 var(--serif); font-variant-numeric: tabular-nums }
+.figures > div:last-child strong, .outgoing { color: var(--deep) }
+.incoming { color: var(--leaf) }
+.ledger { margin-top: 22px }
+.ledger-row { grid-template-columns: 1fr 1fr .85fr auto }
+.ledger-row strong { font-weight: 600; font-variant-numeric: tabular-nums }
+#popup .figures { padding: 12px; gap: 10px }
+#popup .figures strong { font-size: 1.05rem; font-family: var(--sans) }
+#popup .figures > div + div { padding-left: 10px }
+@container (max-width: 50rem) {
+  .backstage { gap: 6px 16px }
+  .student-book { grid-template-columns: minmax(0,1fr); gap: 20px }
+  .student-directory { display: flex; overflow-x: auto; margin-top: 10px; gap: 8px; padding-bottom: 6px }
+  .person { width: auto; flex: none; max-width: 80%; padding: 9px; border: 1px solid var(--line); border-radius: 3px }
+  .rosters { grid-template-columns: 1fr }
+  .ledger-row { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px 14px }
+  .ledger-row .text-link { justify-self: start }
+}
+@container (max-width: 35rem) {
+  .backstage { padding-block: 10px 12px; gap: 4px 12px; justify-content: space-between }
+  .panel-link { font-size: .89rem; padding-inline: 0 }
+  .backstage .add-class { margin-left: 0; font-size: .9rem; padding: 6px 10px }
+  .history-line { grid-template-columns: 1fr auto; gap: 8px }
+  .history-line .text-link { grid-column: 1/-1; justify-self: end }
+  .figures { grid-template-columns: 1fr; gap: 7px; padding: 12px 16px }
+  .figures > div { display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; justify-content: space-between }
+  .figures > div + div, #popup .figures > div + div { padding-left: 0; border: 0 }
+  .figures strong { font-size: 1.2rem }
+  .period-switch .add-class { width: 100% }
+}
+@container (max-width: 24rem) {
+  .backstage .add-class { width: 100% }
+  .field-grid { grid-template-columns: 1fr }
+  .row-actions { gap: 4px }
+  .fee-action { padding-inline: 8px }
+  .roster .row-actions button { padding-inline: 8px; min-width: 44px }
+  .session-tabs:has(.session-tab:nth-child(4)) { grid-template-columns: repeat(2,minmax(0,1fr)) }
+}
+@container (max-width: 17rem) {
+  .session-tabs:has(.session-tab:nth-child(4)), .ledger-row, .history-line { grid-template-columns: 1fr }
+}

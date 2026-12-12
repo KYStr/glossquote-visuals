@@ -26,3 +26,30 @@ const dateFormat = new Intl.DateTimeFormat('sv-SE', {
 export function taipeiDay(offset = 0) {
   return dateFormat.format(new Date(Date.now() + offset * 86400000))
 }
+
+export const initialClient = {
+  name:'迴聲文化', contact:'林小禾', email:'studio@echo.example', internalNote:'',
+}
+
+// Before team support the client name was fixed. Keep old issued quotes unchanged.
+export function contractFor(number, quote) {
+  if (quote.status !== 'approved') return null
+  const {total} = calculate(quote)
+  const deposit = Math.ceil(total / 2)
+  const due = new Date(quote.responded + 'T00:00:00Z')
+  due.setUTCDate(due.getUTCDate() + 30)
+  return {
+    number:number.replace(/^Q-/, 'C-') + '-' + quote.version, version:quote.version,
+    clientName:quote.clientName || initialClient.name, approvedOn:quote.responded, total,
+    installments:[
+      {id:1,amount:deposit,dueOn:quote.responded},
+      {id:2,amount:total - deposit,dueOn:due.toISOString().slice(0,10)},
+    ],
+  }
+}
+
+export function installmentBalance(installment, ledger) {
+  const bill = ledger.find(row => row.id === installment.id)
+  const paid = bill?.payments.reduce((sum, payment) => sum + payment.amount, 0) || 0
+  return { bill, paid, outstanding:installment.amount - paid }
+}

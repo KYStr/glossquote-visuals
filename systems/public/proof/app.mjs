@@ -1,7 +1,9 @@
 import { connect, lang } from '../client.mjs'
-import { calculate, limits, taipeiDay } from './quote.mjs'
-import { t, title, header, paper, el, icon, button, symbol, service, nt, money, ver } from './ui.mjs'
+import { calculate, limits, taipeiDay, contractFor, initialClient } from './quote.mjs'
+import { t, title, header, paper, el, icon, button, symbol, service, nt, money, ver, customer } from './ui.mjs'
 import { panel, comparison, picker, confirmation } from './panel.mjs'
+
+import { office, officeForm, documentView, officeMessages, canBill } from './studio.mjs'
 
 const $ = selector => document.querySelector(selector)
 const bar = $('#bar')
@@ -9,11 +11,19 @@ const main = $('#workspace')
 const dialog = $('#dialog')
 const notice = $('#notice')
 const url = new URL(location.href)
-let role = url.searchParams.get('view') === 'client' ? 'client' : 'designer'
+const demo = {role:'demo',id:'demo'}
+let actor = demo
+let role = url.searchParams.get('view') || 'designer'
+let documentPart = null
+function allowedView(view) {
+  if (actor.role === 'guest') return 'client'
+  if (view === 'office') return 'office'
+  return view === 'client' && actor.role !== 'staff' ? 'client' : 'designer'
+}
 let state, draft, quote, versions, pending, dialogAction, timeout
 let today = taipeiDay()
 const latest = () => state.versions.at(-1)
-const key = 'proof:edits'
+const editKey = () => 'proof:edits:' + actor.id
 document.title = title
 
 function inform(message, error = false) {
@@ -36,14 +46,38 @@ function read(name) {
   catch { return null }
 }
 
-function receive(next) {
-  if (state?.id !== next.id) {
-    draft = read(key)
+function receive(next, account = demo) {
+  const changed = state?.id !== next.id || actor.id !== account.id || actor.role !== account.role
+  actor = account
+  role = allowedView(role)
+  if (changed) {
+    documentPart = null
+    draft = actor.role !== 'guest' && read(editKey())
     if (draft?.id !== next.id) draft = null
   }
-  state = next
+  const current = next.versions.at(-1)
+  const previous = state
+  state = { ...next,contract:current && contractFor(next.number,current) }
+  if (canBill(actor.role)) {
+    state.client ??= { ...initialClient }
+    state.ledger ??= []
+  }
   if (!pending) {
     const interrupted = dialog.open
+    const business = interrupted && !changed && dialog.querySelector('.business-form')
+    const sameQuote = !changed && JSON.stringify(previous.versions) === JSON.stringify(next.versions)
+    if (business) {
+      const affected = dialogAction === 'updateClient' ? 'client' : 'ledger'
+      if (!sameQuote || JSON.stringify(previous[affected]) !== JSON.stringify(state[affected])) {
+        const issue = dialog.querySelector('.form-error')
+        issue.textContent = t('其他人已更新資料。請保留輸入內容，關閉後核對再操作。','Details changed. Copy your input, then reopen and verify the latest data.')
+        business.querySelector('[type=submit]').disabled = true
+      }
+      draw(true)
+      return
+    }
+    if (sameQuote && role !== 'office' && documentPart === null &&
+        previous.client?.name === state.client?.name) return
     draw()
     if (interrupted) inform(t('資料已更新，請核對目前版本。','The quote changed. Review the current version.'),true)
   }
@@ -54,7 +88,7 @@ function dirty() {
   if (!draft) draft = {id:state.id,base:JSON.stringify(latest()),value:quote}
   Object.assign(quote,calculate(quote))
   if (JSON.stringify(quote) === draft.base) draft = null
-  cache(key,draft)
+  cache(editKey(),draft)
   const save = $('.save span')
   if (save) save.textContent = draft ? t('儲存草稿 •','Save draft •') : t('儲存草稿','Save draft')
 }
@@ -72,7 +106,7 @@ function mobileSummary() {
   const summary = $('.summary')
   const labels = {
     send:t('折扣與送出','Review & send'), client:t('檢閱選項','Review options'),
-    approve:t('回覆報價','Respond'), revise:t('修訂報價','Revise'),
+    'compare-current':t('檢視明細','Details'), approve:t('回覆報價','Respond'), revise:t('修訂報價','Revise'),
     print:t('定稿選項','Final quote'), designer:t('查看進度','View status'),
   }
   const quick = el('div','quick',
@@ -84,16 +118,33 @@ function mobileSummary() {
   summaryVisibility.observe(summary)
 }
 
-function draw() {
-  dialog.close()
+function draw(keepForm = false) {
+  if (!keepForm) dialog.close()
   today = taipeiDay()
+  role = allowedView(role)
+  bar.replaceChildren(header(role,actor.role))
+  main.classList.toggle('in-office',role === 'office' || documentPart !== null)
+  if (!latest()) {
+    main.replaceChildren(el('article','paper book',el('h1','',t('等待報價','Awaiting a quote'))))
+    return
+  }
+  if (documentPart !== null && state.contract && (!documentPart || canBill(actor.role))) {
+    quote = latest()
+    main.replaceChildren(...documentView(state,quote,documentPart,role))
+    return
+  }
+  documentPart = null
+  if (role === 'office') {
+    quote = latest()
+    main.replaceChildren(...office(state,quote,actor.role))
+    return
+  }
   const edit = role === 'designer' && latest().status === 'draft'
   const local = edit && draft && !conflict()
   versions = state.versions.filter(v => role === 'designer' || v.status !== 'draft')
   quote = local ? draft.value : structuredClone(versions.at(-1))
   versions[versions.length - 1] = quote
-  bar.replaceChildren(header(role))
-  main.replaceChildren(paper(state,quote,edit),panel(versions,quote,role,latest()))
+  main.replaceChildren(paper(state,quote,edit),panel(versions,quote,role,latest(),actor.role))
   mobileSummary()
   if (edit) {
     $('[type=date]').min = today
@@ -150,6 +201,7 @@ function checkDraft() {
   const invalid = $('[aria-invalid=true]')
   if (!invalid) return true
   const messages = {
+  ...officeMessages,
     price:t('單價請填 1 至 9,999,999 的整數。','Enter a whole unit price from 1 to 9,999,999.'),
     quantity:t('數量請填 1 至 999 的整數。','Enter a whole quantity from 1 to 999.'),
     discount:t('折扣請填 0 至 100 的整數。','Enter a whole discount from 0 to 100.'),
@@ -170,13 +222,14 @@ function openDialog(id, [label, body]) {
 }
 
 const messages = {
+  ...officeMessages,
   save:t('已儲存草稿。','Draft saved.'),
   send:t('已送交客戶檢閱。','Sent for client review.'),
   revise:t('已建立新版草稿，請編輯後重送。','Revision ready. Edit and resend the draft.'),
   request:t('已送出修改需求。','Changes requested.'),
   approve:t('已簽核並鎖定報價。','Quote approved and locked.'),
 }
-const noteKey = () => 'proof:note:' + state.id + ':' + quote.version
+const noteKey = () => 'proof:note:' + actor.id + ':' + state.id + ':' + quote.version
 
 async function submit(id, payload) {
   if (pending) return
@@ -189,11 +242,11 @@ async function submit(id, payload) {
     await api.send(id, { version:quote.version, ...payload })
     if (id === 'save' || id === 'send') {
       draft = null
-      cache(key,null)
+      cache(editKey(),null)
     }
     if (id === 'request' || id === 'approve') cache(previousNote,null)
     draw()
-    if (id !== 'save') window.scrollTo(0,0)
+    if (role !== 'office' && id !== 'save') window.scrollTo(0,0)
     inform(messages[id])
   } catch (error) {
     if (state !== oldState) draw()
@@ -254,10 +307,17 @@ main.addEventListener('change', ({target}) => {
 })
 
 dialog.addEventListener('input', ({target}) => {
-  if (target.matches('textarea')) cache(noteKey(),target.value)
+  if (dialogAction === 'request' && target.matches('textarea')) cache(noteKey(),target.value)
 })
 dialog.addEventListener('submit', event => {
   event.preventDefault()
+  if (event.target.matches('.business-form')) {
+    if (event.target.querySelector('[type=submit]').disabled) return
+    const data = Object.fromEntries(new FormData(event.target))
+    if (event.target.dataset.part) data.installment = Number(event.target.dataset.part)
+    if (data.amount != null) data.amount = Number(data.amount)
+    return submit(dialogAction,data)
+  }
   const text = dialog.querySelector('textarea')?.value
   if (text != null && !text.trim()) {
     $('.form-error').textContent = t('請填寫修改需求。','Describe your requested changes.')
@@ -267,9 +327,10 @@ dialog.addEventListener('submit', event => {
 })
 
 function switchRole(id) {
-  role = id
+  role = allowedView(id)
+  documentPart = null
   if (role === 'designer') url.searchParams.delete('view')
-  else url.searchParams.set('view','client')
+  else url.searchParams.set('view',role)
   history.replaceState(null,'',url)
   draw()
   window.scrollTo(0,0)
@@ -281,7 +342,19 @@ document.addEventListener('click', event => {
   if (!control || pending) return
   const {action, version, service:id} = control.dataset
   switch (action) {
-    case 'client': case 'designer': return switchRole(action)
+    case 'client': case 'designer': case 'office': return switchRole(action)
+    case 'compare-current': return openDialog(action,comparison(quote,quote))
+    case 'contract': case 'invoice':
+      if (!state.contract) return
+      if (action === 'invoice' && (!canBill(actor.role) ||
+        !state.ledger.some(b => b.id === Number(control.dataset.part)))) return
+      documentPart = action === 'contract' ? 0 : Number(control.dataset.part)
+      draw()
+      window.scrollTo(0,0)
+      return
+    case 'updateClient': case 'issue': case 'recordPayment': case 'remind':
+      if (role !== 'office' || (action !== 'updateClient' && !canBill(actor.role))) return
+      return openDialog(action,officeForm(action,state,actor.role,Number(control.dataset.part)))
     case 'close': return dialog.close()
     case 'summary': {
       const destination = $('.conflict') || $('.summary')
@@ -300,7 +373,7 @@ document.addEventListener('click', event => {
       }
       return
     case 'revise': case 'request': case 'approve':
-      return openDialog(action,confirmation(action,quote,read(noteKey()) || ''))
+      return openDialog(action,confirmation(action,quote,read(noteKey()) || '',customer(state,quote)))
     case 'compare':
       return openDialog(action,comparison(versions.find(v => v.version === Number(version)),quote))
     case 'local': return openDialog(action,comparison(draft.value,draft.value))
@@ -313,7 +386,7 @@ document.addEventListener('click', event => {
     }
     case 'discard':
       draft = null
-      cache(key,null)
+      cache(editKey(),null)
       return draw()
     case 'print': return window.print()
     case 'download': return downloadFinal()
@@ -342,5 +415,5 @@ async function downloadFinal() {
 }
 
 window.addEventListener('focus', () => {
-  if (!pending && state && today !== taipeiDay()) draw()
+  if (!pending && state && !dialog.open && today !== taipeiDay()) draw()
 })

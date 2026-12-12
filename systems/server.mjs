@@ -1,16 +1,15 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { mkdirSync } from 'node:fs';
+import { openWorkspace } from './workspace.mjs';
 import { readFile, realpath, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { dirname, extname, isAbsolute, relative, resolve, sep } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
 
 const projects = new Set(['ember', 'stockroom', 'bloom', 'relay', 'kiln', 'proof']);
 const cookieName = 'gq_demo';
 const lifetime = 7 * 24 * 60 * 60;
 const requestLimit = 64 * 1024;
-const stateLimit = 1024 * 1024;
+
 const contentTypes = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -26,7 +25,8 @@ const headers = {
   'Referrer-Policy': 'same-origin',
   'Cross-Origin-Resource-Policy': 'same-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
-  'Cache-Control': 'no-store',
+  'Cache-Control': 'private, no-store',
+  'X-Robots-Tag': 'noindex, nofollow',
 };
 
 class RequestError extends Error {
@@ -43,7 +43,14 @@ function json(response, status, value) {
   response.end(JSON.stringify(value));
 }
 
-function checkSource(request, host) {
+function checkSource(request, host, originUrl) {
+  if (originUrl) {
+    if (request.headers.host !== originUrl.host ||
+        ((request.headers.origin || request.method === 'POST') && request.headers.origin !== originUrl.origin)) {
+      throw new RequestError(403, '請從本站操作。 | Same-origin requests only.');
+    }
+    return;
+  }
   const { localAddress, localPort } = request.socket;
   const candidates = ['localhost', '127.0.0.1', '::1', host, localAddress.replace(/^::ffff:/, '')];
   const allowed = candidates.map(name => {
@@ -57,19 +64,48 @@ function checkSource(request, host) {
   }
 }
 
-// Establish the sandbox on HTML navigation, before the page starts issuing concurrent reads.
+function cookie(request, name) {
+  return request.headers.cookie?.split(';').map(item => item.trim()).find(item =>
+    item.startsWith(name + '='))?.slice(name.length + 1) || '';
+}
+
+function setCookie(response, name, token) {
+  const secure = response.secure ? '; Secure' : '';
+  response.appendHeader('Set-Cookie', name + '=' + (token || '') +
+    '; Path=/; HttpOnly; SameSite=Strict; Max-Age=' + (token ? lifetime : 0) + secure);
+}
+
 function sandbox(request, response) {
-  const cookie = request.headers.cookie?.split(';').map(item => item.trim())
-    .find(item => item.startsWith(cookieName + '='));
-  let token = cookie?.slice(cookieName.length + 1);
-  if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) {
+  const name = response.secure ? '__Host-gq_demo' : cookieName;
+  let token = cookie(request, name);
+  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) {
     token = randomBytes(32).toString('base64url');
-    response.setHeader('Set-Cookie', cookieName + '=' + token + '; Path=/; HttpOnly; SameSite=Strict; Max-Age=' + lifetime);
+    setCookie(response, name, token);
   }
   return createHash('sha256').update(token).digest('hex');
 }
 
-async function readCommand(request) {
+function makeLimiter() {
+  const buckets = new Map();
+  let nextSweep = 0;
+  return (name, key, limit, interval = 60000) => {
+    const now = Date.now();
+    if (now >= nextSweep) {
+      nextSweep = now + 30000;
+      for (const [id, bucket] of buckets) if (bucket.until <= now) buckets.delete(id);
+    }
+    const id = name + ':' + key;
+    let bucket = buckets.get(id);
+    if (!bucket || bucket.until <= now) {
+      bucket = { count: 0, until: now + interval };
+      if (buckets.size < 10000) buckets.set(id, bucket);
+      else bucket.count = limit;
+    }
+    if (++bucket.count > limit) throw new RequestError(429, '操作過於頻繁，請稍後再試。 | Too many requests. Try again later.');
+  };
+}
+
+async function readBody(request) {
   if (request.headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json') {
     throw new RequestError(415, '需要 JSON 格式。 / Expected JSON.');
   }
@@ -86,7 +122,11 @@ async function readCommand(request) {
   } catch {
     throw new RequestError(400, '無法讀取 JSON。 / Malformed JSON.');
   }
-  const { action, version, payload = {} } = body ?? {};
+  return body;
+}
+
+async function readCommand(request) {
+  const { action, version, payload = {} } = (await readBody(request)) ?? {};
   if (!Number.isSafeInteger(version) || version < 0 || typeof action !== 'string' ||
       !action.trim() || action.length > 80 || !payload || typeof payload !== 'object' || Array.isArray(payload)) {
     throw new RequestError(422, '請檢查操作與欄位內容。 / Invalid command.');
@@ -94,71 +134,31 @@ async function readCommand(request) {
   return { action, version, payload };
 }
 
-function encodeState(state) {
-  if (!state || typeof state !== 'object' || typeof state.then === 'function') {
-    throw new Error('Invalid domain state');
-  }
-  const encoded = JSON.stringify(state);
-  if (Buffer.byteLength(encoded) > stateLimit) {
-    throw new RequestError(422, '展示空間已滿，請重設後再試。 / Reset this demo to free space.');
-  }
-  return encoded;
-}
-
-function openStore(databasePath) {
-  if (databasePath !== ':memory:') mkdirSync(dirname(databasePath), { recursive: true });
-  const db = new DatabaseSync(databasePath);
-  db.exec(`
-    PRAGMA busy_timeout = 3000;
-    PRAGMA journal_mode = WAL;
-    CREATE TABLE IF NOT EXISTS demos (
-      sandbox TEXT NOT NULL, slug TEXT NOT NULL,
-      version INTEGER NOT NULL, data TEXT NOT NULL, updated INTEGER NOT NULL,
-      PRIMARY KEY (sandbox, slug)
-    ) WITHOUT ROWID;
-    CREATE INDEX IF NOT EXISTS demos_updated ON demos(updated);
-  `);
-  const read = db.prepare('SELECT version, data FROM demos WHERE sandbox = ? AND slug = ?');
-  const insert = db.prepare('INSERT OR IGNORE INTO demos VALUES (?, ?, 0, ?, ?)');
-  const update = db.prepare(`
-    UPDATE demos SET version = version + 1, data = ?, updated = ?
-    WHERE sandbox = ? AND slug = ? AND version = ?
-  `);
-  const expire = db.prepare('DELETE FROM demos WHERE updated < ?');
-  let nextCleanup = 0;
-  function access(session, slug, domain, command) {
-    const now = Date.now();
-    if (now >= nextCleanup) {
-      expire.run(now - lifetime * 1000);
-      nextCleanup = now + 3600000;
-    }
-    let row = read.get(session, slug);
-    if (!row) {
-      if (command) throw conflict();
-      insert.run(session, slug, encodeState(domain.seed()), now);
-      row = read.get(session, slug);
-    }
-    const current = JSON.parse(row.data);
-    if (!command) return { state: current, version: row.version };
-    const { action, payload, version } = command;
-    if (version !== row.version) throw conflict();
-    let state;
-    if (action === '__reset') {
-      state = domain.seed();
-    } else {
+function guarded(domain, expectedActor) {
+  function limited(actor) { return actor.role !== 'owner' && actor.role !== 'demo'; }
+  return {
+    seed: domain.seed,
+    project(state, actor) {
+      if (!limited(actor)) return state;
+      if (!domain.project) throw new RequestError(403, '沒有讀取權限。 | Access denied.');
+      return domain.project(state, actor);
+    },
+    run(state, { action, payload }, actor) {
+      if (expectedActor && expectedActor !== actor.id) {
+        throw new RequestError(401, '已切換帳號，請重新載入。 | Account changed. Reload this page.');
+      }
+      if (limited(actor) && (action === '__reset' || domain.authorize?.(state,action,payload,actor) !== true)) {
+        throw new RequestError(403, '沒有執行權限。 | Access denied.');
+      }
+      if (action === '__reset') return domain.seed();
       try {
-        state = domain.apply(current, action, payload);
+        return domain.apply(state, action, payload, actor);
       } catch (error) {
         if (error.constructor !== Error) throw error;
         throw new RequestError(422, error.message);
       }
     }
-    // One conditional write is the commit point, including across server instances.
-    const saved = update.run(encodeState(state), now, session, slug, version);
-    if (!saved.changes) throw conflict();
-    return { state, version: version + 1 };
-  }
-  return { access, close: () => db.close() };
+  };
 }
 
 async function serveFile(request, response, publicRoot, pathname) {
@@ -185,13 +185,29 @@ export function createSystemServer({
   host = '127.0.0.1',
   root = import.meta.dirname,
   databasePath = resolve(root, '../.runs/systems/demo.sqlite'),
+  postgresUrl, publicOrigin,
 } = {}) {
-  const store = openStore(databasePath);
+  const originUrl = publicOrigin && new URL(publicOrigin);
+  if (originUrl && (originUrl.protocol !== 'https:' || originUrl.origin !== publicOrigin || host !== '127.0.0.1')) {
+    throw new Error('Expected loopback listener with an HTTPS public origin.');
+  }
+  const authCookie = originUrl ? '__Host-gq_team' : 'gq_team';
+  const enforce = makeLimiter();
+  const workspace = openWorkspace({ databasePath, postgresUrl });
+  workspace.catch(() => console.error('Workspace unavailable'));
   const publicRoot = resolve(root, 'public');
   const server = createServer(async (request, response) => {
     for (const [key, value] of Object.entries(headers)) response.setHeader(key, value);
     try {
-      checkSource(request, host);
+      checkSource(request, host, originUrl);
+      response.secure = Boolean(originUrl);
+      if (originUrl) {
+        if (request.headers['x-forwarded-proto'] !== 'https' && request.url.startsWith('/')) {
+          response.writeHead(308, { Location: originUrl.origin + request.url });
+          return response.end();
+        }
+        response.setHeader('Strict-Transport-Security', 'max-age=2592000');
+      }
       let pathname;
       try {
         pathname = decodeURIComponent(request.url.split('?')[0]);
@@ -203,6 +219,35 @@ export function createSystemServer({
         throw notFound();
       }
       if (pathname.startsWith('/api/')) {
+        const ip = request.headers['cf-connecting-ip'] || request.socket.remoteAddress;
+        const post = request.method === 'POST';
+        const token = cookie(request, authCookie);
+        if (originUrl) {
+          enforce('all', ip, 300);
+          if (post) enforce('post', ip, 90);
+        }
+        const store = await workspace;
+        if (pathname.startsWith('/api/team/')) {
+          const op = pathname.slice(10);
+          if (request.method !== (op === 'me' ? 'GET' : 'POST')) {
+            throw new RequestError(405, '不支援此方法。 | Method not allowed.');
+          }
+          const body = post ? await readBody(request) : {};
+          if (originUrl && post && op !== 'logout') {
+            enforce('auth', ip, 30);
+            if (op === 'register') {
+              enforce('create', ip, 5, 600000);
+              enforce('new', 'global', 80, 600000);
+            }
+            if (op === 'login') {
+              enforce('login', ip, 20);
+              enforce('user', String(body?.username ?? '').trim().toLowerCase().slice(0,32), 10);
+            }
+          }
+          const result = await store.account(op, body, token);
+          if (result.token !== undefined) setCookie(response, authCookie, result.token);
+          return json(response, 200, result.data);
+        }
         const slug = pathname.slice(5);
         if (!projects.has(slug)) throw notFound();
         if (!['GET', 'POST'].includes(request.method)) {
@@ -211,7 +256,15 @@ export function createSystemServer({
         }
         const command = request.method === 'POST' ? await readCommand(request) : null;
         const domain = await import(pathToFileURL(resolve(root, 'domains', slug + '.mjs')).href);
-        const result = store.access(sandbox(request, response), slug, domain, command);
+        const session = token ? '' : sandbox(request, response);
+        const result = await store.access(token, session, slug, guarded(domain, request.headers['x-gq-actor']), command);
+        if (result.actor.role === 'demo') delete result.actor;
+        const etag = '"' + (result.actor?.id || session) + '-' + result.version + '"';
+        response.setHeader('ETag', etag);
+        if (!post && request.headers['if-none-match'] === etag) {
+          response.writeHead(304);
+          return response.end();
+        }
         return json(response, 200, result);
       }
       if (!['GET', 'HEAD'].includes(request.method)) {
@@ -220,7 +273,7 @@ export function createSystemServer({
       }
       await serveFile(request, response, publicRoot, pathname);
     } catch (error) {
-      if (error instanceof RequestError) return json(response, error.status, { error: error.message });
+      if (error instanceof RequestError || [401,403,404,409,422,429].includes(error.status)) return json(response, error.status, { error: error.message });
       if (['ENOENT', 'ENOTDIR', 'EISDIR', 'ERR_MODULE_NOT_FOUND'].includes(error.code)) {
         return json(response, 404, { error: notFound().message });
       }
@@ -228,14 +281,17 @@ export function createSystemServer({
       json(response, 500, { error: '服務暫時無法使用，請稍後再試。 / Please try again later.' });
     }
   });
-  server.once('close', store.close);
+  server.ready = workspace.then(() => true, () => false);
+  server.once('close', () => workspace.then(store => store.close(), () => {}));
   return server;
 }
 
-if (import.meta.main) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const host = process.env.GQ_HOST || '127.0.0.1';
   const port = Number(process.env.GQ_PORT || 4178);
-  const server = createSystemServer({ host, databasePath: process.env.GQ_DB_PATH || undefined });
+  const server = createSystemServer({ host, databasePath: process.env.GQ_DB_PATH || undefined,
+    postgresUrl: process.env.GQ_POSTGRES, publicOrigin: process.env.GQ_ORIGIN });
+  if (!await server.ready) process.exit(1);
   server.on('error', error => {
     console.error('Cannot start GlossQuote Systems:', error.code);
     process.exitCode = 1;

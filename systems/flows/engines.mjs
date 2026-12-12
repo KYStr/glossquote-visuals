@@ -20,10 +20,15 @@ try {
         page.setDefaultTimeout(5000);
         page.on('pageerror',error=>failures.push([name,width,page.url(),error.message]));
         const suffix = width===390 ? '/' : '/?lang=en';
-        for (const slug of ['','ember','bloom','stockroom','proof','kiln','relay']) {
+        for (const slug of ['','team','ember','bloom','stockroom','proof','kiln','relay']) {
           try {
             await page.goto(base + (slug ? '/' + slug : '') + suffix);
-            if (slug) {
+            if (slug === 'team') {
+              await page.locator('#show-register').click();
+              await page.locator('select[name=slug]').selectOption('ember');
+              await page.locator('#show-login').click();
+              await page.locator('#login').waitFor();
+            } else if (slug) {
               await page.locator('gq-demo').waitFor({state:'attached'});
               await page.waitForFunction(()=>document.body.innerText.trim().length > 75);
               await page.locator('gq-demo .reset').click();
@@ -38,7 +43,7 @@ try {
         }
         await page.close();
       }
-      console.log(name,browser.version(),14-failures.filter(f=>f[0]===name).length,'of 14 initial routes & interactions');
+      console.log(name,browser.version(),16-failures.filter(f=>f[0]===name).length,'of 16 initial routes & interactions');
     } finally { await browser.close(); }
   }
   assert.deepEqual(failures,[]);

@@ -13,6 +13,10 @@ export const ver = value => 'V.' + String(value).padStart(2, '0')
 export const date = value => value.replaceAll('-', '/')
 export const noteOf = quote => (en && quote.noteEn) || quote.note
 export const client = t('迴聲文化', 'Echo Culture')
+export function customer(state,quote) {
+  const name = quote.status === 'draft' ? state.client?.name : quote.clientName
+  return !name || name === '迴聲文化' ? client : name
+}
 export const studio = t('序形設計', 'Forma Studio')
 export const project = t('ECHO 音樂祭', 'ECHO Festival')
 export const statusText = {
@@ -26,7 +30,7 @@ export function el(tag, attrs, ...children) {
   else for (const [name, value] of Object.entries(attrs || {})) {
     if (value != null && value !== false) node.setAttribute(name, value === true ? '' : value)
   }
-  for (const child of children.flat()) {
+  for (const child of children.flat(Infinity)) {
     if (child != null && child !== false) node.append(child)
   }
   return node
@@ -75,7 +79,7 @@ export function symbol(action, className, id, label, disabled = false) {
   return node
 }
 
-export function header(role) {
+export function header(role,account) {
   const option = (id, glyph, label) => {
     const node = button(id, '', icon(glyph, 16), label)
     node.setAttribute('aria-pressed', role === id)
@@ -85,8 +89,9 @@ export function header(role) {
     el('div', 'brand', el('img', {src:'./mark.svg', alt:'', width:38, height:36}),
       el('b', '', 'Proof'), el('strong', '', '映樣')),
     el('nav', {'aria-label': t('切換身分','Switch role')},
-      option('designer', 'pen', t('設計師', 'Designer')),
-      option('client', 'user', t('客戶檢閱', 'Client review'))),
+      account !== 'guest' && option('designer', 'pen', t('設計師', 'Designer')),
+      account !== 'staff' && option('client', 'user', t('客戶檢閱', 'Client review')),
+      account !== 'guest' && option('office', 'compare', t('專案後台', 'Workspace'))),
     el('div', 'links', el('span', 'demo', t('試用模式','Demo')),
       el('a', {href:en ? '/?lang=en' : '/'}, icon('back', 16), t('作品集','Portfolio'))))
 }
@@ -129,6 +134,7 @@ export function paper(state, quote, edit) {
   const validity = edit ? el('input',{type:'date','aria-label':dateLabel,'data-field':'validUntil',value:quote.validUntil,required:true})
     : date(quote.validUntil)
   const approved = quote.status === 'approved'
+  const client = customer(state,quote)
   return el('article', { class:'paper' + (edit ? ' editing' : '') },
     el('span','crop tl'), el('span','crop tr'), el('span','crop bl'), el('span','crop br'),
     el('div','mast',
@@ -141,7 +147,7 @@ export function paper(state, quote, edit) {
         el('span','eyebrow','PROJECT'),
         el('h2','', project),el('p','', t('品牌視覺識別設計','Visual identity design'))),
       el('div','details',
-        meta(t('委託客戶','Client'),el('strong','',client)),
+        meta(t('委託客戶','Client'),el('strong','customer-name',client)),
         meta(t('報價日期','Issued'),date(quote.sent || quote.created)),
         meta(dateLabel,validity))),
     el('div','columns grid',el('span','',t('服務項目','Service')),
@@ -151,7 +157,7 @@ export function paper(state, quote, edit) {
     el('div','paper-bottom',
       el('div','terms',
         el('h3','',t('付款與交付','Payment & delivery')),
-        el('p','',t('簽核後預付 50%，完稿交付時付清尾款。','50% on approval and the balance on delivery.')),
+        el('p','',t('簽核後預付 50%，預定於 30 天內交付並收取尾款。','50% on approval. Delivery and the balance are due within 30 days.')),
         el('p','',t('含兩次細節調整，印刷與製作費另計。','Two revision rounds included. Production costs excluded.'))),
       el('div','paper-totals',meta(t('小計','Subtotal'),el('span','subtotal',money(quote.subtotal))),
         meta(el('span','discount-label',t('折扣 ','Discount ') + quote.discount + '%'),el('span','deduction','−' + money(quote.deduction))),

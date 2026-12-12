@@ -1,3 +1,5 @@
+import { statement } from '../public/relay/records.mjs';
+
 // Fixed, non-overlapping two-hour appointments, in Taipei local time.
 const dates = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' });
 const today = () => dates.format(new Date());
@@ -53,9 +55,49 @@ function validateItem(item) {
 }
 const sum = items => items.reduce((total, item) => total + item.qty * item.price, 0);
 
-export function apply(state, action, payload) {
+const demo = { role: 'demo', id: 'demo' };
+const daily = ['create','assign','accept','arrive','finish'];
+const privileged = actor => actor?.role === 'owner' || actor?.role === 'demo';
+
+export function authorize(state, action, payload, actor = demo) {
+  if (privileged(actor)) return daily.includes(action) || action === 'close' || action === 'reconcile';
+  return actor?.role === 'staff' && daily.includes(action);
+}
+
+export function project(state, actor = demo) {
+  if (privileged(actor)) return state;
+  if (actor?.role !== 'staff') return {};
+  // Explicit allowlist so future private fields never go into the operational feed.
+  const jobs = state.jobs.map(job => {
+    const { id, date, slot, area, device, urgent, customer, address, issue, status, tech, summary, photo } = job;
+    const history = job.history.map(({ status, at, date, slot }) => ({ status, at, date, slot }));
+    return { id, date, slot, area, device, urgent, customer, address, issue, status, tech, history,
+      ...(summary && { summary }), ...(photo && { photo }) };
+  });
+  return structuredClone({ slots:state.slots, areas:state.areas, crew:state.crew, devices:state.devices, jobs });
+}
+
+function reconcile(state, payload, actor) {
+  fields(payload, ['month','count','total']);
+  const { month, count, total } = payload;
+  check(typeof month === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(month) && month <= today().slice(0,7),
+    '請選擇有效的對帳月份。 | Choose a valid billing month.');
+  const report = statement(state,month);
+  check(report.count && count === report.count && total === report.total &&
+    report.rows.every(row => row.job.total === row.total && row.job.invoice),
+    '請核對最新結案件數與工料總額。 | Review the latest closed orders and item totals.');
+  check(!report.verified, '這批完工單已對帳。 | These orders are already reconciled.');
+  state.reconciled ??= {};
+  state.reconciled[month] = { count, total, labor:report.labor, parts:report.parts, at:Date.now(), by:actor.id };
+  return state;
+}
+
+export function apply(state, action, payload, actor = demo) {
+  check(authorize(state,action,payload,actor), '此帳號無權執行這項操作。 | This action is not permitted.');
+  if (action === 'reconcile') return reconcile(state,payload,actor);
   if (action === 'create') {
-    fields(payload, ['date', 'slot', 'area', 'customer', 'address', 'device', 'issue', 'urgent']);
+    const repeat = payload != null && Object.hasOwn(payload,'repeatOf');
+    fields(payload, ['date', 'slot', 'area', 'customer', 'address', 'device', 'issue', 'urgent', ...(repeat ? ['repeatOf'] : [])]);
     const { date, slot, area, device, urgent } = payload;
     appointment(payload);
     check(typeof area === 'string' && Object.hasOwn(areas, area),
@@ -65,8 +107,15 @@ export function apply(state, action, payload) {
     const customer = clean(payload.customer, 32, '請填寫客戶化名，最多 32 字。 | Enter a customer alias up to 32 characters.');
     const address = clean(payload.address, 96, '請填寫示範地址，最多 96 字。 | Enter a demo address up to 96 characters.');
     const issue = clean(payload.issue, 200, '請填寫故障說明，最多 200 字。 | Describe the fault in up to 200 characters.');
+    const source = repeat && state.jobs.find(job => job.id === payload.repeatOf);
+    if (repeat) {
+      const matches = (value,text) => Array.isArray(value) ? value.includes(text) : value === text;
+      check(source && source.area === area && matches(source.customer,customer) && matches(source.address,address),
+        '再次報修的客戶或地址有變動，請重新選取。 | Select the customer and address again.');
+    }
     const id = 'R-' + state.next++;
-    state.jobs.unshift({ id, date, slot, area, device, urgent, customer, address, issue,
+    state.jobs.unshift({ id, date, slot, area, device, urgent, customer:source?.customer ?? customer,
+      address: source?.address ?? address, issue,
       status: 'pending', tech: null, history: [{ status: 'pending', at: Date.now(), date, slot }] });
     return state;
   }
@@ -81,7 +130,8 @@ export function apply(state, action, payload) {
   check(typeof action === 'string' && Object.hasOwn(transitions, action),
     '不支援此操作。 | Unsupported action.');
   const [from, to, keys] = transitions[action];
-  fields(payload, keys);
+  const withPhoto = action === 'finish' && payload != null && Object.hasOwn(payload,'photo');
+  fields(payload, withPhoto ? [...keys,'photo'] : keys);
   const { id, tech, date, slot } = payload;
   const job = state.jobs.find(row => row.id === id);
   check(job, '找不到工單，請重新整理。 | Work order not found. Refresh the page.');
@@ -107,7 +157,8 @@ export function apply(state, action, payload) {
     check(Array.isArray(payload.items) && payload.items.length >= 1 && payload.items.length <= 12,
       '請填寫 1 到 12 項工料。 | Add 1 to 12 line items.');
     const items = Array.from(payload.items, validateItem);
-    Object.assign(job, { items, summary, total: sum(items) });
+    if (withPhoto) validatePhoto(payload.photo, state.jobs);
+    Object.assign(job, { items, summary, total: sum(items), ...(withPhoto && { photo:payload.photo }) });
   }
   if (action === 'close') {
     check(payload.total === sum(job.items) && payload.total === job.total,
@@ -159,7 +210,54 @@ export function seed() {
   add('huang', 1, 'shilin', 'dryer', 'accepted', ['容小姐', 'Ms. Jung'], ['晨光街 25 號', '25 Chenguang St'], ['啟動後不加熱', 'No heat after start']);
   add('huang', 3, 'beitou', 'washer', 'assigned', ['江先生', 'Mr. Chiang'], ['湧泉路 18 號', '18 Yongquan Rd'], ['門鎖無法開啟', 'Door stuck shut']);
   add(null, 4, 'songshan', 'ac', 'pending', ['馮小姐', 'Ms. Feng'], ['晨星街 8 號', '8 Chenxing St'], ['出風不冷', 'Not cooling']);
-  add(null, 3, 'daan', 'washer', 'pending', ['林太太', 'Mrs. Lin'], ['和風路 37 號 6 樓', '6F, 37 Hefeng Rd'], ['無法排水', 'Will not drain']);
+  add(null, 3, 'daan', 'washer', 'pending', ['許先生', 'Mr. Hsu'], ['晴巷 12 號', '12 Qing Ln'], ['無法排水', 'Will not drain']);
   add(null, 2, 'xinyi', 'fridge', 'pending', ['梁先生', 'Mr. Liang'], ['松林街 15 號 2 樓', '2F, 15 Songlin St'], ['冷凍庫失溫', 'Freezer thawing'], null, true);
   return state;
+}
+
+// Accept one small canvas JPEG, with bounded frame dimensions, marker lengths and scan.
+// No external URL, SVG or original upload is persisted or served as a separate file.
+function validatePhoto(photo, jobs) {
+  const invalid = '完工照須為小於 36 KiB 的有效 JPEG，請重選照片。 | Choose a valid JPEG under 36 KiB.';
+  const prefix = 'data:image/jpeg;base64,';
+  check(typeof photo === 'string' && photo.startsWith(prefix) && photo.length <= prefix.length + 49152, invalid);
+  const encoded = photo.slice(prefix.length);
+  const bytes = Buffer.from(encoded,'base64');
+  check(bytes.length < 36 * 1024 && bytes.length > 128 && bytes.toString('base64') === encoded &&
+    bytes[0] === 255 && bytes[1] === 216 && bytes.at(-2) === 255 && bytes.at(-1) === 217, invalid);
+  let frame = false, quantization = false, huffman = false, scan = false;
+  for (let i = 2; i < bytes.length - 2;) {
+    check(bytes[i] === 255 && i + 4 <= bytes.length - 2, invalid);
+    const code = bytes[i+1], size = bytes.readUInt16BE(i+2);
+    const end = i + 2 + size;
+    check(size >= 2 && end <= bytes.length - 2, invalid);
+    if (code === 0xe0) {
+      check(size === 16 && bytes.toString('latin1',i+4,i+9) === 'JFIF\0', invalid);
+    } else if (code === 0xe2) {
+      check(size < 4096 && bytes.toString('latin1',i+4,i+16) === 'ICC_PROFILE\0', invalid);
+    } else if (code === 0xdb) {
+      check(size >= 67, invalid);
+      quantization = true;
+    } else if (code === 0xc4) {
+      check(size >= 20, invalid);
+      huffman = true;
+    } else if (code === 0xc0) {
+      check(!frame && size === 17 && bytes[i+4] === 8 && bytes[i+9] === 3, invalid);
+      for (const dimension of [bytes.readUInt16BE(i+5),bytes.readUInt16BE(i+7)]) {
+        check(dimension > 0 && dimension <= 1024, invalid);
+      }
+      frame = true;
+    } else if (code === 0xda) {
+      check(frame && quantization && huffman && size === 12 && bytes[i+4] === 3 && end < bytes.length - 2, invalid);
+      for (let j = end; j < bytes.length - 2; j++) {
+        if (bytes[j] === 255) check(bytes[++j] === 0, invalid);
+      }
+      scan = true;
+      break;
+    } else check(false, invalid);
+    i = end;
+  }
+  check(scan, invalid);
+  check(jobs.reduce((length, job) => length + (job.photo?.length || 0), photo.length) <= 640 * 1024,
+    '試用照片容量已滿，可移除這張照片後提交。 | Demo photo storage is full. Remove the photo before submitting.');
 }

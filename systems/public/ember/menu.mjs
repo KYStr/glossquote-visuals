@@ -10,45 +10,65 @@ export const date = (iso, day = false) => new Intl.DateTimeFormat(en ? 'en-GB' :
   ...(day ? {month: '2-digit', day: '2-digit'} : {}),
 }).format(new Date(iso));
 
+export const originals = {
+  moriawase: ['炭火串燒盛合', 'Charcoal skewer platter'],
+  gyudon: ['月見牛丼', 'Beef & egg rice bowl'],
+  tsukune: ['炭烤雞肉丸', 'Glazed chicken skewers'],
+  gyoza: ['羽根煎餃', 'Pan-fried gyoza'],
+  aspara: ['豚肉蘆筍卷', 'Asparagus pork rolls'],
+  unagi: ['蒲燒鰻魚飯', 'Grilled eel rice bowl'],
+  karaage: ['若雞唐揚', 'Chicken karaage'],
+  ramen: ['叉燒豚骨拉麵', 'Tonkotsu ramen'],
+  edamame: ['鹽味枝豆', 'Chilled edamame'],
+  matcha: ['冰抹茶歐蕾', 'Iced matcha latte'],
+};
+
+export function escapeText(value) {
+  return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+}
+export const dishName = item => item[en ? 'nameEn' : 'name'] || dishes[item.id][0];
+export const safeName = item => escapeText(dishName(item));
+
 export const dishes = {
   moriawase: [
-    t('炭火串燒盛合', 'Charcoal skewer platter'),
+    t(...originals.moriawase),
     t('蔥雞、豚肉與時蔬，五串慢烤上桌。', 'Five skewers of chicken, pork and seasonal greens.'),
   ],
   gyudon: [
-    t('月見牛丼', 'Beef & egg rice bowl'),
+    t(...originals.gyudon),
     t('甘醬牛五花、洋蔥、鮮蛋黃', 'Simmered beef, onion, egg yolk'),
   ],
   tsukune: [
-    t('炭烤雞肉丸', 'Glazed chicken skewers'),
+    t(...originals.tsukune),
     t('手打肉丸、蛋黃醬油，兩串', 'Two skewers, soy-cured yolk'),
   ],
   gyoza: [
-    t('羽根煎餃', 'Pan-fried gyoza'),
+    t(...originals.gyoza),
     t('豬肉高麗菜餡、薄脆冰花', 'Pork, cabbage, crispy skirt'),
   ],
   aspara: [
-    t('豚肉蘆筍卷', 'Asparagus pork rolls'),
+    t(...originals.aspara),
     t('薄切豬五花、青蘆筍，三串', 'Three pork-wrapped skewers'),
   ],
   unagi: [
-    t('蒲燒鰻魚飯', 'Grilled eel rice bowl'),
+    t(...originals.unagi),
     t('炭香鰻片、越光米、漬物', 'Glazed eel, rice and pickles'),
   ],
   karaage: [
-    t('若雞唐揚', 'Chicken karaage'),
+    t(...originals.karaage),
     t('薑汁醃雞腿、現切檸檬', 'Ginger-marinated thigh, lemon'),
   ],
   ramen: [
-    t('叉燒豚骨拉麵', 'Tonkotsu ramen'),
+    t(...originals.ramen),
     t('慢熬豚骨湯、叉燒、溏心蛋', 'Pork broth, chashu, soft egg'),
   ],
   edamame: [
-    t('鹽味枝豆', 'Chilled edamame'),
+    t(...originals.edamame),
     t('冰鎮毛豆莢、海鹽', 'Green soybeans, sea salt'),
   ],
   matcha: [
-    t('冰抹茶歐蕾', 'Iced matcha latte'),
+    t(...originals.matcha),
     t('石磨抹茶、鮮乳、冰塊', 'Stone-ground matcha, milk, ice'),
   ],
 };

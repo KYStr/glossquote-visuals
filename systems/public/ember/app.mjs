@@ -1,5 +1,6 @@
+import { createDesk } from './counter.mjs';
 import { connect } from '../client.mjs';
-import { en, t, number, ticket, date, money, dishes, category, flavor, stages, icon } from './menu.mjs';
+import { en, t, number, ticket, date, money, dishes, safeName, dishName, category, flavor, stages, icon } from './menu.mjs';
 
 const $ = selector => document.querySelector(selector);
 const app = $('#app');
@@ -14,10 +15,22 @@ const views = {
   menu: t('點餐菜單', 'Menu'),
   progress: t('出餐進度', 'Orders'),
   kitchen: t('廚房', 'Kitchen'),
+  register: t('後台', 'Office'),
 };
-const route = () => [...Object.keys(views), 'stock'].find(id => '#' + id === location.hash) || 'menu';
+const demo = {role: 'demo', id: 'demo'};
+let actor = demo;
+let desk = createDesk(draw, send);
+const manager = () => actor.role === 'demo' || actor.role === 'owner';
+const routes = () => manager() ? [...Object.keys(views), 'stock', 'manage', 'report'] :
+  actor.role === 'staff' ? ['kitchen', 'stock', 'register'] : ['menu', 'progress'];
+const route = () => routes().find(id => '#' + id === location.hash)
+  ?? (actor.role === 'owner' ? 'register' : routes()[0]);
+const inOffice = () => ['register', 'manage', 'report'].includes(route());
+const stopped = t('已停售', 'Discontinued');
 const sold = t('已售完', 'Sold out');
-const stale = t('請先移除售完餐點', 'Remove sold-out items');
+const stale = () => draft.items.some(item => food(item.id).discontinued)
+  ? t('請先移除停售餐點', 'Remove discontinued items')
+  : t('請先移除售完餐點', 'Remove sold-out items');
 const limit = t('同口味最多 12 份，每筆最多 36 份。', 'Limit of 12 per flavor and 36 per order.');
 let state, draft, editing, busy = false, filter = 'all', timer;
 const food = id => state.menu.find(row => row.id === id);
@@ -27,8 +40,10 @@ const unit = ({id, flavor}) => {
   return dish.price + dish.flavors.find(option => option.key === flavor).extra;
 };
 const total = () => draft.items.reduce((n, item) => n + item.qty * unit(item), 0);
-const blocked = () => draft.items.some(item => food(item.id).soldOut);
-const name = id => dishes[id][0];
+const unavailable = dish => dish.soldOut || dish.discontinued;
+const changed = () => draft.items.some(item => (item.revision ?? 0) !== (food(item.id).revision ?? 0));
+const blocked = () => draft.items.some(item => unavailable(food(item.id)));
+const name = id => safeName(food(id));
 const tableLabel = nr => t(`${number(nr)} 桌`, `Table ${number(nr)}`);
 const closeButton = `<button class="close" data-act="close" aria-label="${t('關閉', 'Close')}">${icon('close', 23)}</button>`;
 
@@ -49,19 +64,19 @@ function alertUser(text, error = false) {
 }
 
 function newDraft(table = 8) {
-  return {session: state.session, requestId: reference(), table, items: [], note: ''};
+  return {session: state.session, author: actor.id, requestId: reference(), table, items: [], note: ''};
 }
 function restore() {
   try {
     const value = JSON.parse(sessionStorage.getItem(storageKey));
-    if (value?.session === state.session && Number.isInteger(value.table) && value.table > 0 &&
+    if (value?.session === state.session && (value.author ?? demo.id) === actor.id && Number.isInteger(value.table) && value.table > 0 &&
         value.table <= state.limits.tables && typeof value.note === 'string' &&
         value.note.length <= state.limits.note && typeof value.requestId === 'string' &&
         /^[a-zA-Z0-9_-]{12,64}$/.test(value.requestId) && Array.isArray(value.items) &&
         value.items.every(item => food(item.id)?.flavors.some(opt => opt.key === item.flavor) &&
           Number.isInteger(item.qty) && item.qty >= 1 && item.qty <= state.limits.perLine)) return value;
   } catch { /* Storage may be unavailable in private tabs. */ }
-  return newDraft();
+  return newDraft(actor.role === 'guest' ? state.orders[0]?.table : undefined);
 }
 function save(change = true) {
   if (change) draft.requestId = reference();
@@ -77,16 +92,19 @@ function tablePicker() {
 }
 
 function navigation() {
-  const active = route() === 'stock' ? 'kitchen' : route();
+  const active = inOffice() ? 'register' : route() === 'stock' ? 'kitchen' : route();
+  const roles = {demo: t('試用版', 'Demo'), guest: t('顧客', 'Guest'), staff: t('同事', 'Staff'), owner: t('負責人', 'Owner')};
+  $('#trial').textContent = roles[actor.role];
   const open = state.orders.filter(row => row.table === draft.table && row.status !== 'served').length;
-  $('#views').innerHTML = Object.entries(views).map(([id, label]) =>
-    `<a href="#${id}" data-key="nav-${id}" ${id === active ? 'aria-current="page"' : ''}>${icon(id)}${label}
+  $('#views').innerHTML = Object.entries(views).filter(([id]) => routes().includes(id)).map(([id, label]) =>
+    `<a href="#${id}" data-key="nav-${id}" ${id === active ? 'aria-current="page"' : ''}>${icon(id === 'register' ? 'bill' : id)}${id === 'register' && actor.role === 'staff' ? t('桌況與收銀', 'Tables & till') : label}
       ${id === 'progress' && open ? `<span class="badge">${open}</span>` : ''}</a>`).join('');
 }
 
 function product(dish, feature) {
   const {id, price, soldOut} = dish;
-  const [title, desc] = dishes[id];
+  const title = name(id);
+  const desc = dishes[id][1];
   const qty = draft.items.filter(item => item.id === id).reduce((n, item) => n + item.qty, 0);
   const open = t(`選擇${title}的口味與數量`, `Customize ${title}`);
   const quick = t(`加入${title}`, `Add ${title}`);
@@ -110,7 +128,7 @@ function product(dish, feature) {
 }
 
 function menu() {
-  const list = state.menu.filter(dish => filter === 'all' || dish.category === filter);
+  const list = state.menu.filter(dish => !dish.discontinued && (filter === 'all' || dish.category === filter));
   return `<div class="layout">
     <section class="menu" aria-label="${views.menu}">
       <div class="menu-tools">
@@ -121,13 +139,14 @@ function menu() {
               ${icon(id, 18)}${title}</button>`).join('')}
         </div>
       </div>
-      <div class="grid">${list.map(dish => product(dish, filter === 'all' && dish.id === 'moriawase')).join('')}</div>
+      <div class="grid">${list.length ? list.map(dish => product(dish, filter === 'all' && dish.id === 'moriawase')).join('') :
+        `<p class="none-left">${t('目前沒有供應中的餐點，請看看其他分類。', 'No dishes available. Try another category.')}</p>`}</div>
     </section>
     <aside id="dock"></aside>
   </div>
   <button id="bar" data-act="cart" data-key="cart">
     <span>${icon('bill', 22)}<span class="bar-table">${tableLabel(draft.table)} ·</span>${t(`明細 (${count()})`, `Cart (${count()})`)}</span>
-    <span>${blocked() ? stale : money(total())}${icon('up', 18)}</span>
+    <span>${blocked() ? stale() : money(total())}${icon('up', 18)}</span>
   </button>`;
 }
 
@@ -147,11 +166,11 @@ function stepper(qty, index, label, disabled = false) {
 
 function cartItem(item, index) {
   const {id, qty} = item;
-  const unavailable = food(id).soldOut;
+  const unavailable = food(id).soldOut || food(id).discontinued;
   return `<li class="cart-line ${unavailable ? 'unavailable' : ''}">
     <div class="between"><strong>${name(id)}</strong><b>${money(qty * unit(item))}</b></div>
     <div class="between">
-      ${unavailable ? `<span>${sold}</span>` :
+      ${unavailable ? `<span>${food(id).discontinued ? stopped : sold}</span>` :
         `<button class="edit" data-act="edit" data-key="edit-${index}" data-index="${index}" ${busy ? 'disabled' : ''}>
           ${flavor[item.flavor]}${icon('pen', 15)}</button>`}
       ${unavailable ? `<button data-index="${index}" data-act="remove">${icon('bin', 17)}${t('移除', 'Remove')}</button>`
@@ -180,8 +199,9 @@ function receipt() {
     <div class="checkout">
       <div class="between"><span>${t('合計', 'Total')} <small>${t(`${count()} 份`, `(${count()})`)}</small></span>
         <strong class="price">${money(total())}</strong></div>
-      <button class="primary" data-act="place" data-key="place" ${busy || !count() || blocked() ? 'disabled' : ''}>
-        ${busy ? t('送單中…', 'Sending…') : blocked() ? stale : t('送出訂單', 'Place order')}${icon('arrow')}</button>
+      ${changed() && !blocked() ? `<button class="review-menu" data-act="review">${t('菜單已更新，確認新明細', 'Confirm updated menu & prices')}</button>` : ''}
+      <button class="primary" data-act="place" data-key="place" ${busy || !count() || blocked() || changed() ? 'disabled' : ''}>
+        ${busy ? t('送單中…', 'Sending…') : blocked() ? stale() : t('送出訂單', 'Place order')}${icon('arrow')}</button>
       <p>${t('試用點餐，不會實際出單或收費', 'Demo only. No real orders or charges.')}</p>
     </div>
   </div>`;
@@ -198,9 +218,9 @@ function updateDetail() {
     ${closeButton}<div class="detail">
       <h2 id="dish-title">${name(id)}</h2><p>${dishes[id][1]}</p>
       <fieldset><legend>${t('選擇口味', 'Choose a flavor')}</legend>${options}</fieldset>
-      <div class="between"><b>${t('數量', 'Quantity')}</b>${stepper(qty, -1, name(id), dish.soldOut)}</div>
-      <button class="primary" data-act="save" data-key="save" ${dish.soldOut || busy ? 'disabled' : ''}>
-        ${dish.soldOut ? sold : index === -1 ? t('加入本桌', 'Add to order') : t('更新餐點', 'Update item')}
+      <div class="between"><b>${t('數量', 'Quantity')}</b>${stepper(qty, -1, name(id), unavailable(dish))}</div>
+      <button class="primary" data-act="save" data-key="save" ${unavailable(dish) || busy ? 'disabled' : ''}>
+        ${dish.discontinued ? stopped : dish.soldOut ? sold : index === -1 ? t('加入本桌', 'Add to order') : t('更新餐點', 'Update item')}
         <span>${money(qty * unit(editing))}</span></button>
     </div>`;
 }
@@ -227,10 +247,11 @@ function orderCard(order, kitchen) {
     <time datetime="${createdAt}">${date(createdAt, true)}</time>
     ${kitchen ? '' : timeline(order)}
     <ul class="ordered">${items.map(item =>
-      `<li><b>×${item.qty}</b><span>${name(item.id)} <small>${flavor[item.flavor]}</small></span>
+      `<li><b>×${item.qty}</b><span>${safeName(item)} <small>${flavor[item.flavor]}</small></span>
         ${kitchen ? '' : `<span>${money(item.subtotal)}</span>`}</li>`).join('')}</ul>
     ${note ? `<div class="memo"><b>${t('備註', 'Note')}</b> <span data-note="${id}"></span></div>` : ''}
     <div class="between foot"><span>${t('合計', 'Total')}</span><b>${money(total)}</b></div>
+    ${order.paidAt ? `<p class="paid">${icon('check', 16)}${t('已結帳', 'Paid')} · ${date(order.paidAt, true)}</p>` : ''}
     ${kitchen && status !== 'served' ? `<button data-act="${action}" data-id="${id}" data-key="order-${id}"
       class="primary" ${busy ? 'disabled' : ''}>${label}${icon(status === 'new' ? 'arrow' : 'check')}</button>` : ''}
   </article>`;
@@ -251,7 +272,7 @@ function progress() {
 
 function column(status) {
   const property = { new: 'createdAt', cooking: 'acceptedAt', served: 'servedAt' }[status];
-  const orders = state.orders.filter(row => row.status === status)
+  const orders = state.orders.filter(row => row.status === status && !row.paidAt)
     .sort((a, b) => b[property].localeCompare(a[property]));
   return `<section class="lane ${status}">
     <h3>${stages[status]} <span>${orders.length}</span></h3>
@@ -261,12 +282,12 @@ function column(status) {
 }
 
 function stockList() {
-  return `<ul class="stock">${state.menu.map(({id, soldOut}) =>
+  return `<ul class="stock">${state.menu.map(({id, soldOut, discontinued}) =>
     `<li><img src="${id}.webp" alt="">
-      <div><h3>${name(id)}</h3><span class="${soldOut ? 'off' : ''}">${soldOut ? sold : t('供應中', 'Available')}</span></div>
-      <button data-act="stock" data-id="${id}" data-key="stock-${id}" ${busy ? 'disabled' : ''}
+      <div><h3>${name(id)}</h3><span class="${soldOut || discontinued ? 'off' : ''}">${discontinued ? stopped : soldOut ? sold : t('供應中', 'Available')}</span></div>
+      <button data-act="stock" data-id="${id}" data-key="stock-${id}" ${busy || discontinued ? 'disabled' : ''}
         data-out="${!soldOut}" class="${soldOut ? 'restock' : ''}">
-        ${soldOut ? t('恢復供應', 'Restock') : t('設為售完', 'Mark sold out')}</button>
+        ${discontinued ? stopped : soldOut ? t('恢復供應', 'Restock') : t('設為售完', 'Mark sold out')}</button>
     </li>`).join('')}</ul>`;
 }
 
@@ -298,7 +319,7 @@ function keepFocus(render) {
   if (!key) return;
   const next = document.querySelector(`[data-key="${CSS.escape(key)}"]`);
   next?.focus({preventScroll: true});
-  if (next?.id === 'note') next.setSelectionRange(start, end);
+  if (next && typeof start === 'number') next.setSelectionRange(start, end);
 }
 
 function draw() {
@@ -306,7 +327,8 @@ function draw() {
   keepFocus(() => {
     const current = route();
     navigation();
-    app.innerHTML = current === 'menu' ? menu() : current === 'progress' ? progress() : kitchen();
+    app.innerHTML = inOffice() ? desk.html(state, current, manager(), busy) :
+      current === 'menu' ? menu() : current === 'progress' ? progress() : kitchen();
     if (current === 'menu') {
       const host = basket.open ? basket : $('#dock');
       host.innerHTML = receipt();
@@ -338,17 +360,19 @@ function navigate() {
   window.scrollTo(0, 0);
 }
 
-function receive(next) {
-  const reset = state && state.session !== next.session;
+function receive(next, user = demo) {
+  const reset = state && (state.session !== next.session || actor.id !== user.id || actor.role !== user.role);
+  actor = user;
   state = next;
   if (!draft || reset) draft = restore();
   if (reset) {
+    desk = createDesk(draw, send);
     closeDetail();
     closeCart();
     filter = 'all';
   }
   // Reconcile a delivery whose response was lost, including after a reload.
-  const delivered = state.orders.find(row => row.requestId === draft.requestId);
+  const delivered = state.orders.find(row => row.requestId === draft.requestId && (!row.customerId || row.customerId === actor.id));
   if (delivered) {
     draft = newDraft(delivered.table);
     closeDetail();
@@ -376,8 +400,13 @@ async function send(action, payload) {
   let failure;
   try {
     await api.send(action, payload);
-    if (action === 'setSoldOut') {
-      alertUser(`${name(payload.id)} · ${payload.soldOut ? sold : t('已恢復供應', 'Back on the menu')}`);
+    if (action === 'checkout') {
+      const receipt = state.lastReceipt ?? state.receipts[0];
+      alertUser(t(`結帳完成 · 找零 ${money(receipt.change)}`, `Payment recorded · Change ${money(receipt.change)}`));
+    } else if (action === 'updateDish') {
+      alertUser(t('已更新菜單', 'Menu updated'));
+    } else if (action === 'setSoldOut') {
+      alertUser(`${dishName(food(payload.id))} · ${payload.soldOut ? sold : t('已恢復供應', 'Back on the menu')}`);
     } else if (action !== 'placeOrder') {
       const order = state.orders.find(row => row.id === payload.id);
       alertUser(`${tableLabel(order.table)} ${ticket(order.id)} · ${stages[order.status]}`);
@@ -394,10 +423,12 @@ async function send(action, payload) {
       (resume || app).focus({ preventScroll: true });
     }
   }
+  return !failure;
 }
 
 function add({id, flavor, qty, index}) {
-  if (food(id).soldOut) return alertUser(stale, true);
+  const revision = food(id).revision ?? 0;
+  if (unavailable(food(id))) return alertUser(stale(), true);
   const previous = draft.items[index]?.qty || 0;
   const existing = draft.items.find((row, i) => i !== index && row.id === id && row.flavor === flavor);
   if ((existing?.qty || 0) + qty > state.limits.perLine || count() - previous + qty > state.limits.perOrder) {
@@ -406,8 +437,8 @@ function add({id, flavor, qty, index}) {
   if (existing) {
     existing.qty += qty;
     if (index >= 0) draft.items.splice(index, 1);
-  } else if (index < 0) draft.items.push({id, flavor, qty});
-  else draft.items[index] = {id, flavor, qty};
+  } else if (index < 0) draft.items.push({id, flavor, qty, revision});
+  else draft.items[index] = {id, flavor, qty, revision};
   if (detail.open) closeDetail();
   save();
   draw();
@@ -421,11 +452,13 @@ function add({id, flavor, qty, index}) {
       if (bounds.bottom > box.bottom) viewport.scrollTop += bounds.bottom - box.bottom + 8;
       if (bounds.top < box.top) viewport.scrollTop += bounds.top - box.top - 40;
     }
-    alertUser(t(`已加入 ${name(id)} × ${qty}`, `Added ${name(id)} × ${qty}`));
+    alertUser(t(`已加入 ${dishName(food(id))} × ${qty}`, `Added ${dishName(food(id))} × ${qty}`));
   }
 }
 
 document.addEventListener('click', event => {
+  const office = event.target.closest('button[data-counter]');
+  if (office && !busy && inOffice()) return desk.click(office, state);
   const button = event.target.closest('button[data-act]');
   if (!button || !state) return;
   const { act, id, out, delta } = button.dataset;
@@ -480,8 +513,13 @@ document.addEventListener('click', event => {
       save();
       draw();
       break;
+    case 'review':
+      for (const item of draft.items) item.revision = food(item.id).revision ?? 0;
+      save();
+      draw();
+      break;
     case 'place': {
-      if (!count() || blocked()) return;
+      if (!count() || blocked() || changed()) return;
       const { requestId, table, items, note } = draft;
       send('placeOrder', {requestId, table, items, note});
       break;
@@ -496,7 +534,12 @@ document.addEventListener('click', event => {
   }
 });
 
+app.addEventListener('submit', event => {
+  event.preventDefault();
+  if (!busy && inOffice()) desk.submit(event.target, state, manager());
+});
 document.addEventListener('input', event => {
+  if (inOffice()) desk.input(event.target, state);
   if (event.target.id === 'note') {
     draft.note = event.target.value;
     save();

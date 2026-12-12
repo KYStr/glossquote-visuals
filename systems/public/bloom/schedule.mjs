@@ -39,8 +39,9 @@ export function conflict(events, { date, stylist, start, end }, now, exceptId) {
   }
   if (started({ date, start }, now)) return '時間已過，請改選稍後的時段。 | Choose a future time.';
   if (start < REOPEN && end > LUNCH) return '時段跨到午休，請換個時間。 | This overlaps the lunch break. Choose another time.';
-  const busy = events.find(e => e.id !== exceptId && !e.cancelled && e.stylist === stylist &&
+  const busy = events.find(e => (exceptId == null || e.id !== exceptId) && !e.cancelled && e.stylist === stylist &&
     e.date === date && start < e.end && e.start < end);
+  if (busy?.busy) return '這個時段已無空檔，請換個時間。 | This time is unavailable. Choose another time.';
   if (busy) return busy.service
     ? '與現有預約重疊，請換個時段。 | This conflicts with another appointment. Choose another time.'
     : '設計師正在休息，請換個時段。 | The stylist is on a break. Choose another time.';
@@ -55,3 +56,12 @@ export function slots(events, { date, stylist, duration, id }, now) {
   }
   return times;
 }
+
+export const canArrive = (item, now) => Boolean(item.service && !item.cancelled && !item.arrived && !item.completed && item.date === now.date);
+export const upcoming = (item, now) => Boolean(item.service && !item.cancelled && !item.arrived &&
+  !item.completed && !started(item, now) && item.date <= plusDays(now.date, 1));
+export const memberKey = item => item.memberId || 'alias:' + item.alias.normalize('NFKC').toLowerCase();
+export const pendingSales = (events, name) => events.filter(e => e.stylist === name && e.payment && !e.payment.batch);
+export const totals = entries => entries.reduce((sum, e) => ({
+  amount: sum.amount + e.payment.amount, share: sum.share + e.payment.share,
+}), { amount: 0, share: 0 });

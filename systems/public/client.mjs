@@ -16,6 +16,7 @@ function makeControls() {
       footer,dialog { font: 500 14px/1.6 system-ui,"Microsoft JhengHei",sans-serif; color:#20262b; text-align:left; }
       footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:0 22px;
         padding:16px 16px calc(16px + env(safe-area-inset-bottom)); background:#f5f5f2; border-top:1px solid #dbdcd8; }
+      [hidden]{display:none!important} .team{font-weight:700;color:#204ab1}
       a,button { box-sizing:border-box; background:none; font:inherit; color:inherit; min-height:44px; padding:8px 4px;
         border:0; text-decoration:underline; text-underline-offset:4px; cursor:pointer; }
       a:focus-visible,button:focus-visible {outline:3px solid #186ae7; outline-offset:2px}
@@ -32,6 +33,7 @@ function makeControls() {
     <footer>
       <span>${choose('試用資料僅供此瀏覽器使用，保留最多 7 天。','This browser’s demo data lasts up to 7 days.')}</span>
       <a href="${en?'/?lang=en':'/'}">${choose('全部系統','All systems')}</a>
+      <a class="team"></a>
       <a class="language" lang="${en?'zh-Hant':'en'}">${choose('English','繁體中文')}</a>
       <button class="reset">${choose('重設試用資料','Reset demo')}</button>
     </footer>
@@ -47,7 +49,8 @@ function makeControls() {
   const dialog = shadow.querySelector('dialog');
   shadow.querySelector('.cancel').onclick = () => dialog.close();
   shadow.querySelector('.reset').onclick = () => dialog.showModal();
-  return { dialog, confirm:shadow.querySelector('.confirm'), notice:shadow.querySelector('[role=alert]') };
+  return { dialog, team:shadow.querySelector('.team'), summary:shadow.querySelector('footer span'),
+    reset:shadow.querySelector('.reset'), confirm:shadow.querySelector('.confirm'), notice:shadow.querySelector('[role=alert]') };
 }
 
 const offline = choose('暫時無法連線，請檢查連線並重試。','Connection lost. Check your connection and retry.');
@@ -55,6 +58,7 @@ async function request(endpoint, options) {
   let response, data;
   try {
     response = await fetch(endpoint, { ...options, cache:'no-store', signal:AbortSignal.timeout(12000) });
+    if (response.status === 304) return null;
     data = await response.json();
   } catch {
     throw new Error(offline);
@@ -65,28 +69,75 @@ async function request(endpoint, options) {
     error.status = response.status;
     throw error;
   }
-  return data;
+  return {...data, etag:response.headers.get('etag')};
 }
 
 export function connect(slug, render) {
   const endpoint = '/api/' + encodeURIComponent(slug);
   const controls = makeControls();
   const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('gq-demo-' + slug) : null;
+  const teamUrl = '/team/?system=' + slug + (en ? '&lang=en' : '');
+  const accountChannel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('gq-account') : null;
+  let actor, etag;
   let version = -1;
+  let timer;
+  function clearDrafts() {
+    try {
+      Object.keys(sessionStorage).filter(key => /^(ember[.:]|proof:|gq-actor)/.test(key))
+        .forEach(key => sessionStorage.removeItem(key));
+    } catch { /* no session storage available */ }
+  }
+  function switchAccount() {
+    clearDrafts();
+    location.reload();
+  }
+  if (accountChannel) accountChannel.onmessage = switchAccount;
+  function configure(user) {
+    actor = user;
+    try {
+      const stored = sessionStorage.getItem('gq-actor');
+      if (stored && stored !== user.id) clearDrafts();
+      sessionStorage.setItem('gq-actor', user.id);
+    } catch { /* storage blocked */ }
+    const demo = user.role === 'demo';
+    controls.team.href = teamUrl;
+    controls.team.textContent = demo ? choose('建立團隊・跨裝置試用','Try with your team') : choose('管理帳號','My account');
+    if (!demo) {
+      const role = {owner:choose('負責人','Owner'),staff:choose('同事','Staff'),guest:choose('顧客','Guest')};
+      controls.summary.textContent = role[user.role] + choose(' · 團隊同步中，請勿填入真實個資。',' · Team sync on. Use fictional data only.');
+      controls.reset.hidden = user.role !== 'owner';
+      if (user.role === 'owner') {
+        controls.reset.textContent = choose('重設團隊案例','Reset team demo');
+        controls.dialog.querySelector('p').textContent = choose('所有成員的業務紀錄都會恢復成示範資料，無法復原。帳號會保留。','This permanently resets business records for every member. Accounts stay active.');
+      }
+      timer = setInterval(() => { if (!document.hidden && !sending && !pending) sync(); }, 3000);
+    }
+  }
   let current;
   let sending = false;
   let pending = false;
   let needsSync = false;
   function accept(data) {
+    if (!data) { controls.notice.replaceChildren(); return current; }
+    const next = data.actor || {id:'demo',role:'demo'};
+    if (actor && next.id !== actor.id) return switchAccount();
+    if (!actor) configure(next);
+    etag = data.etag;
     if (data.version !== version) {
       current = data.state;
       version = data.version;
-      render(current);
+      render(current, actor);
     }
     controls.notice.replaceChildren();
     return current;
   }
   function showError(error) {
+    if (error.status === 401 || error.status === 403) {
+      clearInterval(timer);
+      clearDrafts();
+      location.replace(teamUrl + '#login');
+      return;
+    }
     const retry = document.createElement('button');
     retry.textContent = choose('重新載入','Reload');
     retry.onclick = () => location.reload();
@@ -101,7 +152,7 @@ export function connect(slug, render) {
     pending = true;
     const previous = version;
     try {
-      const data = await request(endpoint);
+      const data = await request(endpoint, etag ? {headers:{'If-None-Match':etag}} : {});
       if (previous !== version || sending) return current;
       return accept(data);
     } finally {
@@ -116,6 +167,7 @@ export function connect(slug, render) {
   window.addEventListener('focus', sync);
   window.addEventListener('pageshow', event => { if (event.persisted) sync(); });
   window.addEventListener('online', sync);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
 
   async function send(action, payload = {}) {
     if (version === -1) await ready;
@@ -123,12 +175,13 @@ export function connect(slug, render) {
     sending = true;
     try {
       const data = await request(endpoint, {
-        method:'POST', headers:{'Content-Type':'application/json'},
+        method:'POST', headers:{'Content-Type':'application/json','X-GQ-Actor':actor.id},
         body:JSON.stringify({ version, action, payload })
       });
       channel?.postMessage(data.version);
       return accept(data);
     } catch (error) {
+      if (error.status === 401) showError(error);
       if (error.status === 409) {
         accept(await request(endpoint));
         throw new Error(choose('資料已更新，請核對最新內容再操作。','Data changed. Review the updated details before retrying.'));

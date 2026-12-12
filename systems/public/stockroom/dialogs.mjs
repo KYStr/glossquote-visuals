@@ -1,3 +1,4 @@
+import { preferredSupplier } from './books.mjs';
 import { html, icon } from './ui.mjs';
 import { t, label, money, kg, stamp, today, lot, alias, product, badge, stockBadge, totalKg, sum, isFront } from './views.mjs';
 
@@ -46,7 +47,7 @@ export function orderDialog(s, id, page, origin) {
     && order.status === 'ready' && order.items.some(i => i.lot === o.lot));
   return html`${head(title + ' · ' + id)}
     <div class="dialog-body">
-      <div class="pair"><h3>${sale ? alias(s, o.customer) : label(lot(s, o.lot).vendor)}</h3>${badge(o.status)}</div>
+      <div class="pair"><h3>${sale ? alias(s, o.customer) : label(o.vendor)}</h3>${badge(o.status)}</div>
       ${pair(t('建單時間', 'Created'), stamp(o.at))}
       ${pair(sale ? t('預計出貨', 'Ship by') : t('預計到貨', 'Expected'), o.due)}
       ${o.closed ? pair(sale ? t('出貨時間', 'Shipped') : t('入庫時間', 'Received'), stamp(o.closed)) : ''}
@@ -62,6 +63,7 @@ export function orderDialog(s, id, page, origin) {
         </div>`;
       })}
       ${pair(t('合計', 'Total') + ' · ' + kg(totalKg(o)), money(o.total))}
+      ${!front && s.accounts?.some(a => a.id === id) ? html`<button class="text" data-action="account" data-id="${id}">${sale ? t('查看應收帳款', 'View receivable') : t('查看應付帳款', 'View payable')} ${icon('arrow', 16)}</button>` : ''}
       ${ready?.length ? html`<h3>${origin ? t('已備齊，回到原銷貨單出貨', 'Ready to ship · return to sale') : t('此批次可出貨', 'Ready to ship')}</h3>${ready.map(r => html`<button class="link-row" data-action="detail" data-id="${r.id}">${r.id} · ${alias(s, r.customer)} ${icon('right', 15)}</button>`)}` : ''}
       ${eligible && !front ? html`<p>${sale ? t('確認出貨後會整單扣庫，並寫入異動紀錄。', 'Dispatch posts all lines to the stock ledger.') : t('確認入庫後會依建單順序分配給待出貨訂單。', 'Receipt allocates stock to sales in creation order.')}</p>` : ''}
     </div>
@@ -86,7 +88,7 @@ export function line(s, id, qty = 1, removable = false) {
   </div>`;
 }
 
-export function draft(s, action, id, origin) {
+export function draft(s, action, id, origin, vendor) {
   const sale = action === 'sale';
   const l = lot(s, id) ?? s.lots[0];
   const target = l.short ? l.short : l.safety * 2 - l.available;
@@ -100,6 +102,9 @@ export function draft(s, action, id, origin) {
           <datalist id="customers">${[...customers].map(c => html`<option value="${c}"></option>`)}</datalist>` : ''}
         <label>${sale ? t('預計出貨日', 'Ship by') : t('預計到貨日', 'Expected delivery')}
           <input name="due" type="date" value="${today(sale ? 0 : 1)}" min="${today()}" max="${today(365)}" required></label>
+        ${sale ? '' : html`<label>${t('供應商', 'Supplier')}<select name="supplier" required>
+          ${s.suppliers.filter(v => v.active).map(v => html`<option value="${v.id}" ${v.id === (vendor || preferredSupplier(s, l)?.id) ? 'selected' : ''}>${label(v.name)} · ${v.id}</option>`)}
+        </select></label>`}
         <div id="lines">${line(s, l.id, qty)}</div>
         ${sale ? html`<button class="text" type="button" data-action="add">${icon('plus', 16)}${t('新增品項', 'Add line')}</button>` : ''}
         <div id="quote" aria-live="polite"></div>
@@ -112,10 +117,10 @@ export function draft(s, action, id, origin) {
     </form>`;
 }
 
-export function pricing(s, item, sale) {
+export function pricing(s, item, sale, supplier) {
   const l = lot(s, item.lot);
   const shortage = item.qty - l.available;
-  return html`${sale ? '' : pair(t('供應商', 'Supplier'), label(l.vendor))}
+  return html`${sale || supplier?.terms === undefined ? '' : pair(t('入庫後帳期', 'Terms after receipt'), supplier.terms + t(' 天', ' days'))}
     ${pair(t('可用 ', 'Available ') + kg(l.available) + ' · ' + t('在途 ', 'Inbound ') + kg(l.incoming), money(sale ? l.price : l.cost) + ' / kg')}
     ${sale && shortage > 0 ? warning(t('本單尚缺 ', 'Short by ') + kg(shortage)) : ''}
     ${!sale && (l.short || l.incoming) ? warning(t('未滿足需求 ', 'Unfilled ') + kg(l.short) + ' · ' + t('扣除在途後仍缺 ', 'Uncovered ') + kg(Math.max(l.short - l.incoming, 0))) : ''}`;

@@ -1,5 +1,7 @@
 import { t, en, local, status, html, icon, avatar, dateLabel, taipei, amount, range } from './ui.mjs';
 
+import { ledger } from './service.mjs';
+
 export const roles = {
   desk: [t('客服派工', 'Dispatch'), 'grid'], field: [t('技師出勤', 'Field'), 'route'], office: [t('主管核帳', 'Billing'), 'bill'],
 };
@@ -15,15 +17,15 @@ export const jobIcon = job => html`<span class="device">${icon(job.device,28)}</
 const review = data => data.jobs.filter(job => job.status === 'review');
 const jobLabel = (data, job) => [job.id, job.date, range(job.slot), district(data,job), device(data,job), local(job.issue), nameOf(data,job), status[job.status]].join(' · ');
 
-export function header(data, { role }) {
+export function header(data, { role, manager, actor }) {
   const count = review(data).length;
   return html`<div class="wrap mast-inner">
     <div class="brand"><img src="./mark.svg" width="40" height="40" alt=""><strong>巡修</strong><b>RELAY</b></div>
-    <nav aria-label="${t('切換工作台','Workspaces')}">${Object.entries(roles).map(([key,[label,symbol]]) =>
+    <nav aria-label="${t('切換工作台','Workspaces')}">${Object.entries(roles).filter(([key])=>manager || key !== 'office').map(([key,[label,symbol]]) =>
       html`<button data-role="${key}" aria-current="${role === key ? 'page' : 'false'}">${icon(symbol)}${label}
       ${key === 'office' && count ? html`<b>${count}</b>` : ''}</button>`)}
     </nav>
-    <div class="links"><span>${t('試用版','Demo')}</span><a href="${en ? '/?lang=en' : '/'}">${icon('back',16)}${t('作品集','Portfolio')}</a></div>
+    <div class="links"><span>${actor.role === 'staff' ? t('同事','Staff') : actor.role === 'owner' ? t('負責人','Owner') : t('試用版','Demo')}</span><a href="${en ? '/?lang=en' : '/'}">${icon('back',16)}${t('作品集','Portfolio')}</a></div>
   </div>`;
 }
 
@@ -111,7 +113,7 @@ export function rows(data, view) {
     <span class="entry-time">${range(job.slot)}<small>${job.date}</small></span>
     <span class="entry-tech">${nameOf(data,job)}</span>
     ${statusTag(job)}
-    <span class="entry-amount">${job.total ? amount(job.total) : '—'}</span>${icon('next',17)}
+    ${view.manager ? html`<span class="entry-amount">${job.total ? amount(job.total) : '—'}</span>` : ''}${icon('next',17)}
   </button>`);
 }
 
@@ -123,7 +125,7 @@ function history(data, view) {
       <select id="filter" aria-label="${t('篩選狀態','Filter status')}"><option value="">${t('全部狀態','All statuses')}</option>
         ${available.map(key => html`<option value="${key}" ${view.filter === key ? 'selected' : ''}>${status[key]}</option>`)}</select>
     </div></div>
-    <div class="entry headings">${[t('工單 / 故障說明','Order / Fault'),t('客戶','Customer'),t('到府時段','Appointment'),t('技師','Tech'),t('狀態','Status'),t('總額','Total')].map(text => html`<span>${text}</span>`)}</div>
+    <div class="entry headings">${[t('工單 / 故障說明','Order / Fault'),t('客戶','Customer'),t('到府時段','Appointment'),t('技師','Tech'),t('狀態','Status'),...(view.manager ? [t('總額','Total')] : [])].map(text => html`<span>${text}</span>`)}</div>
     <div id="rows">${rows(data,view)}</div>
   </section>`;
 }
@@ -137,13 +139,20 @@ export function fieldButton(job, className = 'primary') {
   return html`<button class="${className}" data-action="${action}" data-id="${job.id}">${label}${icon('arrow')}</button>`;
 }
 
+function shortcuts() {
+  return html`<div class="shortcuts">
+    <button data-map>${icon('route',17)}${t('區域路線圖','Route map')}</button>
+    <button data-directory>${icon('person',17)}${t('客戶歷程','Customers')}</button>
+  </div>`;
+}
+
 function field(data, view) {
   const { tech, date } = view;
   const jobs = dayJobs(data,date,tech);
   const current = data.jobs.find(job => job.tech === tech && job.status === 'onsite');
   const next = current || jobs.find(job => progress[job.status]);
   return html`<div class="page-title"><h1>${t('技師出勤','Field service')}</h1>
-    <label class="picker">${avatar(tech)}<select id="tech" aria-label="${t('出勤技師','Technician')}">
+    ${shortcuts()}<label class="picker">${avatar(tech)}<select id="tech" aria-label="${t('出勤技師','Technician')}">
       ${Object.entries(data.crew).map(([key,name]) => html`<option value="${key}" ${key === tech ? 'selected' : ''}>${local(name)}</option>`)}
     </select></label>
   </div>
@@ -168,7 +177,7 @@ function field(data, view) {
   </div>`;
 }
 
-function office(data) {
+function office(data,view) {
   const awaiting = review(data);
   const closed = data.jobs.filter(job => job.status === 'closed');
   const sum = list => amount(list.reduce((a,b) => a + b.total, 0));
@@ -177,6 +186,7 @@ function office(data) {
       <div><h2>${t('待核對','To review')} · ${awaiting.length}</h2><strong>${sum(awaiting)}</strong></div>
       <div><h2>${t('已結案','Closed')} · ${closed.length}</h2><strong>${sum(closed)}</strong></div>
     </section>
+    ${ledger(data,view.month)}
     <section class="invoices sheet"><h2>${icon('bill',23)}${t('待核對工單','Awaiting review')}</h2>
     ${awaiting.map(job => html`<button class="visit" data-job="${job.id}">${jobIcon(job)}
       <span>${fault(data,job)}<small>${job.id} · ${nameOf(data,job)} · ${job.date}</small></span>
@@ -188,8 +198,8 @@ function office(data) {
 export function workspace(data,view) {
   const desk = () => html`<div class="page-title">
     <h1>${t('派工總覽','Dispatch board')}</h1><div class="dates">${calendar(view.date)}</div>
-    <button class="primary" data-new="">${icon('plus',21)}${t('新增工單','New order')}</button>
+    ${shortcuts()}<button class="primary" data-new="">${icon('plus',21)}${t('新增工單','New order')}</button>
   </div>
   <div class="dispatch"><div>${board(data,view.date)}</div>${queue(data)}</div>`;
-  return html`${view.role === 'desk' ? desk() : view.role === 'field' ? field(data,view) : office(data)}${history(data,view)}`;
+  return html`${view.role === 'desk' ? desk() : view.role === 'field' ? field(data,view) : office(data,view)}${history(data,view)}`;
 }

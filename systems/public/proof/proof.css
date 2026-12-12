@@ -348,3 +348,76 @@ dialog::backdrop { background:#19152c70 }
   .paper-bottom { margin-top:5mm; padding:4mm 0 }
   .print-demo { display:block; margin-top:5mm }
 }
+
+/* Project records and the printable agreement share the quote's paper grid. */
+.customer-name { overflow-wrap:anywhere; max-width:100% }
+.book h1 { font-size:clamp(2.125rem,3.5vw,3.625rem); letter-spacing:-.045em; align-items:start; line-height:1.22 }
+.book .spark { margin:.08em 0 0 .22em }
+.book .serial { letter-spacing:0 }
+.book,.rail,.book-field,.business-form { overflow-wrap:anywhere }
+.book-section { padding:26px 0 20px; border-bottom:1px solid var(--ink) }
+.book-section:last-child { border:0; padding-bottom:0 }
+.book-section h2 { display:flex; align-items:baseline; gap:13px; font-size:1.1875rem; margin:0 0 14px }
+.book-row,.bill-head,.entries li,.book-actions,.signatures { display:flex; align-items:center; gap:12px }
+.book-row,.bill-head,.signatures { justify-content:space-between }
+.book-row { padding:9px 0; font-size:.9375rem; align-items:baseline; border-bottom:1px solid var(--rule) }
+.book-row>span { color:var(--muted) }
+.book-row>strong { flex:0 1 auto; max-width:67%; text-align:right; white-space:pre-wrap }
+.book-row:last-child { border-bottom:0 }
+.summary .book-row { border:0 }
+.summary .book-row span { color:white }
+.book-actions { margin-top:16px; flex-wrap:wrap; gap:8px }
+.book-actions button { font-size:.875rem; min-height:44px; padding:8px 14px }
+.book-hint,.standby { color:#5d5c68; font-size:.875rem; line-height:1.7; margin:14px 0 0 }
+.standby,.reminder { padding:16px; border-radius:6px; background:var(--tint) }
+.installment { padding:24px 0 4px; margin-top:20px; border-top:1px solid var(--rule) }
+.installment .book-hint { margin-top:6px }
+.bill-head h3 { font-size:1.125rem }
+.bill-head b { font-size:.875rem; color:var(--accent) }
+.bill-head b.late { color:#b11537 }
+.amounts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:10px }
+.amounts .book-row { display:block; border-bottom:0 }
+.amounts .book-row>span { font-size:.8125rem }
+.amounts .book-row>strong { display:block; font-size:1.125rem; text-align:left; max-width:none; margin-top:3px }
+.entries li { border-top:1px solid var(--rule); padding:10px 0; font-size:.875rem }
+.entries time { color:var(--muted); font:normal .8125rem var(--mono) }
+.entries b { margin-left:auto }
+.signatures { margin-top:56px; font-size:.875rem; border-top:1px solid var(--rule); padding-top:14px }
+.book-field { display:block; margin-top:14px; font-size:.875rem; font-weight:600 }
+.book-field input,.book-field textarea { width:100%; display:block; padding:9px 12px; border-radius:6px; border:1px solid #aaa8b7; margin-top:6px; font-size:1rem; font-weight:400 }
+@container proof (max-width:61.25rem) {
+  .header-wrap { grid-template-columns:auto 1fr auto; gap:8px }
+  .header-wrap nav { justify-self:center }
+  .header-wrap nav button { padding:0 10px; min-width:44px }
+  .in-office .rail { grid-row:1; grid-template-columns:minmax(0,1fr) }
+  .in-office .summary { grid-row:auto }
+  .in-office .summary h2 { margin-top:8px }
+  .in-office .summary .grand { padding-bottom:12px; margin-bottom:6px }
+  .in-office .summary .commands { margin-top:12px }
+}
+@container proof (max-width:53rem) {
+  .header-wrap { grid-template-columns:1fr auto; padding:10px 4% }
+  nav { grid-column:1/-1; width:100%; flex-wrap:wrap }
+  .header-wrap nav button { flex:1; padding:0 3px; gap:5px }
+  .links { grid-row:1; grid-column:2 }
+}
+@container proof (max-width:28rem) {
+  nav:has(button:nth-child(3)) button svg { display:none }
+  .header-wrap nav button { font-size:.8125rem; line-height:1.25 }
+  .book h1 { font-size:min(2rem,8vw) }
+  .book .serial { font-size:.9375rem }
+  .amounts { display:block; margin:0 }
+  .amounts .book-row { display:flex }
+  .amounts .book-row>strong { font-size:.9375rem }
+  .book-row,.entries li { flex-wrap:wrap; gap:4px 12px }
+  .book-row>strong { margin-left:auto; max-width:100% }
+  .book-actions button { flex:1 1 auto }
+  .entries time { width:100% }
+}
+@media print {
+  .in-office .book h1 { font-size:24pt }
+  .agreement .book-section { padding:3mm 0; break-inside:avoid }
+  .agreement .book-section h2 { margin:0 0 1mm }
+  .agreement .book-row { padding:1.35mm 0; font-size:10pt }
+  .signatures { margin-top:12mm }
+}

@@ -1,0 +1,19 @@
+[Unit]
+Description=GlossQuote demo nightly PostgreSQL backup
+After=postgresql@16-main.service
+[Service]
+Type=oneshot
+User=postgres
+WorkingDirectory=/var/backups/gqsystems
+ExecStart=/bin/bash /opt/gqsystems/backup.sh
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ReadWritePaths=/var/backups/gqsystems
+ProtectHome=yes
+RestrictAddressFamilies=AF_UNIX
+Nice=15
+MemoryMax=160M
+TimeoutStartSec=300

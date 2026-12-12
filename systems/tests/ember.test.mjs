@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { seed, apply } from '../domains/ember.mjs';
+import { seed, apply, authorize, project } from '../domains/ember.mjs';
 
 const line = (id = 'gyudon', flavor = 'house', qty = 2) => ({ id, flavor, qty });
 const order = changes => ({
@@ -128,4 +128,131 @@ test('one portion, maximum quantities, table and note boundaries, and different 
   assert.equal(state.orders[0].total, 6480);
   assert.equal(state.orders[0].table, 16);
   assert.equal(state.orders[0].note.length, 120);
+});
+
+const owner = {role: 'owner', id: 'alice'};
+const staff = {role: 'staff', id: 'bob'};
+const guest = {role: 'guest', id: 'cora'};
+const other = {role: 'guest', id: 'dora'};
+
+test('role whitelist rejects unknown operations and direct apply bypasses', () => {
+  const state = seed();
+  const ops = ['placeOrder', 'acceptOrder', 'serveOrder', 'setSoldOut', 'updateDish', 'checkout'];
+  for (const actor of [guest, staff, owner, undefined, {role:'helper', id:'bad'}, {role:'guest'}, null]) {
+    for (const action of [...ops, 'report', '__reset', 'constructor', 'toString']) {
+      const allowed = actor === guest ? action === 'placeOrder' :
+        actor === staff ? ['acceptOrder', 'serveOrder', 'setSoldOut', 'checkout'].includes(action) :
+        (actor === owner || actor === undefined) && ops.includes(action);
+      assert.equal(authorize(state, action, {}, actor), allowed, String(actor?.role) + '/' + action);
+      if (!allowed) assert.throws(() => apply(state, action, {}, actor), /Action not permitted/);
+    }
+  }
+  assert.throws(() => project(state, {role:'guest'}));
+  assert.throws(() => project(state, {role:'unknown', id:'x'}));
+  assert.throws(() => apply(state, 'updateDish', {id:'gyudon',price:1}, staff));
+  assert.throws(() => apply(state, 'placeOrder', order({customerId:'dora'}), guest));
+  assert.equal(state.menu[1].price, 180);
+  assert.equal(state.orders.length, 3);
+});
+
+test('same table and request ID remain private across guests, staff and paid history', () => {
+  const state = seed();
+  assert.deepEqual(project(state, guest).orders, []);
+  apply(state, 'placeOrder', order({note:'private A'}), guest);
+  apply(state, 'placeOrder', order({note:'private B'}), other);
+  assert.throws(() => apply(state, 'placeOrder', order(), guest));
+  const [a,b] = [guest,other].map(actor => project(state,actor));
+  assert.deepEqual(a.orders.map(row => row.note), ['private A']);
+  assert.deepEqual(b.orders.map(row => row.note), ['private B']);
+  assert.equal(a.orders[0].customerId, undefined);
+  assert.equal(a.orders[0].requestId, 'test-order-0001');
+  assert.equal(a.receipts, undefined);
+  a.menu[0].price = 1;
+  assert.equal(state.menu[0].price, 320);
+  const kitchen = project(state,staff);
+  assert.equal(kitchen.orders.length, 5);
+  assert.ok(kitchen.orders.every(row => !('customerId' in row || 'requestId' in row)));
+  for (const id of [24,25]) {
+    apply(state, 'acceptOrder', {id}, staff);
+    apply(state, 'serveOrder', {id}, staff);
+  }
+  apply(state,'checkout',{table:8,orderIds:[24,25],tendered:1100},staff);
+  const cashier = project(state,staff);
+  assert.equal(cashier.receipts, undefined);
+  assert.equal(cashier.lastReceipt.change, 50);
+  assert.equal(cashier.lastReceipt.cashierId, undefined);
+  assert.equal(project(state,{role:'staff',id:'other'}).lastReceipt, undefined);
+  assert.equal(cashier.orders.length, 3);
+  assert.equal(project(state,owner).receipts[0].total,1050);
+  assert.ok(project(state,guest).orders[0].paidAt);
+  assert.equal(project(state,guest).orders[0].receiptId,undefined);
+  assert.equal(project(state,guest).lastReceipt,undefined);
+  assert.equal(project(state,guest).orders.length,1);
+});
+
+test('cash uses served snapshots, checks exact set, prevents duplicate payments and allows table reuse', () => {
+  const state = seed();
+  const pay = {table:3, orderIds:[21], tendered:500};
+  for (const props of [
+    {table:0}, {table:'3'}, {table:11,orderIds:[22]}, {orderIds:[21,21]}, {orderIds:['21']}, {orderIds:[]},
+    {tendered:454}, {tendered:1.5}, {tendered:'500'}, {tendered:1e8}, {tendered:NaN}, {change:1}, {total:1},
+  ]) invalid(state,'checkout',{...pay,...props});
+  apply(state,'placeOrder',order({table:3}),guest);
+  invalid(state,'checkout',pay);
+  invalid(state,'checkout',{...pay,orderIds:[21,24],tendered:1000});
+  apply(state,'acceptOrder',{id:24},staff);
+  apply(state,'serveOrder',{id:24},staff);
+  invalid(state,'checkout',{...pay,orderIds:[21,21],tendered:1000});
+  apply(state,'updateDish',{id:'gyudon',price:500},owner);
+  const combined = {table:3,orderIds:[24,21],tendered:1000};
+  apply(state,'checkout',combined,staff);
+  assert.equal(state.receipts[0].total, 980);
+  assert.equal(state.receipts[0].change, 20);
+  invalid(state,'checkout',combined);
+  apply(state,'placeOrder',order({table:3,requestId:'other-request-1'}),guest);
+  invalid(state,'checkout',combined);
+  apply(state,'acceptOrder',{id:25},staff);
+  apply(state,'serveOrder',{id:25},staff);
+  apply(state,'checkout',{table:3,orderIds:[25],tendered:1165},staff);
+  assert.equal(state.receipts[0].change,0);
+  assert.equal(state.receipts.length,2);
+});
+
+test('owner edits both names and prices, revisions and discontinuation block old carts independently of sell-out', () => {
+  const state = seed();
+  const id = 'gyudon';
+  for (const patch of [
+    {price:0},{price:1.5},{price:10000},{price:'1'},{name:'  '},{name:'x'.repeat(25)},
+    {nameEn:'x'.repeat(49)},{name:'x\n'},{discontinued:'yes'},{soldOut:false},{revision:7,price:2},
+  ]) invalid(state,'updateDish',{id,...patch});
+  const initial = {id,name:'新牛丼',nameEn:'Beef bowl',price:210,revision:0};
+  apply(state,'updateDish',initial,owner);
+  invalid(state,'updateDish',initial);
+  invalid(state,'placeOrder',order({items:[{...line(),revision:0}]}));
+  apply(state,'placeOrder',order({items:[{...line(),revision:1}]}),guest);
+  apply(state,'updateDish',{id,name:'特製牛丼',price:280,discontinued:true},owner);
+  assert.equal(state.orders[0].items[0].name,'新牛丼');
+  assert.equal(state.orders[0].items[0].nameEn,'Beef bowl');
+  assert.equal(state.orders[0].total,420);
+  invalid(state,'placeOrder',order());
+  invalid(state,'setSoldOut',{id,soldOut:true});
+  apply(state,'updateDish',{id,discontinued:false},owner);
+  apply(state,'setSoldOut',{id,soldOut:true},staff);
+  invalid(state,'placeOrder',order());
+  apply(state,'setSoldOut',{id,soldOut:false},staff);
+  apply(state,'placeOrder',order(),owner);
+  assert.equal(state.orders[0].total,725);
+});
+
+test('legacy saved state keeps prior orders private and supports first checkout', () => {
+  const state = seed();
+  delete state.receipts;
+  for (const row of state.orders) { delete row.customerId; delete row.customerRole; }
+  for (const dish of state.menu) { delete dish.discontinued; delete dish.revision; }
+  assert.equal(project(state,guest).orders.length,0);
+  apply(state,'checkout',{table:3,orderIds:[21],tendered:455});
+  assert.equal(state.receipts[0].total,455);
+  apply(state,'updateDish',{id:'gyudon',price:100,revision:0});
+  apply(state,'placeOrder',order());
+  assert.equal(state.orders[0].total,365);
 });

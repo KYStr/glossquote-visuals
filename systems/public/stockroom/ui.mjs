@@ -16,6 +16,8 @@ export function mount(element, fragment) {
 }
 
 const icons = {
+  suppliers: 'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12.5 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M16 3a4 4 0 0 1 0 8m1 3a6 6 0 0 1 5 6v1',
+  finance: 'M4 3h16v19l-4-2-4 2-4-2-4 2ZM8 8h8M8 12h8M8 16h4',
   grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   box: 'm3 7 9-5 9 5v10l-9 5-9-5ZM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5v4',
   orders: 'M8 5H5v16h14V5h-3M8 3h8v4H8zM9 12h6M9 16h4',

@@ -3,6 +3,9 @@ import {
   CLOSE, HORIZON, LUNCH, OPEN, REOPEN, STEP, conflict, nowInTaipei, pad,
   plusDays, serviceById, services, slots, started, stylists, time,
 } from './schedule.mjs';
+import { downloadCalendar } from './calendar.mjs';
+import { canArrive, pendingSales, totals } from './schedule.mjs';
+import { earnings, memberHistory, methods, rateFor, reminders, saleLine, sections } from './reception.mjs';
 import { icon } from './icons.mjs';
 import {
   button, code, dateInput, dateLabel, details, div, el, en, firstSlot, heading, mins,
@@ -39,7 +42,11 @@ const specialties = {
 let events = [], now = nowInTaipei(), sending = false;
 let view = 'book', step = 0, look = 0, draft = { alias: '' };
 let day = now.date, query = '', focusId, panel, message = '', error = '';
-const find = id => events.find(e => e.id === id);
+let state, actor, section = 'desk';
+const members = { value: '', expanded: new Set(), collapsed: new Set() };
+const guest = () => actor.role === 'guest';
+const manager = () => ['owner', 'demo'].includes(actor.role);
+const find = id => events.find(e => e.id != null && e.id === id);
 const identity = e => ({ id: e.id, revision: e.revision });
 const rangeEnd = () => plusDays(now.date, HORIZON);
 function validDeskDay(d) {
@@ -53,10 +60,16 @@ $('#back').href = en ? '/?lang=en' : '/';
 $('#back').replaceChildren(icon('left'), t('作品集', 'Portfolio'));
 $('#trial').textContent = t('試用', 'Demo');
 nav.setAttribute('aria-label', t('髮所功能', 'Studio navigation'));
-for (const [key, label] of Object.entries(menu)) {
-  const item = button('', () => navigate(key), label);
-  item.dataset.view = key;
-  nav.append(item);
+function setupNav() {
+  nav.replaceChildren();
+  const labels = { owner:t('負責人','Owner'), staff:t('同事','Staff'), demo:t('試用','Demo'), guest:t('顧客','Guest') };
+  $('#trial').textContent = labels[actor.role];
+  for (const [key, label] of Object.entries(menu)) {
+    if (key === 'desk' && guest()) continue;
+    const item = button('', () => navigate(key), label);
+    item.dataset.view = key;
+    nav.append(item);
+  }
 }
 
 function showLook(index) {
@@ -78,7 +91,8 @@ function showLook(index) {
 showLook(0);
 
 function navigate(key, id) {
-  if (sending) return;
+  if (sending || (key === 'desk' && guest())) return;
+  if (key === 'desk') section = 'desk';
   if (sheet.open) sheet.close();
   panel = null;
   view = key;
@@ -207,14 +221,26 @@ function customerButton(e) {
   return button('secondary', () => navigate('records', e.id), t('顧客核對', 'Customer view'), icon('right'));
 }
 
+function exportButton(e) {
+  if (!e.service || e.arrived || e.cancelled || started(e, now)) return null;
+  const title = t('留白髮所', 'Bloom Hair Studio') + ' · ' + names[e.service];
+  const btn = button('text-link calendar-file', () => downloadCalendar(e, title), icon('calendar'),
+    t('加入行事曆 .ics', 'Add to calendar .ics'));
+  btn.title = t('提前 1 小時提醒', 'One-hour reminder');
+  return btn;
+}
+
 function successView() {
   const e = find(focusId);
+  const calendar = exportButton(e);
   return [span('complete', icon('check')),
-    heading(e.cancelled ? t('預約已取消', 'Booking cancelled') : e.revision > 1 ? t('預約已改期', 'Rescheduled') : t('預約成功', 'Booking confirmed')),
+    heading(e.cancelled || e.completed || e.arrived || e.moved ? status(e, now) : t('預約成功', 'Booking confirmed')),
     details(e, now),
     el('p', 'hint', t('此為試用預約，可在「預約查詢」查看最新狀態。', 'Demo only. Check Bookings for the latest status.')),
+    ...(calendar ? [div('export', calendar, span('hint',t('提前 1 小時提醒', 'One-hour reminder')))] : []),
     div('actions', button('secondary', () => go(0), t('再約一次', 'Book again')),
-      button('primary', () => navigate('desk', e.id), t('查看櫃檯排班', 'View at desk'), icon('right')))];
+      guest() ? button('primary', () => navigate('records', e.id), t('管理預約', 'Manage booking'), icon('right')) :
+        button('primary', () => navigate('desk', e.id), t('查看櫃檯排班', 'View at desk'), icon('right')))];
 }
 
 function renderBook() {
@@ -231,8 +257,8 @@ function renderRecords() {
   search.type = 'search';
   search.value = query;
   search.autocomplete = 'off';
-  search.placeholder = t('輸入別名或預約編號', 'Nickname or booking reference');
-  search.setAttribute('aria-label', search.placeholder);
+  search.placeholder = t('別名或編號', 'Alias or ID');
+  search.setAttribute('aria-label', t('輸入別名或預約編號', 'Nickname or booking reference'));
   const results = div('results');
   const update = () => {
     const q = query.trim().toLowerCase();
@@ -246,7 +272,10 @@ function renderRecords() {
         div('rec-name', el('strong', '', e.alias), span('', names[e.service] + ' · ' + e.stylist)),
         div('rec-date', el('strong', '', dateLabel(e.date)), span('', period(e))),
         span('rec-cost', price(serviceById(e.service).price)),
-        button('secondary', () => navigate('desk', e.id), t('查看排班', 'View at desk'), icon('right')));
+        guest() ? button('secondary', () => openEntry(e), t('預約明細', 'Details'), icon('right')) :
+          button('secondary', () => navigate('desk', e.id), t('查看排班', 'View at desk'), icon('right')));
+      const download = exportButton(e);
+      if (download) card.append(download);
       results.append(card);
     }
   };
@@ -255,7 +284,10 @@ function renderRecords() {
   office.replaceChildren(div('page-head', heading(menu.records, 'Bookings'),
     button('primary', () => { step = 0; navigate('book'); }, icon('plus'), t('新增預約', 'New booking'))),
     div('search-bar', icon('search'), search, button('text-link', () => { query = search.value = ''; update(); search.focus(); }, t('全部', 'Show all'))),
-    el('p', 'hint', t('僅顯示這個瀏覽器的試用預約，最新建立的排在最前面。', 'Demo bookings in this browser, newest first.')), results);
+    el('p', 'hint', guest() ? t('只顯示你的預約。行事曆會提前 1 小時提醒，改期後請重新匯入。', 'Your bookings only. Calendars include a one-hour reminder. Import again after changing a booking.') :
+      actor.role === 'demo' ? t('僅顯示這個瀏覽器的試用預約，最新建立的排在最前面。', 'Demo bookings in this browser, newest first.') :
+      t('團隊試用預約，最新建立的排在最前面。', 'Team bookings, newest first.')), results);
+  if (message) office.insertBefore(div('notice', icon('check'), message), results);
 }
 
 function setDay(date) {
@@ -264,9 +296,12 @@ function setDay(date) {
   focusId = null;
   render();
 }
-function openEntry(e) {
-  panel = { mode: 'inspect', original: e };
+function showPanel(next) {
+  panel = next;
   openSheet();
+}
+function openEntry(e) {
+  showPanel({ mode: 'inspect', original: e });
 }
 function showBlock() {
   panel = { mode: 'block', date: day < now.date ? now.date : day, stylist: stylists[0] };
@@ -291,7 +326,7 @@ function timetable(items) {
   grid.append(span('closing', time(CLOSE)));
   for (const e of items) {
     const event = button('event ' + (e.service || 'break') + (e.id === focusId ? ' marked' : ''), () => openEntry(e),
-      el('strong', '', e.service ? e.alias : rest), e.service ? span('service', names[e.service]) : null,
+      el('strong', '', e.service ? e.alias : rest), e.service ? span('service', e.arrived ? status(e,now) : names[e.service]) : null,
       span('range', time(e.start) + '–' + time(e.end)));
     event.setAttribute('aria-label', [e.stylist, period(e), e.alias, names[e.service] || rest, code(e)].filter(Boolean).join(' '));
     event.dataset.event = e.id;
@@ -336,6 +371,37 @@ function renderDesk() {
   }
 }
 
+function renderOffice() {
+  if (section === 'earnings' && !manager()) section = 'desk';
+  if (section === 'desk') renderDesk();
+  else {
+    office.replaceChildren(div('page-head', heading(sections[section], { history:'Members', reminders:'Reminders', earnings:'Earnings' }[section])));
+    if (message) {
+      const notice = div('notice',icon('check'),message);
+      notice.setAttribute('role','status');
+      office.append(notice);
+    }
+    if (error && !sheet.open) office.append(problem(error));
+    if (section === 'reminders') office.append(reminders(events, now, openEntry, save));
+    if (section === 'history') office.append(memberHistory(events, now, openEntry, members));
+    if (section === 'earnings') office.append(earnings(state, showPanel));
+  }
+  const tabs = el('nav', 'desk-tabs');
+  tabs.setAttribute('aria-label', t('櫃檯功能','Desk tools'));
+  for (const [key, label] of Object.entries(sections)) {
+    if (key === 'earnings' && !manager()) continue;
+    const tab = button('', () => {
+      section = key;
+      focusId = null;
+      message = error = '';
+      render(true);
+    }, label);
+    if (section === key) tab.setAttribute('aria-current','page');
+    tabs.append(tab);
+  }
+  office.prepend(tabs);
+}
+
 function openSheet() {
   error = '';
   renderSheet();
@@ -354,7 +420,16 @@ sheet.addEventListener('cancel', event => { event.preventDefault(); closeSheet()
 
 function inspect(e) {
   const actions = div('actions');
-  if (!started(e, now) && !e.cancelled) {
+  if (!guest() && canArrive(e, now)) {
+    actions.append(button('primary', () => save('checkIn', identity(e)), t('辦理到店', 'Check in')));
+  }
+  if (e.arrived && !e.completed && !guest()) {
+    if (manager()) actions.append(button('primary', () => showPanel({
+      mode:'checkout', original:e, method:'cash', amount:String(serviceById(e.service).price), rate:rateFor(state,e.stylist),
+    }), t('收款完工', 'Take payment')));
+    else actions.append(el('p', 'hint', t('已到店，請由負責人收款完工。', 'Checked in. The owner records payment.')));
+  }
+  if (!started(e, now) && !e.cancelled && !e.arrived) {
     if (e.service) {
       actions.append(
         button('secondary danger', () => { panel.mode = 'cancel'; openSheet(); }, t('取消預約', 'Cancel booking')),
@@ -365,10 +440,17 @@ function inspect(e) {
     } else {
       actions.append(button('primary', () => { panel.mode = 'unblock'; openSheet(); }, t('解除封鎖', 'Release break')));
     }
-  } else if (!e.cancelled) {
+  } else if (!e.cancelled && !e.arrived && !canArrive(e, now)) {
     actions.append(el('p', 'hint', t('時段已開始，無法更動。', 'This time has already started.')));
   }
-  return [details(e, now), actions, ...(e.service ? [customerButton(e)] : [])];
+  const controls = [details(e, now)];
+  if (manager() && e.payment) controls.push(saleLine(e), el('p','hint',e.payment.batch ?
+    t('已結算 ', 'Settled ') + e.payment.batch : t('抽成待結算','Commission due')));
+  if (actions.childElementCount) controls.push(actions);
+  const download = exportButton(e);
+  if (download) controls.push(download);
+  if (e.service && !guest()) controls.push(customerButton(e));
+  return controls;
 }
 
 function rescheduleView(e) {
@@ -442,9 +524,74 @@ function blockView() {
   return nodes;
 }
 
+function moneyForm() {
+  const { mode, stylist, original: e } = panel;
+  const form = el('form', 'money-form');
+  const submit = el('button', 'primary', {
+    setRate:t('儲存抽成', 'Save rate'), checkout:t('確認收款完工', 'Record payment'), settle:t('確認結算', 'Confirm settlement'),
+  }[mode]);
+  submit.type = 'submit';
+  const back = button('secondary', () => e ? openEntry(e) : closeSheet(), t('返回', 'Back'));
+  const input = el('input');
+  input.type = 'number';
+  input.inputMode = 'numeric';
+  input.step = '1';
+  input.required = true;
+  if (mode === 'settle') {
+    const items = pendingSales(events, stylist);
+    const total = totals(items);
+    form.append(el('p','hint',t('請核對收款、當次比例及抽成。確認後將保存本批紀錄，不會實際轉帳。',
+      'Check payments and rates. Confirming records a batch without sending a transfer.')));
+    for (const item of items) form.append(saleLine(item));
+    form.append(div('new-time', t('本次結算 ', 'Commission due ') + price(total.share)));
+    const changed = items.length !== panel.ids.length || items.some(item => !panel.ids.includes(item.id));
+    if (changed) {
+      submit.disabled = true;
+      form.append(problem(t('待結算項目已變動，請返回重新核對。', 'Receipts changed. Go back and review the list.')));
+    }
+  } else if (mode === 'setRate') {
+    input.id = 'rate';
+    input.min = '0';
+    input.max = '100';
+    input.value = panel.value;
+    input.addEventListener('input', () => { panel.value = input.value; });
+    form.append(el('p','hint', t('僅影響之後的收款，已完工的紀錄維持原比例。',
+      'Applies to future payments. Completed services keep their original rates.')),
+      el('label','field',span('',t('抽成比例（%）','Commission (%)')), input));
+  } else {
+    const due = serviceById(e.service).price;
+    input.id = 'amount';
+    input.min = '1';
+    input.value = panel.amount;
+    input.addEventListener('input', () => { panel.amount = input.value; });
+    form.append(details(e,now),
+      selectField(t('付款方式', 'Payment method'), Object.keys(methods), panel.method, method => { panel.method = method; }, key => methods[key]),
+      el('label', 'field', span('', t('實收金額（NT$）', 'Amount received (NT$)')), input),
+      div('new-time', e.stylist + ' · ' + panel.rate + '% · ' + price(Math.round(due * panel.rate / 100))),
+      el('p','hint',t('請確認已收足全額。只記錄本次收款與完工，不會實際扣款。',
+        'Confirm the full amount received. This only records payment and completion. No charge is made.')));
+  }
+  if (mode !== 'settle' && rateFor(state, stylist || e.stylist) !== (panel.previous ?? panel.rate)) {
+    submit.disabled = true;
+    form.append(problem(t('抽成已更新，請返回重新核對。', 'Rate changed. Go back to review.')));
+  }
+  form.append(div('actions',back,submit));
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (submit.disabled || !manager()) return;
+    if (mode === 'setRate') save(mode, {stylist, rate:input.valueAsNumber});
+    if (mode === 'settle') save(mode, {stylist, ids:panel.ids});
+    if (mode === 'checkout') save(mode, {...identity(e), amount:input.valueAsNumber, method:panel.method});
+  });
+  return form;
+}
+
 function renderSheet() {
   const { mode, original: e } = panel;
   const titles = {
+    setRate: panel.stylist + t(' · 設定抽成', ' · Edit rate'),
+    settle: panel.stylist + t(' · 結算抽成', ' · Settle'),
+    checkout: t('收款完工','Take payment'),
     inspect: e?.service ? t('預約明細', 'Appointment') : t('休息時段', 'Break'),
     block: t('封鎖休息時段', 'Block a break'),
     cancel: t('取消這筆預約？', 'Cancel this booking?'),
@@ -460,7 +607,8 @@ function renderSheet() {
   if (changed) {
     items = [problem(t('這筆排程已異動，請回時間表重新選取。', 'This entry changed. Select it again from the schedule.')),
       button('secondary', closeSheet, t('返回時間表', 'Back to schedule'))];
-  } else if (mode === 'block') items = blockView();
+  } else if (manager() && ['checkout','settle','setRate'].includes(mode)) items = [moneyForm()];
+  else if (mode === 'block') items = blockView();
   else if (mode === 'inspect') items = inspect(e);
   else if (mode === 'reschedule') items = rescheduleView(e);
   else {
@@ -488,10 +636,10 @@ function render(top = false) {
   office.hidden = !studio.hidden;
   if (view === 'book') renderBook();
   else if (view === 'records') renderRecords();
-  else renderDesk();
+  else renderOffice();
   const address = new URL(location.href);
-  address.hash = view === 'desk' ? 'desk-' + day : view === 'records' ? 'records' :
-    step === 4 ? 'booked-' + focusId : '';
+  address.hash = view === 'desk' ? (section === 'desk' ? 'desk-' + day : section) : view === 'records' ? 'records' :
+    step === 4 ? 'booked-' + focusId : actor.role === 'staff' || actor.role === 'owner' ? 'book' : '';
   history.replaceState(null, '', address);
   if (sheet.open && panel) renderSheet();
   if (top) {
@@ -508,7 +656,7 @@ async function save(action, payload) {
   if (sending) return;
   sending = true;
   error = '';
-  const area = sheet.open ? sheet : booking;
+  const area = sheet.open ? sheet : view === 'book' ? booking : office;
   area.setAttribute('aria-busy', 'true');
   for (const b of document.querySelectorAll('main button, main input, nav button, dialog button, dialog input, dialog select')) {
     if (!b.disabled) {
@@ -527,13 +675,18 @@ async function save(action, payload) {
       focusId = current.serial;
     } else {
       message = {
+        checkIn: t('已辦理到店', 'Checked in'),
+        checkout: t('已記錄收款並完工', 'Payment recorded and service completed'),
+        remind: t('已標記提醒，未發送訊息', 'Contact recorded. No message sent.'),
+        setRate: t('抽成已更新，將套用於之後的收款', 'New rate saved for future payments'),
+        settle: t('已完成業績結算，未實際轉帳', 'Settlement recorded. No transfer made.'),
         block: t('休息時段已封鎖', 'Break added'),
         cancel: t('已取消預約，時段已釋出', 'Booking cancelled and time released'),
         reschedule: t('已改期，原時段已釋出', 'Booking moved and original time released'),
         unblock: t('已解除休息時段', 'Time released'),
       }[action];
       focusId = action === 'block' ? current.serial : action === 'unblock' ? null : payload.id;
-      day = payload.date || day;
+      if (view === 'desk' && section === 'desk') day = payload.date || find(focusId)?.date || day;
     }
   } catch (cause) {
     error = cause.message;
@@ -550,19 +703,45 @@ async function save(action, payload) {
 }
 
 let initial = true;
-const api = connect('bloom', state => {
-  events = state.events;
-  if (sending) return;
+const api = connect('bloom', (next, who = { role:'demo', id:'demo' }) => {
+  const changedActor = actor && (actor.id !== who.id || actor.role !== who.role);
+  if (changedActor) {
+    sheet.close();
+    sheet.replaceChildren();
+    booking.replaceChildren();
+    office.replaceChildren();
+    panel = focusId = null;
+    message = error = query = members.value = '';
+    members.expanded.clear();
+    members.collapsed.clear();
+    draft = { alias:'' };
+    day = nowInTaipei().date;
+    step = 0;
+    section = 'desk';
+    initial = true;
+  }
+  actor = who;
+  state = next;
+  events = next.events;
+  if (sending && !changedActor) return;
   if (initial) {
-    const hash = location.hash.slice(1);
+    setupNav();
+    view = guest() || actor.role === 'demo' ? 'book' : 'desk';
+    const hash = changedActor ? '' : location.hash.slice(1);
+    if (hash === 'book') view = 'book';
     if (hash === 'records') view = 'records';
-    if (hash.startsWith('desk-') && validDeskDay(hash.slice(5))) {
+    if (!guest() && Object.hasOwn(sections, hash) && (hash !== 'earnings' || manager())) {
+      section = hash;
+      view = 'desk';
+    }
+    if (!guest() && hash.startsWith('desk-') && validDeskDay(hash.slice(5))) {
       view = 'desk';
       day = hash.slice(5);
     }
     if (/^booked-\d+$/.test(hash)) {
       const e = find(Number(hash.slice(7)));
       if (e?.service) {
+        view = 'book';
         step = 4;
         focusId = e.id;
         showLook(services.findIndex(s => s.id === e.service));
