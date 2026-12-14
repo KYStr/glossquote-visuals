@@ -20,7 +20,7 @@ try {
         page.setDefaultTimeout(5000);
         page.on('pageerror',error=>failures.push([name,width,page.url(),error.message]));
         const suffix = width===390 ? '/' : '/?lang=en';
-        for (const slug of ['','team','ember','bloom','stockroom','proof','kiln','relay']) {
+        for (const slug of ['','team','ember','bloom','stockroom','proof','kiln','relay','morrow','pogo','sill']) {
           try {
             await page.goto(base + (slug ? '/' + slug : '') + suffix);
             if (slug === 'team') {
@@ -43,7 +43,7 @@ try {
         }
         await page.close();
       }
-      console.log(name,browser.version(),16-failures.filter(f=>f[0]===name).length,'of 16 initial routes & interactions');
+      console.log(name,browser.version(),22-failures.filter(f=>f[0]===name).length,'of 22 initial routes & interactions');
     } finally { await browser.close(); }
   }
   assert.deepEqual(failures,[]);

@@ -4,11 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f9f8f5">
-  <meta name="description" content="試用 GlossQuote 的點餐出單、進銷存、沙龍預約、維修派工、課程報名與設計報價系統，整理專屬的開發需求。">
-  <title>GlossQuote Studio｜商業系統作品集</title>
+  <meta name="description" content="從花禮訂製、氣泡飲選購、室內設計預約，到點餐、庫存和報價。進入 GlossQuote Studio 的九個互動作品，試用前台與團隊後台。">
+  <title>GlossQuote Studio｜品牌網站與商業系統</title>
   <link rel="icon" href="/studio.svg">
   <link rel="stylesheet" href="/studio.css">
-  <link rel="preload" href="/workbench.webp" as="image">
   <script type="module" src="/studio.mjs"></script>
 </head>
 <body>
@@ -17,29 +16,41 @@
     <div class="frame mast">
       <a href="/" class="brand"><i class="symbol" aria-hidden="true"></i>GlossQuote <span>Studio</span></a>
       <nav aria-label="作品集" data-aria="Portfolio">
-        <a href="#systems" data-en="Systems">商業系統</a>
-        <a id="brands" href="https://visuals.glossquote.com/zh-hant/"><span data-en="Brand sites">品牌網站</span> ↗</a>
+        <a href="#systems" data-en="All work">作品一覽</a>
+        <a id="brands" href="https://visuals.glossquote.com/zh-hant/"><span data-en="Visuals">視覺作品</span> ↗</a>
         <a id="account" href="/team/" data-en="Team trial">多人試用</a>
         <a id="language" href="/?lang=en" lang="en">EN</a>
       </nav>
     </div>
   </header>
   <main>
-    <section class="hero">
-      <div class="frame cover">
-        <div class="story">
-          <h1 data-en="Make everyday|work flow.">把日常工作，<br>做得更順手。</h1>
-          <p data-en="Take an order. Book an appointment. Send a quote. Try both sides of the job, from the first request to the final handoff.">從客人點餐到廚房出單，從預約到排班。<br>自己試一遍，或和同事一起接手下一步。</p>
-          <div class="actions"><a class="primary" href="#systems"><span data-en="Try a demo">挑一套試用</span><span aria-hidden="true">↓</span></a><button class="brief" data-en="Project brief">整理開發需求</button></div>
-        </div>
-        <div class="art"><img src="/workbench.webp" width="1536" height="1024" alt="" fetchpriority="high"></div>
-      </div>
+    <section class="covers" aria-label="精選品牌網站" data-aria="Featured brand websites">
+      <a class="feature flowers" href="/morrow/">
+        <img class="photo" src="/morrow/hero.webp" alt="" fetchpriority="high">
+        <img class="mark" src="/morrow/wordmark.svg" alt="MORROW" width="642" height="123">
+        <span class="line"><span data-en="Bespoke flowers">暮枝　花禮訂製</span><i aria-hidden="true">↗</i></span>
+      </a>
+      <a class="feature soda" href="/pogo/">
+        <img class="photo" src="/pogo/mandarin.webp" alt="" fetchpriority="high">
+        <b class="mark">POGO</b>
+        <span class="line"><span data-en="Mix a case of soda">汽島　氣泡飲選購</span><i aria-hidden="true">↗</i></span>
+      </a>
+      <a class="feature interiors" href="/sill/">
+        <img class="photo" src="/sill/light.webp" alt="" fetchpriority="high">
+        <b class="mark">SILL</b>
+        <span class="line"><span data-en="Interior consultations">隅所　空間設計</span><i aria-hidden="true">↗</i></span>
+      </a>
     </section>
+    <div class="frame story">
+      <h1 data-en="Brand sites &amp; business tools">品牌網站與商業系統</h1>
+      <div class="actions"><a class="primary" href="#systems"><span data-en="Explore all 9">試用全部作品</span><span aria-hidden="true">↓</span></a><button class="brief" data-en="Project brief">整理開發需求</button></div>
+    </div>
     <section class="frame gallery" id="systems" aria-labelledby="section-title">
       <div class="index">
-        <h2 id="section-title" data-en="Try the systems">系統試用</h2>
+        <h2 id="section-title" data-en="Try the demos">全部作品</h2>
         <div class="filters" role="group" aria-label="依工作篩選" data-aria="Filter by task">
           <button aria-pressed="true" data-filter="all" data-en="All">全部</button>
+          <button aria-pressed="false" data-filter="brand" data-en="Brand sites">品牌網站</button>
           <button aria-pressed="false" data-filter="sales" data-en="Orders & sales">接單銷售</button>
           <button aria-pressed="false" data-filter="booking" data-en="Bookings">預約報名</button>
           <button aria-pressed="false" data-filter="ops" data-en="Operations">營運管理</button>
@@ -59,7 +70,7 @@
   </main>
   <footer class="frame">
     <span>GlossQuote Studio</span>
-    <a class="mobile-brands" href="https://visuals.glossquote.com/zh-hant/" data-en="Brand sites ↗">品牌網站 ↗</a>
+    <a class="mobile-brands" href="https://visuals.glossquote.com/zh-hant/" data-en="Visuals ↗">視覺作品 ↗</a>
     <span data-en="Use fictional data only. Try alone or create a team to sync devices.">請用虛構資料試用。建立團隊後，可跨裝置一起操作。</span>
   </footer>
   <dialog id="planner" aria-labelledby="plan-title">

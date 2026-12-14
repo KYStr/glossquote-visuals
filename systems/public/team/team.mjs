@@ -5,6 +5,9 @@ const $ = selector => document.querySelector(selector);
 const dialog = $('dialog');
 const roles = {owner:t('負責人','Owner'), staff:t('同事','Staff'), guest:t('受邀顧客','Guest')};
 const systems = {
+  morrow: [t('暮枝','Morrow'), t('花禮訂製','Floristry'), t('選一束花，寫一張卡。','From a note to a bouquet.'), t('顧客留下花卡和取件日，花房接單、製作，再交給取件人。','Choose a bouquet and write a card. Prepare the order at the flower shop and mark it collected.')],
+  pogo: [t('汽島','Pogo'), t('飲品混箱','Mixed cases'), t('口味自己配，倉庫照單裝箱。','From mix to dispatch.'), t('顧客選口味配一箱，店員在另一台裝置揀貨出貨。','Mix a case of soda and pick and ship it on a second device.')],
+  sill: [t('隅所','Sill'), t('空間設計','Interior design'), t('從喜歡的空間，談到預算。','From a space to a plan.'), t('客戶試算、預約初談，設計師確認時段與規劃需求。','Estimate a project and book a consultation. Confirm it as the designer.')],
   ember: [t('炭町','Sumimachi'), t('餐飲點餐','Table ordering'), t('客人一送單，廚房就接手。','From table to kitchen.'), t('一台手機點餐，另一台看廚房出單。','Place an order on one device and see it in the kitchen on another.')],
   stockroom: [t('合庫','Stockroom'), t('進銷存 ERP','Inventory'), t('採購一收貨，倉庫就出貨。','From restock to dispatch.'), t('核對採購與出貨，兩邊看同一份庫存。','Receive a purchase and watch the same stock update in the warehouse.')],
   bloom: [t('留白髮所','Bloom'), t('美髮預約','Salon appointments'), t('預約一送出，櫃檯就排好。','From booking to chair.'), t('客人在手機選時間，櫃檯開班表確認預約。','Book a cut on a phone and check the appointment at the front desk.')],
@@ -201,7 +204,24 @@ const auditNames = {
   save:t('儲存報價','Saved estimate'), send:t('送出報價','Sent estimate'), revise:t('建立修訂版','Created revision'),
   request:t('要求修改','Requested changes'), approve:t('確認報價','Approved estimate')
 };
+const studioActions = {
+  morrow: {
+    place:t('訂製花束','Ordered bouquet'), amend:t('修改花禮','Edited bouquet'), cancel:t('取消花禮','Cancelled bouquet'),
+    accept:t('花房接單','Accepted bouquet'), arrange:t('開始製作','Began arranging'), ready:t('花束待取','Ready for pickup'),
+    collect:t('花束已領','Collected bouquet')
+  },
+  pogo: {
+    place:t('送出混箱單','Ordered case'), revise:t('修改混箱單','Edited case'), cancel:t('取消混箱單','Cancelled case'),
+    pick:t('開始揀貨','Picked case'), ship:t('整箱出貨','Dispatched case')
+  },
+  sill: {
+    book:t('預約初談','Booked consultation'), revise:t('調整初談','Edited consultation'), cancel:t('取消初談','Cancelled consultation'),
+    confirm:t('確認初談','Confirmed consultation'), complete:t('完成初談','Completed consultation')
+  }
+};
 function actionName(key) {
+  const names = studioActions[current?.team?.slug];
+  if (names && key.startsWith('app:') && Object.hasOwn(names,key.slice(4))) return names[key.slice(4)];
   if (key.startsWith('add:')) return t('新增成員 ','Added member ') + key.slice(4);
   if (key.startsWith('remove:')) return t('移除成員 ','Removed member ') + key.slice(7);
   if (Object.hasOwn(auditNames,key)) return auditNames[key];

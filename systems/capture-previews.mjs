@@ -5,7 +5,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { createSystemServer } from './server.mjs';
 
-const projects = ['ember','stockroom','bloom','relay','kiln','proof'];
+const projects = ['ember','stockroom','bloom','relay','kiln','proof', 'morrow', 'pogo', 'sill'];
 const requested = process.argv.slice(2);
 const selected = requested.length ? requested : projects;
 assert(selected.every(slug => projects.includes(slug)));
@@ -25,9 +25,13 @@ try {
       page.on('response',response => { if (!response.ok()) errors.push(response.url()); });
       await page.goto(origin + '/' + slug + '/' + (en ? '?lang=en' : ''),{waitUntil:'networkidle'});
       await page.locator('gq-demo').waitFor({state:'attached', timeout:5000});
+      console.log('Rendering',slug,en ? 'en' : 'zh');
       await page.evaluate(async () => {
         await document.fonts.ready;
-        await Promise.all([...document.images].map(image => image.decode()));
+        // Do not wait for offscreen lazy photos or unopened dialog placeholders.
+        const cover = [...document.images].filter(img => img.currentSrc &&
+          img.getClientRects().length && img.getBoundingClientRect().top < innerHeight);
+        await Promise.all(cover.map(img => img.decode()));
       });
       assert.deepEqual(errors,[],slug);
       assert(await page.locator('main, #app').first().innerText().then(text => text.length > 40),slug);

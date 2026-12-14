@@ -3,6 +3,11 @@ export const lang = locationUrl.searchParams.get('lang') === 'en' ? 'en' : 'zh-H
 const en = lang === 'en';
 const choose = (zh, english) => en ? english : zh;
 document.documentElement.lang = lang;
+if (document.querySelector('canvas[data-art]')) {
+  import('./brand-light.mjs').then(({ light }) => light()).catch(() => {
+    document.querySelector('canvas[data-art]').dataset.status = 'fallback';
+  });
+}
 
 function makeControls() {
   const host = document.createElement('gq-demo');

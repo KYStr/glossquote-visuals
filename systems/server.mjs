@@ -5,7 +5,7 @@ import { createServer } from 'node:http';
 import { dirname, extname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const projects = new Set(['ember', 'stockroom', 'bloom', 'relay', 'kiln', 'proof']);
+const projects = new Set(['ember', 'stockroom', 'bloom', 'relay', 'kiln', 'proof', 'morrow', 'pogo', 'sill']);
 const cookieName = 'gq_demo';
 const lifetime = 7 * 24 * 60 * 60;
 const requestLimit = 64 * 1024;

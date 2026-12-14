@@ -18,7 +18,16 @@ const catalog = [
     '課程人數、團體報名、候補順序、取消遞補、簽到、開課、學員名冊、收退費與結算', 'Capacity, group bookings, waitlists, promotion, attendance, class creation, students, payments and refunds'],
   ['proof', 'sales', '映樣', 'Proof', '設計報價與客戶簽核', 'Estimates & approval',
     '送出一份設計報價，依客戶意見修訂並確認定稿。', 'Quote a project, handle client feedback and approve the final version.',
-    '單價折扣、有效期限、客戶回覆、改版紀錄、定稿輸出、客戶資料、合約與分期請款', 'Line items, discounts, expiry, feedback, revisions, export, customer records, contracts and billing']
+    '單價折扣、有效期限、客戶回覆、改版紀錄、定稿輸出、客戶資料、合約與分期請款', 'Line items, discounts, expiry, feedback, revisions, export, customer records, contracts and billing'],
+  ['morrow','brand','暮枝','Morrow','花束訂製與取件','Bespoke bouquets',
+    '挑一束花、寫好花卡，預約到店取件。','Select a bouquet, write a card and arrange pickup.',
+    '花束型錄、尺寸選擇、花卡預覽與下載、取件日期、改單、花房製作與領取紀錄','Bouquet catalog, sizes, card preview and download, pickup date, edits, preparation and collection'],
+  ['pogo','brand','汽島','Pogo','氣泡飲混箱與出貨','Custom soda cases',
+    '搭配三種果味，把一箱飲料交給店員揀貨。','Build a case from three fruit sodas and pick the order in the shop.',
+    '風味切換、混搭箱、餘量提示、運費試算、扣回庫存、口味單下載、揀貨與出貨','Flavor selector, custom packing, capacity, shipping cost, stock updates, packing list download and dispatch'],
+  ['sill','brand','隅所','Sill','室內設計試算與初談','Interior design estimates',
+    '從喜歡的案例開始，試算裝修預算、約設計師聊聊。','Choose an interior, estimate your budget and book a consultation.',
+    '空間作品、裝修級別、設計費與工程試算、時段預約、改期、規劃摘要與案件追蹤','Interior portfolio, finish levels, design and construction estimates, bookings, rescheduling, project summary and tracking']
 ].map(([id, group, zh, en, title, titleEn, task, taskEn, features, featuresEn]) => ({
   id, group, name: select(zh,en), title: select(title,titleEn),
   task: select(task,taskEn), features: select(features,featuresEn)
@@ -27,13 +36,14 @@ const catalog = [
 const find = selector => document.querySelector(selector);
 if (english) {
   document.documentElement.lang = 'en';
-  document.title = 'GlossQuote Studio | Business systems';
+  document.title = 'GlossQuote Studio | Brand sites & business tools';
   document.querySelectorAll('[data-en]').forEach(el => {
     const [top, bottom] = el.dataset.en.split('|');
     el.textContent = top;
     if (bottom) el.append(document.createElement('br'),bottom);
   });
   document.querySelectorAll('[data-aria]').forEach(el => el.setAttribute('aria-label',el.dataset.aria));
+  for (const feature of document.querySelectorAll('.feature')) feature.href = feature.pathname + '?lang=en';
   find('.brand').href = '/?lang=en';
   find('#account').href = '/team/?lang=en';
   find('.mobile-brands').href = find('#brands').href = 'https://visuals.glossquote.com/en/';
@@ -45,6 +55,11 @@ if (english) {
 fetch('/api/team/me', {cache:'no-store'}).then(res => res.json()).then(data => {
   if (!data.user) return;
   find('#account').textContent = select('我的團隊','My team');
+  for (const feature of document.querySelectorAll('.feature')) {
+    if (feature.pathname === '/' + data.team.slug + '/') continue;
+    feature.href = find('#account').href;
+    feature.querySelector('.line span').textContent = select('登出團隊後試用','Sign out first to try');
+  }
   for (const card of document.querySelectorAll('.project')) {
     if (card.pathname === '/' + data.team.slug + '/') {
       card.querySelector('.caption span').textContent += select(' · 我的團隊',' · My team');
@@ -54,16 +69,27 @@ fetch('/api/team/me', {cache:'no-store'}).then(res => res.json()).then(data => {
     }
   }
 }).catch(() => {});
+// Keep the nine full-size preview captures out of the cover's first load.
+function loadPreview(img) {
+  img.src = img.dataset.source;
+  previews?.unobserve(img);
+}
+const previews = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+  for (const entry of entries) if (entry.isIntersecting) loadPreview(entry.target);
+},{rootMargin:'140px'}) : null;
 for (const item of catalog) {
   const card = document.createElement('a');
   card.className = 'project ' + item.id;
   card.href = '/' + item.id + '/' + (english ? '?lang=en' : '');
   card.dataset.group = item.group;
   card.innerHTML = `
-    <div class="shot"><img src="/shots/${item.id}${english ? '-en' : ''}.webp" width="1200" height="800" alt="" loading="lazy"></div>
+    <div class="shot"><img data-source="/shots/${item.id}${english ? '-en' : ''}.webp" width="1200" height="800" alt="" loading="lazy"></div>
     <div class="caption"><span>${item.name}</span><h3>${item.title}</h3><i aria-hidden="true">↗</i></div>
     <p>${item.task}</p>`;
   find('#cards').append(card);
+  const img = card.querySelector('img');
+  if (previews) previews.observe(img);
+  else loadPreview(img);
   const choice = document.createElement('label');
   choice.innerHTML = `<input type="checkbox" name="system" value="${item.id}"><span>${item.title}</span>`;
   find('#choices').append(choice);

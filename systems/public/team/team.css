@@ -21,7 +21,7 @@ footer { border-top:1px solid var(--line); line-height:1.65 }
 .general .preview img { box-shadow:none; mask-image:linear-gradient(transparent,#000 13%) }
 .auth { width:min(440px,100%); justify-self:center; margin-inline-end:6%; padding-block:10px }
 .switch { display:flex; gap:26px; margin-bottom:26px; border-bottom:1px solid var(--line) }
-.switch button { font-weight:650; font-size:16px; min-height:44px; color:#62635d; border-bottom:3px solid transparent; padding:6px 4px 12px; margin-bottom:-1px }
+.switch button { min-width:44px; font-weight:650; font-size:16px; min-height:44px; color:#62635d; border-bottom:3px solid transparent; padding:6px 4px 12px; margin-bottom:-1px }
 .switch [aria-pressed=true] { color:var(--blue); border-color:currentColor }
 .switch button:hover { color:var(--blue) }
 h1#access-title { font-size:clamp(30px,2.8vw,44px); letter-spacing:-.045em; line-height:1.19 }
