@@ -1,5 +1,7 @@
 # 商業系統多人版驗收｜2026-12-12
 
+2026-12-14 新增暮枝、汽島與隅所，已上線共九件作品。[查看本次逐條驗收與發行版本](BUSINESS-BRANDS.md)。以下保留前版紀錄。
+
 [發行程式版本 af87937](https://github.com/KYStr/glossquote-visuals/commit/af879374bd0ea835d7a14701d020c498a0a48eea) · [團隊操作與試用範圍](../systems/README.md) · [部署與還原](../systems/ops/README.md)
 
 ## 2026-12-13 公開網址驗收

@@ -1,4 +1,4 @@
-# 六套系統的 VPS 維運
+# 品牌網站與商業系統的 VPS 維運
 
 此服務只負責 demo.glossquote.com。勿覆蓋舊 Studio、Nginx、其他 Tunnel 或靜態畫廊。網站只使用試用資料，勿將 SSH 金鑰、Tunnel 憑證、連線密碼、資料庫或備份放入 Git、工作目錄或 ZIP。
 
@@ -6,7 +6,7 @@
 
 - Ubuntu 24.04，Node 22.23.5，PostgreSQL 16。資料庫與非特權系統帳號均為 gqsystems，使用 Unix socket 與 peer 驗證。資料庫設定見 postgres.conf，只適用於本系統的專用叢集。應用程式依 systems/package-lock.json 安裝。用獨立的 gqsystems-tunnel 身分執行 connector，憑證僅供該連線使用。Ingress 僅將指定子網域轉發至 http://127.0.0.1:4179，其他一律 404。代理需保留 Host 與 X-Forwarded-Proto，不開放外部存取應用埠。
 - 先在獨立環境執行 systems/README.md 的測試。VPS 上的 `GQ_TEST_POSTGRES=peer node --test workspace.test.mjs` 由 gqsystems 執行，測試建立並清理自己的隨機 schema。不可使用其他專案角色。
-- 發行包使用已驗收 commit 的 systems/{server.mjs,db.mjs,workspace.mjs,package.json,package-lock.json,public,domains}，另加依 lockfile 安裝並檢查過的 production 模組。先對照 SHA256，再以 root 持有、群組 gqsystems 唯讀，放進 /opt/gqsystems/releases/REVISION。確認上一版路徑及先完成備份，以原子替換方式切換 /opt/gqsystems/current 連結，重啟 gqsystems.service。服務設定見同目錄的 unit。讀回 HTTPS 首頁、帳號、六件作品的 API 及資產，再做不同工作階段交接。部署不需要改 DNS。
+- 發行包使用已驗收 commit 的 systems/{server.mjs,db.mjs,workspace.mjs,package.json,package-lock.json,public,domains}，另加依 lockfile 安裝並檢查過的 production 模組。先對照 SHA256，再以 root 持有、群組 gqsystems 唯讀，放進 /opt/gqsystems/releases/REVISION。確認上一版路徑及先完成備份，以原子替換方式切換 /opt/gqsystems/current 連結，重啟 gqsystems.service。服務設定見同目錄的 unit。讀回 HTTPS 首頁、帳號、九件作品的 API 及資產，再做不同工作階段交接。部署不需要改 DNS。
 - 回退程式先核對 schema 相容性，再將 current 連結切回原 release 並重啟該服務。不要使用清除資料庫的方式回退。第一版若無前版，先停止該專案的公開連線，保留 DB 供診斷。
 
 ## 備份及還原演練
