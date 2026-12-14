@@ -5,8 +5,9 @@ import { openDatabase } from './db.mjs';
 const day = 86400000;
 const week = 7 * day;
 const month = 30 * day;
-const systems = new Set(['ember', 'stockroom', 'bloom', 'relay', 'kiln', 'proof', 'morrow', 'pogo', 'sill']);
-const guestSystems = new Set(['ember', 'bloom', 'kiln', 'proof', 'morrow', 'pogo', 'sill']);
+const visuals = new Set(['morrow', 'pogo', 'sill', 'keyform', 'pelagic', 'groove']);
+const systems = new Set(['ember', 'stockroom', 'bloom', 'relay', 'kiln', 'proof', ...visuals]);
+const guestSystems = new Set(['ember', 'bloom', 'kiln', 'proof', ...visuals]);
 const digest = token => createHash('sha256').update(token).digest('hex');
 const opaque = () => randomBytes(32).toString('base64url');
 const userFields = ({ id, username, role }) => ({ id, username, role });
@@ -158,6 +159,10 @@ async function login(db, body, token) {
     const [member] = await q(`SELECT id, username, role FROM gq_members
       WHERE id = ? AND team_id = ? AND password_hash = ?`, old.id, team.id, old.password_hash);
     if (!member) credentials();
+    // A direct Studio login remains compatible with existing brand teams.
+    if (body.scope === 'visuals' && !visuals.has(team.slug)) {
+      fail(403, '請到 Studio 登入這個團隊。 | Sign in to this team on Studio.');
+    }
     return issue(q, { team, member }, 'login', token);
   });
 }

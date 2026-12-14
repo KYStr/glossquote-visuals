@@ -35,7 +35,8 @@ assert.equal(new URL(oldWork.response.headers.get("location"), origin).href, ori
 const names = await files(folder);
 const html = names.filter(name => name.endsWith("/index.html"));
 const receipt = JSON.parse(await readFile(join(folder, "release.json"), "utf8"));
-assert.equal(html.length, (receipt.works.length + receipt.carriedWorks.length + 1) * 2);
+const extra = receipt.brands ? (receipt.brands.length + 1) * 2 + 1 : 0; // two archives, two per brand, team
+assert.equal(html.length, (receipt.works.length + receipt.carriedWorks.length + 1) * 2 + extra);
 let next = 0;
 await Promise.all(Array.from({ length: 8 }, async () => {
   while (next < names.length) {

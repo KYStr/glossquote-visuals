@@ -1,6 +1,8 @@
-# GlossQuote Studio 品牌網站與商業系統試用版
+# GlossQuote Visuals 與 Studio
 
-[線上作品集](https://demo.glossquote.com/) · [建立試用團隊](https://demo.glossquote.com/team/#register) · [第二台裝置登入](https://demo.glossquote.com/team/#login)
+[品牌網站](https://visuals.glossquote.com/zh-hant/) · [舊作品](https://visuals.glossquote.com/zh-hant/archive/) · [第二輯建置與驗收](../docs/BUSINESS-EDITION.md)
+
+[商業系統](https://demo.glossquote.com/) · [建立試用團隊](https://demo.glossquote.com/team/#register) · [第二台裝置登入](https://demo.glossquote.com/team/#login)
 
 ## 用兩台裝置試一次
 
@@ -9,15 +11,18 @@
 3. 手機選桌、點餐送出。保持電腦頁面在前景，廚房會自動更新，接單並出餐後手機也能看到進度。接著從收銀完成付款登記，營收日報可核對交易。
 4. 由「管理帳號」回到團隊，確認最近操作或移除成員。試另一件作品前先登出，一個團隊只對應一套系統。
 
-也可以不註冊，直接進入九個作品，各自體驗完整流程。個人試用與團隊資料分開，建立團隊會從新案例開始。
+也可以不註冊，直接進入十二個作品，各自體驗完整流程。個人試用與團隊資料分開，建立團隊會從新案例開始。
 
-## 九個後台
+## 十二個後台
 
 | 作品 | 負責人可以操作的功能 | 團隊交接 |
 | --- | --- | --- |
-| [暮枝](https://demo.glossquote.com/morrow/) | 訂製花束、花卡、取件日期、花房製作與交付 | 顧客查詢自己的花禮，店員管理製作與領取進度 |
-| [汽島](https://demo.glossquote.com/pogo/) | 三種口味、六或十二罐混箱、運費、庫存與出貨 | 顧客修改尚未揀貨的訂單，店員揀貨和出貨 |
-| [隅所](https://demo.glossquote.com/sill/) | 案例導覽、費用區間試算、時段與初談進度 | 顧客預約或取消，工作室確認與登記完成 |
+| [鍵序](https://visuals.glossquote.com/zh-hant/works/keyform/) | K65 鍵盤拆解、試按、選配、重算與規格下載 | 顧客修訂配置，工作室接單、組裝、交件 |
+| [洄洋](https://visuals.glossquote.com/zh-hant/works/pelagic/) | 夜場選票、餘額管理、改期與入場券 | 訪客訂票，館員檢查票券版本及核銷 |
+| [刻室](https://visuals.glossquote.com/zh-hant/works/groove/) | 換片試聽、選擇版別、留片與取消 | 顧客保留庫存，店員備貨及交付 |
+| [暮枝](https://visuals.glossquote.com/zh-hant/works/morrow/) | 訂製花束、花卡、取件日期、花房製作與交付 | 顧客查詢自己的花禮，店員管理製作與領取進度 |
+| [汽島](https://visuals.glossquote.com/zh-hant/works/pogo/) | 三種口味、六或十二罐混箱、運費、庫存與出貨 | 顧客修改尚未揀貨的訂單，店員揀貨和出貨 |
+| [隅所](https://visuals.glossquote.com/zh-hant/works/sill/) | 案例導覽、費用區間試算、時段與初談進度 | 顧客預約或取消，工作室確認與登記完成 |
 | 炭町 | 調整菜單與售價、查看桌況、收銀找零、日報 | 顧客只看本人單據，同事出餐與結帳 |
 | 合庫 | 供應商名冊、應收應付、部分核銷、對帳及匯出 | 同事採購收貨、銷貨出貨，不能操作財務帳 |
 | 留白髮所 | 會員紀錄、收款完工、抽成比例與結算 | 同事排班及接待，顧客可下載預約行事曆 |
@@ -57,8 +62,9 @@
 
 - `node systems/check-layout.mjs` 逐頁擷取雙語畫面，檢查水平溢出、鍵盤、例外和載入失敗。
 - `node systems/flows/team.mjs` 以獨立 Chrome 工作階段驗證多人同步、角色與團隊隔離、撤銷權限。預設在記憶體測試，指定 GQ_BASE_URL 會寫入測試帳號。
-- `node systems/flows/brand-gallery.mjs` 核對三個封面與畫廊的中英文入口、網路資源、首載大小、語言互返及團隊預選。
-- `node systems/flows/art.mjs` 獨立量測三站的 WebGPU 送幀、實際像素、連續播放、暫停、離頁、裝置遺失與三種降級。需支援 WebGPU 的本機 Chrome，手機採視窗與觸控模擬。
+- `node systems/flows/brand-gallery.mjs` 建置 Visuals 後核對六個封面與畫廊的中英文入口、網路資源、首載大小、語言互返及團隊預選。
+- `node systems/flows/edition-art.mjs` 獨立量測四站的 WebGPU 送幀、實際像素、連續播放、暫停、離頁、裝置遺失與三種降級。需支援 WebGPU 的本機 Chrome，手機採視窗與觸控模擬。
+- `node systems/flows/edition-teams.mjs` 驗證新三件作品的團隊訂單、票券核銷與庫存隔離，預設使用記憶體。指定 GQ_BASE_URL 會建立測試帳號。
 - `node systems/flows/brand-teams.mjs` 以店主、店員和兩位不同顧客驗證權限與進度，預設記憶體資料庫。設定 GQ_BASE_URL 會在該部署建立三組試用團隊。
 - `node systems/flows/sales.mjs` 走作品集篩選、清單下載、報價修訂與點餐出單。
 - `node systems/flows/booking.mjs` 走預約改期、課程簽到與候補遞補。
@@ -66,4 +72,4 @@
 - `node systems/flows/engines.mjs chrome msedge firefox webkit` 逐引擎檢查入口、讀取與控制項。
 - `node systems/capture-previews.mjs` 由各作品的初始資料產生雙語作品預覽。這會改寫 `systems/public/shots/`，只在更新預覽時使用。
 
-首頁封面來自三個品牌站的原創商品與空間圖像。各站以獨立 WGSL 光影疊加於靜態攝影構圖，無 WebGPU 時保留原圖與操作。偏好減少動態的訪客可自行開啟播放。Bricolage Grotesque 字型及 OFL 授權在 public 目錄。各作的攝影、插畫與字型來源見所屬目錄的 credits.txt 或本地向量原始檔。
+Studio 首頁的櫃檯和出單機以 OpenAI 內建生圖工具製作，單據是可操作的 HTML。Visuals 首頁共用洄洋的即時水母場景，隅所的映庭採可漫遊幾何模型、烘焙間接光與即時日光遮蔽，鍵序與刻室各有獨立的渲染與互動。偏好減少動態的訪客可自行開啟播放。Bricolage Grotesque 字型及 OFL 授權在 public 目錄。各作的攝影、插畫與字型來源見所屬目錄的 credits.txt 或本地向量原始檔。

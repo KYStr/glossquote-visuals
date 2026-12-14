@@ -121,6 +121,26 @@ test('registration validates fields, refuses duplicates atomically and stores di
   assert.equal(entry.digest, sandbox(token));
 });
 
+test('rejected Visuals login leaves existing sessions and both team histories intact', async t => {
+  const { ws, connect } = await setup(t);
+  const studio = await ws.account('register', account);
+  const brand = { ...account, username: 'designer', slug: 'sill', name: 'Sill' };
+  const visuals = await ws.account('register', brand);
+  const store = await connect(openDatabase);
+  const sessions = async () => Array.from(await store.tx(q => q('SELECT digest FROM gq_sessions ORDER BY digest')), row => row.digest);
+  const before = await sessions();
+  const login = { username: account.username, password, scope: 'visuals' };
+  await wrong(ws.account('login', { ...login, password: randomUUID() }, visuals.token), 401);
+  await wrong(ws.account('login', login, visuals.token), 403);
+  assert.deepEqual(await sessions(), before);
+  for (const result of [studio, visuals]) {
+    assert.deepEqual((await ws.account('me', {}, result.token)).data, result.data);
+  }
+  assert.equal((await ws.account('login', { ...login, username: brand.username })).data.team.slug, brand.slug);
+  assert.equal((await ws.account('login', brand)).data.team.slug, brand.slug);
+  assert.equal((await ws.account('login', account)).data.team.slug, account.slug);
+});
+
 test('two application processes share a team, reject stale commands and roll back failed projections', async t => {
   const { ws, connect } = await setup(t);
   const other = await connect();

@@ -36,10 +36,15 @@ async function download(page,selector) {
 }
 async function studio(page) {
   await page.goto(origin + '/');
-  assert.equal(await page.locator('.project').count(),9);
-  assert.equal(await page.locator('.feature').count(),3);
-  await click(page,'[data-filter=brand]');
-  assert.equal(await page.locator('.project:visible').count(),3);
+  assert.equal(await page.locator('.project').count(),6);
+  assert.equal(await page.locator('[data-filter=brand],.feature').count(),0);
+  for (const id of ['bloom','stockroom','ember']) {
+    await click(page,'[data-print='+id+']');
+    assert.equal(await page.locator('.paper').getAttribute('href'),'/'+id+'/');
+    assert.match(await page.locator('.order-type').textContent(),/單/);
+  }
+  await click(page,'.feed');
+  assert.equal(await page.locator('.paper').getAttribute('href'),'/bloom/');
   for (const category of ['sales','ops','booking']) {
     await click(page,'[data-filter='+category+']');
     assert.equal(await page.locator('.project:visible').count(),2);
@@ -47,10 +52,10 @@ async function studio(page) {
   await click(page,'.brief');
   await click(page,'#plan [type=submit]');
   assert.match(await page.locator('#message').innerText(),/請先/);
-  for (const product of ['ember','proof','morrow','pogo','sill']) await page.check('input[value='+product+']');
+  for (const product of ['ember','proof']) await page.check('input[value='+product+']');
   await page.fill('#notes','開店前核對昨日帳目');
   const document = await download(page,'#plan [type=submit]');
-  for (const feature of ['花卡預覽','混搭箱','設計費與工程試算']) assert.ok(document.includes(feature));
+  assert.doesNotMatch(document,/花卡預覽|混搭箱|設計費與工程試算/);
   assert.match(document,/昨日帳目/);
   assert.match(document,/廚房接單/);
   assert.match(document,/客戶回覆/);
@@ -58,7 +63,7 @@ async function studio(page) {
   await save(page,'studio-brief');
   await page.keyboard.press('Escape');
   await click(page,'#language');
-  await page.getByText('Try the demos').waitFor();
+  await page.getByText('Try the systems').waitFor();
   await click(page,'.project.proof');
   await page.locator('html[lang=en] [data-action=send]').waitFor();
 }

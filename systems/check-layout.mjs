@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { createSystemServer } from './server.mjs';
 
-const slugs = ['home', 'team', 'ember', 'stockroom', 'bloom', 'relay', 'kiln', 'proof', 'morrow', 'pogo', 'sill'];
+const slugs = ['home', 'team', 'ember', 'stockroom', 'bloom', 'relay', 'kiln', 'proof', 'morrow', 'pogo', 'sill','keyform','pelagic','groove'];
 const subset = [...new Set(process.argv.slice(2).map(value => value === '/' ? 'home' : value))];
 if (subset.some(value => !slugs.includes(value))) {
   throw Error('Choose one or more of: ' + slugs.join(', '));

@@ -1,9 +1,20 @@
 const locationUrl = new URL(location.href);
-export const lang = locationUrl.searchParams.get('lang') === 'en' ? 'en' : 'zh-Hant';
+const visual = /^\/(zh-hant|en)\/works\//.test(locationUrl.pathname);
+export const lang = (visual ? locationUrl.pathname.startsWith('/en/') : locationUrl.searchParams.get('lang') === 'en') ? 'en' : 'zh-Hant';
 const en = lang === 'en';
 const choose = (zh, english) => en ? english : zh;
 document.documentElement.lang = lang;
-if (document.querySelector('canvas[data-art]')) {
+const gallery = visual ? (en ? '/en/' : '/zh-hant/') : (en ? '/?lang=en' : '/');
+const counterpart = visual ? locationUrl.pathname.replace(/^\/(?:en|zh-hant)\//,en ? '/zh-hant/' : '/en/') : null;
+if (visual) {
+  document.addEventListener('DOMContentLoaded',() => {
+    for (const link of document.links) {
+      if (link.matches('[data-portfolio],.portfolio,.back,#portfolio') || ['/', '/?lang=en'].includes(link.getAttribute('href'))) link.href = gallery;
+      else if (link.matches('[hreflang],#language,.locale,a.language,[data-language]') || ['?lang=en','./'].includes(link.getAttribute('href'))) link.href = counterpart;
+    }
+  },{once:true});
+}
+if (document.querySelector('canvas[data-art]:not([data-self-rendered])')) {
   import('./brand-light.mjs').then(({ light }) => light()).catch(() => {
     document.querySelector('canvas[data-art]').dataset.status = 'fallback';
   });
@@ -37,7 +48,7 @@ function makeControls() {
     </style>
     <footer>
       <span>${choose('試用資料僅供此瀏覽器使用，保留最多 7 天。','This browser’s demo data lasts up to 7 days.')}</span>
-      <a href="${en?'/?lang=en':'/'}">${choose('全部系統','All systems')}</a>
+      <a href="${gallery}">${visual ? choose('全部作品','All projects') : choose('全部系統','All systems')}</a>
       <a class="team"></a>
       <a class="language" lang="${en?'zh-Hant':'en'}">${choose('English','繁體中文')}</a>
       <button class="reset">${choose('重設試用資料','Reset demo')}</button>
@@ -49,7 +60,7 @@ function makeControls() {
       <button class="confirm">${choose('確認重設','Reset data')}</button></div>
     </dialog>
     <div role="alert"></div>`;
-  shadow.querySelector('.language').href = other.href;
+  shadow.querySelector('.language').href = counterpart || other.href;
   document.body.append(host);
   const dialog = shadow.querySelector('dialog');
   shadow.querySelector('.cancel').onclick = () => dialog.close();

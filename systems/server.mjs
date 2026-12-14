@@ -5,7 +5,7 @@ import { createServer } from 'node:http';
 import { dirname, extname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const projects = new Set(['ember', 'stockroom', 'bloom', 'relay', 'kiln', 'proof', 'morrow', 'pogo', 'sill']);
+const projects = new Set(['ember', 'stockroom', 'bloom', 'relay', 'kiln', 'proof', 'morrow', 'pogo', 'sill','keyform','pelagic','groove']);
 const cookieName = 'gq_demo';
 const lifetime = 7 * 24 * 60 * 60;
 const requestLimit = 64 * 1024;
@@ -184,6 +184,7 @@ async function serveFile(request, response, publicRoot, pathname) {
 export function createSystemServer({
   host = '127.0.0.1',
   root = import.meta.dirname,
+  publicRoot = resolve(root, 'public'),
   databasePath = resolve(root, '../.runs/systems/demo.sqlite'),
   postgresUrl, publicOrigin,
 } = {}) {
@@ -195,7 +196,6 @@ export function createSystemServer({
   const enforce = makeLimiter();
   const workspace = openWorkspace({ databasePath, postgresUrl });
   workspace.catch(() => console.error('Workspace unavailable'));
-  const publicRoot = resolve(root, 'public');
   const server = createServer(async (request, response) => {
     for (const [key, value] of Object.entries(headers)) response.setHeader(key, value);
     try {

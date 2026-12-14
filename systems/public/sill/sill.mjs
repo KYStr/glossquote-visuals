@@ -1,4 +1,5 @@
 import { connect } from '../client.mjs';
+import { walk } from './walk.mjs';
 import { dates, times, upcoming, isOpen, references, quote } from './plan.mjs';
 import { en, t, projects, title, useName, finish, scope, ping, nt, statuses } from './projects.mjs';
 
@@ -32,7 +33,9 @@ if (en) {
   $('meta[property="og:url"]').content = $('link[rel=canonical]').href;
 }
 
+const tour = walk(t);
 function selectProject(key) {
+  tour.select(key);
   const item = projects[key];
   const last = references[selected];
   const keepDraft = editing || form.elements.reference.value !== selected ||

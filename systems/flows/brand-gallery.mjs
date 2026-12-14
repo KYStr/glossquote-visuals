@@ -1,93 +1,227 @@
-// Verify the two gallery routes, the preview, the public metadata and
-// the initial compressed resource budget in a new profile per case.
+// Build Visuals first with node edition/build.mjs. GQ_LIVE=1 checks the two
+// fixed public origins instead. Both modes use isolated, GET-only profiles.
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { fileURLToPath } from 'node:url';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { chromium } from 'playwright';
 import { createSystemServer } from '../server.mjs';
 
-const out = new URL('../../.runs/brands/gallery/',import.meta.url);
-await mkdir(out,{recursive:true});
-const server = createSystemServer({databasePath:':memory:'});
-server.listen(0,'127.0.0.1');
-await once(server,'listening');
-const baseURL = 'http://127.0.0.1:' + server.address().port;
-const publicOrigin = 'https://demo.glossquote.com';
-const browser = await chromium.launch({channel:'chrome',headless:true});
-const cases = [], failures = [];
+const live = process.env.GQ_LIVE === '1';
+const visuals = 'https://visuals.glossquote.com';
+const studio = 'https://demo.glossquote.com';
+const brands = ['groove','keyform','morrow','pelagic','pogo','sill'];
+const systems = ['bloom','ember','kiln','proof','relay','stockroom'];
+const root = resolve(import.meta.dirname,'../../.runs/edition');
+const site = resolve(root,'site');
+const out = resolve(root,live ? 'gallery-live' : 'gallery');
+const servers = [], cases = [], failures = [];
+
+async function local(publicRoot) {
+  const server = createSystemServer({databasePath:':memory:',publicRoot});
+  servers.push(server);
+  server.listen(0,'127.0.0.1');
+  await once(server,'listening');
+  return 'http://127.0.0.1:' + server.address().port;
+}
+
+async function layout(page,lang) {
+  await page.evaluate(() => document.fonts.ready);
+  assert.equal(await page.locator('html').getAttribute('lang'),lang);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  assert(overflow <= 1, page.url() + ' horizontal overflow ' + overflow);
+}
+
+async function metadata(page,path) {
+  const info = await page.evaluate(() => ({
+    title:document.title,
+    description:document.querySelector('meta[name=description]')?.content,
+    canonical:document.querySelector('link[rel=canonical]')?.href,
+    alternates:Object.fromEntries([...document.querySelectorAll('link[hreflang]')].map(a=>[a.hreflang,a.href])),
+    og:Object.fromEntries([...document.querySelectorAll('meta[property^="og:"]')].map(m=>[m.getAttribute('property').slice(3),m.content]))
+  }));
+  const tail = path.replace(/^\/(en|zh-hant)\//,'/');
+  assert(info.title && info.description && info.og.title && info.og.description,'Missing title or description');
+  assert.equal(info.canonical,visuals+path);
+  assert.equal(info.og.url,info.canonical);
+  assert.equal(info.alternates['zh-Hant'],visuals+'/zh-hant'+tail);
+  assert.equal(info.alternates.en,visuals+'/en'+tail);
+  assert.equal(new URL(info.og.image).origin,visuals);
+  const image = await page.request.get(new URL(info.og.image).pathname,{maxRedirects:0});
+  assert(image.ok() && image.headers()['content-type']?.startsWith('image/'),info.og.image);
+  return info;
+}
+
+async function links(page,selector='a[href]') {
+  return page.locator(selector).evaluateAll(nodes=>nodes.map(a=>a.href));
+}
+
+async function options(page,expected) {
+  const select = page.locator('#system');
+  await select.waitFor();
+  assert.deepEqual(await select.locator('option').evaluateAll(opts=>opts.map(o=>o.value).sort()),expected);
+}
+
+async function run(browser,baseURL,label,lang,width,check) {
+  const row = {label,lang,width};
+  cases.push(row);
+  const page = await browser.newPage({
+    baseURL,timezoneId:'Asia/Taipei',serviceWorkers:'block',
+    viewport:{width,height:width===320?568:width===390?844:900},
+    isMobile:width<600,hasTouch:width<600,
+    reducedMotion:label==='visuals' && width!==320 ? 'no-preference' : 'reduce'
+  });
+  page.setDefaultTimeout(live?18000:8000);
+  const fail = error => failures.push([label,lang,width,error]);
+  const responses = [];
+  page.on('pageerror',error=>fail(error.message));
+  page.on('response',res=>{
+    if (res.status()>=400) fail([res.status(),res.url()]);
+    responses.push(res);
+  });
+  await page.route('**/*',route=>{
+    const req = route.request(), url = new URL(req.url());
+    if (req.method()==='GET' && (url.origin===baseURL || ['blob:','data:'].includes(url.protocol))) return route.continue();
+    fail([req.method(),req.url()]);
+    return route.abort();
+  });
+  try {
+    await check(page,row,responses);
+    console.log(label,lang,width,row.bytes ?? '');
+  } catch(error) { fail(error.stack.slice(0,640)); }
+  finally { await page.close(); }
+}
+
+let browser;
 try {
-  for (const slug of ['morrow','pogo','sill']) {
-    for (const en of [false,true]) {
-      const lang = en ? 'en' : 'zh-Hant';
-      const suffix = en ? '?lang=en' : '';
-      const path = '/' + slug + '/';
-      const page = await browser.newPage({baseURL,viewport:{width:1440,height:900},timezoneId:'Asia/Taipei'});
-      page.setDefaultTimeout(8000);
-      const requests = [];
-      const row = {slug,lang};
-      cases.push(row);
-      page.on('pageerror',error => failures.push([slug,lang,error.message]));
-      page.on('request',request => {
-        const url = new URL(request.url());
-        if (!['blob:','data:'].includes(url.protocol) && url.origin !== baseURL) failures.push([slug,lang,url.origin]);
-      });
-      page.on('response',r => {
-        if (r.status() >= 400) failures.push([slug,lang,r.status(),r.url()]);
-        requests.push(r);
-      });
-      try {
+  const v = live ? visuals : await local(site);
+  const s = live ? studio : await local();
+  const release = live
+    ? await (await fetch(visuals+'/release.json',{redirect:'error'})).json()
+    : JSON.parse(await readFile(resolve(site,'release.json'),'utf8'));
+  const legacy = [...release.works,...release.carriedWorks].map(work=>work.slug).sort();
+  assert.equal(new Set(legacy).size,19);
+  await mkdir(out,{recursive:true});
+  browser = await chromium.launch({channel:'chrome',headless:true});
+  for (const lang of ['zh-Hant','en']) {
+    const en = lang==='en';
+    const home = en ? '/en/' : '/zh-hant/';
+    const other = en ? '/zh-hant/' : '/en/';
+    const suffix = en ? '?lang=en' : '';
+    const projects = brands.map(slug=>v+home+'works/'+slug+'/');
+    for (const width of [1440,320]) {
+      await run(browser,s,'studio',lang,width,async page=>{
         await page.goto('/'+suffix);
-        await page.locator('[data-filter=brand]').click();
-        const card = page.locator('.project.'+slug);
-        const feature = page.locator('.feature[href="'+path+suffix+'"]');
-        assert.equal(await card.getAttribute('href'),path+suffix);
-        assert.equal(await feature.count(),1);
-        await card.scrollIntoViewIfNeeded();
-        await card.locator('img[src]').evaluate(img=>img.decode());
-        requests.length = 0;
-        await feature.click();
-        await page.locator('gq-demo .team').waitFor();
+        await page.locator('.project').first().waitFor();
+        await layout(page,lang);
+        assert.deepEqual((await links(page,'.project')).sort(),systems.map(slug=>s+'/'+slug+'/'+suffix));
+        assert.deepEqual(await page.locator('input[name=system]').evaluateAll(inputs=>inputs.map(i=>i.value).sort()),systems);
+        const hrefs = await links(page);
+        assert(hrefs.includes(visuals+home));
+        assert(!hrefs.some(url=>brands.some(slug=>new URL(url).pathname.endsWith('/'+slug+'/'))));
+        await page.locator('#account').click();
+        await page.locator('#show-register').click();
+        await options(page,systems);
+      });
+      await run(browser,v,'visuals',lang,width,async (page,row)=>{
+        await page.goto(home);
+        await layout(page,lang);
+        row.metadata = await metadata(page,home);
+        const hrefs = await links(page);
+        assert(hrefs.includes(v+other) && hrefs.includes(v+home+'archive/'));
+        assert.deepEqual([...new Set(hrefs.filter(url=>url.includes('/works/')))].sort(),projects);
+        const cards = await links(page,'#works a[href]');
+        assert.deepEqual([...new Set(cards.filter(url=>url.includes('/works/')))].sort(),projects);
+        const art = page.locator('canvas[data-art=pelagic]');
+        const toggle = page.locator('[data-motion]');
+        await art.waitFor();
+        await toggle.waitFor();
+        if (width===320) {
+          assert.equal(await art.getAttribute('data-status'),'paused');
+        } else {
+          await page.locator('canvas[data-art=pelagic][data-ready=true]').waitFor();
+          await toggle.click();
+          assert.equal(await art.getAttribute('data-status'),'paused');
+        }
+        await page.screenshot({path:resolve(out,'visuals-'+lang+'-'+width+'.png')});
+        for (const img of await page.locator('#works img').all()) {
+          await img.scrollIntoViewIfNeeded();
+          await img.evaluate(el=>el.decode());
+        }
+        await layout(page,lang);
+      });
+      await run(browser,v,'archive',lang,width,async (page,row)=>{
+        await page.goto(home+'archive/');
+        await layout(page,lang);
+        row.metadata = await metadata(page,home+'archive/');
+        const hrefs = await links(page);
+        assert(hrefs.includes(v+other+'archive/') && hrefs.includes(v+home));
+        assert.deepEqual([...new Set(hrefs.filter(url=>url.includes('/works/')))].sort(),
+          legacy.map(slug=>v+home+'works/'+slug+'/').sort());
+      });
+    }
+    for (const slug of brands) for (const width of [1440,390]) {
+      await run(browser,v,slug,lang,width,async (page,row,responses)=>{
+        const path = home+'works/'+slug+'/';
+        const counterpart = other+'works/'+slug+'/';
+        await page.goto(home);
+        const card = page.locator('#works a[href]').filter({visible:true});
+        const index = (await card.evaluateAll(as=>as.map(a=>a.href))).indexOf(v+path);
+        assert(index>=0,'Missing project card '+path);
+        await card.nth(index).click();
+        await page.waitForURL(v+path);
+        await page.locator('gq-demo .team[href]').waitFor();
         await page.waitForLoadState('networkidle');
-        const metadata = row.metadata = await page.evaluate(()=>({
-          lang:document.documentElement.lang,title:document.title,
-          description:document.querySelector('meta[name=description]').content,
-          canonical:document.querySelector('link[rel=canonical]').href,
-          alternates:Object.fromEntries([...document.querySelectorAll('link[hreflang]')].map(link=>[link.hreflang,link.href])),
-          og:Object.fromEntries([...document.querySelectorAll('meta[property^="og:"]')].map(m=>[m.getAttribute('property').slice(3),m.content])),
-          storage:[Object.keys(localStorage),Object.keys(sessionStorage)]
-        }));
-        const doc = requests.findIndex(response => response.request().isNavigationRequest());
-        assert(doc >= 0);
-        row.assets = await Promise.all(requests.slice(doc).map(async r=>{
+        await layout(page,lang);
+        const doc = responses.findIndex(r=>r.request().isNavigationRequest() && r.url()===v+path);
+        assert(doc>=0,'Missing navigation response');
+        const initial = responses.slice(doc).filter(r=>r.ok());
+        assert(initial.some(r=>r.url()===v+'/api/'+slug),'No successful trial API response');
+        assert(initial.some(r=>r.headers()['content-type']?.startsWith('text/css')),'No CSS loaded');
+        row.assets = await Promise.all(initial.map(async r=>{
           const data = await r.body();
           return {path:new URL(r.url()).pathname,bytes:Math.min(data.byteLength,gzipSync(data).length)};
         }));
         row.bytes = row.assets.reduce((n,asset)=>n+asset.bytes,0);
-        console.log(slug,lang,row.bytes,'compressed bytes');
-        assert(row.bytes <= 2*1024*1024,'Two MiB initial resource budget');
-        assert.equal(metadata.lang,lang);
-        assert.equal(metadata.canonical,publicOrigin+path+suffix);
-        assert.equal(metadata.og.url,metadata.canonical);
-        assert(metadata.og.title && metadata.og.description && metadata.description);
-        assert(metadata.og.image.startsWith(publicOrigin+path));
-        assert((await page.request.get(metadata.og.image.slice(publicOrigin.length))).ok());
-        assert.equal(metadata.alternates['zh-Hant'],publicOrigin+path);
-        assert.equal(metadata.alternates.en,publicOrigin+path+'?lang=en');
-        await page.locator('gq-demo .language').click();
-        await page.locator('gq-demo .team').waitFor();
-        assert.equal(await page.locator('html').getAttribute('lang'),en?'zh-Hant':'en');
-        assert.notEqual(await page.title(),metadata.title);
-        await page.locator('gq-demo .team').click();
-        await page.locator('#system').waitFor();
+        assert(row.bytes<=2*1024*1024,'Two MiB initial resource budget exceeded, got '+row.bytes);
+        row.metadata = await metadata(page,path);
+        const hrefs = await page.evaluate(()=>[...document.links].map(a=>a.href));
+        assert(hrefs.includes(v+home) && hrefs.includes(v+counterpart),'Missing portfolio or language link');
+        const team = page.locator('gq-demo .team');
+        const target = new URL(await team.evaluate(a=>a.href));
+        assert.equal(target.origin+target.pathname,v+'/team/');
+        assert.equal(target.searchParams.get('system'),slug);
+        assert.equal(target.searchParams.get('lang'),en?'en':null);
+        assert.equal(await page.locator('gq-demo .language').evaluate(a=>a.href),v+counterpart);
+        await team.click();
+        await options(page,brands);
+        await layout(page,lang);
         assert.equal(await page.locator('#system').inputValue(),slug);
-        await page.locator('#poster img').evaluate(img=>img.decode());
-        await page.screenshot({path:fileURLToPath(new URL(slug+'-team-'+(en?'zh':'en')+'.png',out))});
-      } catch (error) { failures.push([slug,lang,error.stack.slice(0,450)]); }
-      finally { await page.close(); }
+        assert.equal(await page.locator('#systems').evaluate(a=>a.href),v+home+'#works');
+        const poster = page.locator('#poster img');
+        await poster.evaluate(img=>img.decode());
+        assert.equal(await poster.evaluate(img=>img.src),v+'/shots/'+slug+(en?'-en':'')+'.webp');
+        await page.screenshot({path:resolve(out,slug+'-team-'+lang+'-'+width+'.png')});
+        if (width===1440) {
+          await page.goBack();
+          await page.locator('gq-demo .language').click();
+          await page.waitForURL(v+counterpart);
+          await page.locator('gq-demo .team[href]').waitFor();
+          await layout(page,en?'zh-Hant':'en');
+          assert.notEqual(await page.title(),row.metadata.title);
+        }
+      });
     }
   }
-  await writeFile(new URL('report.json',out),JSON.stringify({cases,failures},null,2)+'\n');
+  for (const slug of brands) {
+    const titles = cases.filter(r=>r.label===slug && r.width===1440).map(r=>r.metadata?.title);
+    if (titles[0]===titles[1]) failures.push([slug,'Localized titles expected',titles]);
+  }
+  await writeFile(resolve(out,'report.json'),JSON.stringify({live,commit:release.commit,cases,failures},null,2)+'\n');
   assert.deepEqual(failures,[]);
-} finally { await browser.close(); server.close(); }
+  console.log('PASS',cases.length,'gallery, archive, brand and Studio checks',release.commit);
+} finally {
+  await browser?.close();
+  for (const server of servers) server.close();
+}

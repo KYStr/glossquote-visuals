@@ -1,0 +1,91 @@
+export const projects = [
+  ['keyform','鍵序','Keyform','訂製鍵盤','Custom keyboards','layers.webp','拆開 K65，選一組順手的軸。','Take apart a K65 and choose your switches.'],
+  ['sill','隅所','Sill','空間設計','Interior design','light.webp','走進映庭，預約設計初談。','Step into Courtyard Light and book a consultation.'],
+  ['groove','刻室','Groove','黑膠唱片','Record shop','red.svg','把唱針放下，留一張喜歡的唱片。','Drop the needle and reserve a record.'],
+  ['pelagic','洄洋','Pelagic','海洋特展','Aquarium','bloom.webp','跟著水母游，挑一個夜間場次。','Follow the jellyfish and book a night visit.'],
+  ['morrow','暮枝','Morrow','花藝工作室','Floral atelier','hero.webp','選一束當季的花，寫一張卡片。','Order a seasonal bouquet with a personal note.'],
+  ['pogo','汽島','Pogo','氣泡飲','Fruit soda','guava.webp','混搭三種口味，裝滿一箱氣泡飲。','Mix a case of fruit soda from three flavours.']
+];
+export const origin = 'https://visuals.glossquote.com';
+export function gallery(locale) {
+  const en = locale === 'en';
+  const t = (zh,eng) => en ? eng : zh;
+  const title = t('GlossQuote Visuals｜品牌網站選集','GlossQuote Visuals — Selected brand websites');
+  const description = t('從客製鍵盤、室內設計到海洋館的夜間展覽，走進六個品牌，親手試試它們的服務。',
+    'Explore six interactive brand websites, from custom keyboards and interior design to a night at the aquarium.');
+  const arrow = (rotation=0) => `<svg aria-hidden="true" width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.55"><path transform="rotate(${rotation} 14 14)" d="M2 14h24m-10-10 10 10-10 10"/></svg>`;
+  const sign = `<svg class="iris" aria-hidden="true" viewBox="-24 -24 48 48" fill="none" stroke="currentColor" stroke-width="1.9">${Array.from({length:9},(_,i)=>`<ellipse rx="8.5" ry="22" transform="rotate(${i*20})"/>`).join('')}</svg>`;
+  return `<!doctype html>
+<html lang="${t('zh-Hant','en')}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>${title}</title>
+  <meta name="description" content="${description}">
+  <meta name="theme-color" content="#081629">
+  <link rel="canonical" href="${origin}/${locale}/">
+  <link rel="alternate" hreflang="zh-Hant" href="${origin}/zh-hant/">
+  <link rel="alternate" hreflang="en" href="${origin}/en/">
+  <link rel="alternate" hreflang="x-default" href="${origin}/zh-hant/">
+  <meta property="og:url" content="${origin}/${locale}/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="${title}">
+  <meta property="og:description" content="${description}">
+  <meta property="og:image" content="${origin}/${locale}/works/pelagic/drift.webp">
+  <link rel="icon" href="/media/mark.svg">
+  <link rel="stylesheet" href="/edition.css">
+  <script type="module" src="./works/pelagic/ocean.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#works">${t('跳至作品','Skip to work')}</a>
+  <main>
+    <section class="hero" aria-labelledby="title" id="top">
+      <picture><source media="(max-width:700px)" srcset="./works/pelagic/rise.webp">
+        <img fetchpriority="high" src="./works/pelagic/drift.webp" width="1578" height="987" alt="">
+      </picture>
+      <canvas data-art="pelagic" data-self-rendered tabindex="0" role="img" aria-label="${t('粉橘水母在深海中游動。按方向鍵引導，Home 鍵回到原處。','A pink jellyfish drifts in the deep. Guide it with the arrow keys and reset with Home.')}"></canvas>
+      <header>
+        <a class="mark" href="./">${sign}GlossQuote</a>
+        <nav aria-label="${t('主選單','Navigation')}">
+          <a href="#works">${t('作品一覽','Index')} <sup>06</sup></a>
+          <a href="./archive/">${t('舊作品','Archive')}</a>
+          <a class="lang" href="/${t('en','zh-hant')}/" lang="${t('en','zh-Hant')}" hreflang="${t('en','zh-Hant')}">${t('EN','繁中')}</a>
+        </nav>
+      </header>
+      <div class="lead">
+        <p><i></i> ${t('品牌網站選集','Selected brand websites')}</p>
+        <h1 id="title" lang="en">Visuals</h1>
+        <a class="explore" href="#works"><span>${arrow(90)}</span>${t('瀏覽六件作品','Explore six projects')}</a>
+      </div>
+      <div class="controls">
+        <button type="button" data-motion hidden>
+          <span data-pause><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M4 2h3v14H4zm7 0h3v14h-3z"/></svg></span>
+          <span data-play hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M4 1l12 8-12 8z"/></svg></span>
+        </button>
+        <span data-hint hidden><span class="desktop-hint">${t('移動游標引導水母','Move to guide the jellyfish')}</span><span class="mobile-hint">${t('輕觸引導水母','Tap to guide')}</span></span>
+        <a class="feature" href="./works/pelagic/"><em>${t('洄洋','Pelagic')}</em> ${t('PELAGIC','AQUARIUM')} ${arrow(-45)}</a>
+      </div>
+    </section>
+    <section id="works" aria-labelledby="index" tabindex="-1">
+      <div class="heading"><h2 id="index">${t('作品一覽','Selected work')}<sup>06</sup></h2><span>${t('點選作品，進入品牌網站','Select a project to visit the site')}</span></div>
+      <div class="grid">
+${projects.map(([slug,zh,name,category,type,photo,detail,detailEn],idx)=>`        <a class="project ${slug}" href="./works/${slug}/">
+          <div class="cover"><img loading="lazy" decoding="async" src="./works/${slug}/${photo}" width="1080" height="720" alt="">${slug==='groove'?'<img loading="lazy" src="./works/groove/red-label.svg" alt="" width="240" height="240">':''}</div>
+          <div class="caption"><small>0${idx+1}</small>
+            <div><h3>${t(zh+' <span>'+name.toUpperCase()+'</span>',name)}</h3>
+            <p>${t(detail,detailEn)}</p></div>
+            <span>${t(category,type)}</span>${arrow(-45)}
+          </div>
+        </a>`).join('\n')}
+      </div>
+    </section>
+  </main>
+  <footer><a class="mark" href="#top">${sign}GlossQuote</a>
+    <a href="./archive/">${t('舊作品','Archive')}</a>
+    <a href="https://demo.glossquote.com/${en?'?lang=en':''}">Studio ↗</a>
+    <a href="#top" aria-label="${t('回到頂端','Back to top')}">${arrow(-90)}</a>
+  </footer>
+</body>
+</html>
+`;
+}

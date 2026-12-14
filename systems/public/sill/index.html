@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>隅所 SILL 空間設計事務所｜住宅與商業空間 · Interior Design Studio</title>
   <meta name="description" content="看隅所的住宅與商業設計，從喜歡的案例試算裝修與設計費，預約台北工作室的初談。">
-  <link rel="canonical" href="https://demo.glossquote.com/sill/">
-  <link rel="alternate" hreflang="zh-Hant" href="https://demo.glossquote.com/sill/">
-  <link rel="alternate" hreflang="en" href="https://demo.glossquote.com/sill/?lang=en">
-  <link rel="alternate" hreflang="x-default" href="https://demo.glossquote.com/sill/">
+  <link rel="canonical" href="https://visuals.glossquote.com/zh-hant/works/sill/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://visuals.glossquote.com/zh-hant/works/sill/">
+  <link rel="alternate" hreflang="en" href="https://visuals.glossquote.com/en/works/sill/">
+  <link rel="alternate" hreflang="x-default" href="https://visuals.glossquote.com/zh-hant/works/sill/">
   <meta property="og:title" content="隅所 SILL 空間設計事務所 · Interior Design Studio">
   <meta property="og:description" content="住宅與商業空間作品、裝修試算與設計初談。">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://demo.glossquote.com/sill/">
-  <meta property="og:image" content="https://demo.glossquote.com/sill/light.webp">
+  <meta property="og:url" content="https://visuals.glossquote.com/zh-hant/works/sill/">
+  <meta property="og:image" content="https://visuals.glossquote.com/zh-hant/works/sill/light.webp">
   <meta property="og:image:alt" content="映庭住宅的清水混凝土牆、橡木餐室與庭院">
   <meta property="og:locale" content="zh_TW">
   <link rel="icon" href="mark.svg">
@@ -33,7 +33,7 @@
   </svg>
   <div class="wrap">
     <header>
-      <a class="back" href="/"><svg class="flip" aria-hidden="true"><use href="#arrow"/></svg><span data-en="Portfolio">作品集</span></a>
+      <a class="back" data-portfolio href="/"><svg class="flip" aria-hidden="true"><use href="#arrow"/></svg><span data-en="Portfolio">作品集</span></a>
       <nav aria-label="主選單" data-label="Main">
         <a href="#work" data-en="Projects">精選作品</a>
         <a href="#plan" data-en="Cost planner">服務與試算</a>
@@ -67,10 +67,17 @@
         </div>
         <div class="frame">
           <picture><source id="mobile-photo" media="(max-width:700px)" srcset="light-square.webp"><img id="panorama" src="light.webp" width="1923" height="818" fetchpriority="high" alt="午後的北投住宅，庭院樹影穿過落地窗，灑在清水混凝土和橡木牆上"></picture>
-          <canvas data-art="sill" aria-hidden="true"></canvas>
+          <canvas data-art="sill" data-self-rendered hidden tabindex="0" aria-label="映庭立體漫遊" data-label="Walk through Courtyard Light" aria-describedby="walk-guide"></canvas>
+          <div class="walk-panel" hidden>
+            <button type="button" id="enter-room" aria-describedby="walk-guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V3M4 11L12 3L20 11"/></svg><span data-en="Walk in">走入</span></button>
+            <button type="button" id="back-room" aria-label="後退" data-label="Step back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3V21M4 13L12 21L20 13"/></svg></button>
+            <button type="button" id="home-room" aria-label="回到原視角" data-label="Reset view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 3v8h8"/></svg></button>
+            <span id="walk-guide"><span data-en="W A S D to move">W A S D 移動</span><span data-en="Drag to look around">拖曳環顧</span></span>
+          </div>
+          <button type="button" id="photo-mode" hidden><span data-en="Photo">看照片</span></button>
           <button type="button" data-motion hidden>
-            <span data-pause><span class="sr" data-en="Pause shadows">暫停窗影</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3V17M14 3V17" stroke-width="2.4"/></svg></span>
-            <span data-play hidden><span class="sr" data-en="Play shadows">播放窗影</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3L16 10L5 17Z" fill="currentColor"/></svg></span>
+            <span data-pause><span class="sr" data-en="Pause walkthrough">暫停漫遊</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3V17M14 3V17" stroke-width="2.4"/></svg></span>
+            <span data-play hidden><span class="sr" data-en="Play walkthrough">播放漫遊</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3L16 10L5 17Z" fill="currentColor"/></svg></span>
           </button>
         </div>
         <div class="caption">

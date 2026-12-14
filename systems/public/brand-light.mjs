@@ -1,7 +1,7 @@
 // Transparent light passes. All positions are in the plane of the photograph.
 // No texture warping: the subject, printed type and architecture stay still.
 const program = /* wgsl */ `
-struct Frame { size: vec2f, time: f32, scale: f32, crop: vec4f, room: f32 }
+struct Frame { size: vec2f, time: f32, scale: f32 }
 @group(0) @binding(0) var<uniform> f: Frame;
 
 @vertex fn vertex(@builtin(vertex_index) index: u32) -> @builtin(position) vec4f {
@@ -90,55 +90,6 @@ const passes = {
     let near = bubbles(p*5.,f.time,4.3,4./f.scale);
     let far = bubbles(p*9.+.5,f.time*.86,8.25,7./f.scale);
     return over(near,far*.85)*margin;
-  }`,
-  sill: /* wgsl */ `
-  fn pane(v: f32, w: f32, blur: f32) -> f32 {
-    return smoothstep(0.,blur,v)*(1.-smoothstep(w,w+blur,v));
-  }
-  @fragment fn fragment(@builtin(position) xy: vec4f) -> @location(0) vec4f {
-    let uv = xy.xy/f.size;
-    let image = uv*f.crop.xy + f.crop.zw;
-    var p = vec2f(image.x*2.34,image.y);
-    var receiving = 1.;
-    // Matte the unlit parts of each room. Align with object-fit:cover in
-    // the actual picture, including the tighter portrait art direction.
-    if (f.room == 0.) {
-      let alcove = pane(image.x-.406,.198,.012)*(1.-smoothstep(.54,.63,p.y))*smoothstep(.15,.2,p.y);
-      let garden = smoothstep(.726,.78,image.x)*(1.-smoothstep(.57,.82,p.y));
-      receiving = (1.-alcove)*(1.-garden);
-    } else if (f.room == 1.) {
-      p.x = 2.34-p.x;
-      receiving = smoothstep(.10,.18,image.x)*(1.-smoothstep(.41,.96,image.x))*smoothstep(.23,.66,p.y);
-    } else if (f.room == 2.) {
-      let glass = pane(image.x-.237,.512,.05)*(1.-smoothstep(.5,.61,p.y));
-      receiving = 1.-glass;
-    } else {
-      // The square compositions include the ceiling and more foreground.
-      p = image;
-      if (f.room == 3.) {
-        let dining = pane(p.x-.394,.202,.012)*pane(p.y-.38,.203,.012);
-        let courtyard = smoothstep(.724,.78,p.x)*(1.-smoothstep(.6,.73,p.y));
-        receiving = (1.-dining)*(1.-courtyard)*smoothstep(.26,.36,p.y);
-      } else if (f.room == 4.) {
-        receiving = smoothstep(.43,.64,p.y)*smoothstep(.095,.18,p.x)*(1.-smoothstep(.4,.95,p.x));
-        p.x = 1.-p.x;
-      } else {
-        let ocean = pane(p.x-.167,.571,.066)*(1.-smoothstep(.48,.58,p.y));
-        receiving = (1.-ocean)*smoothstep(.21,.39,p.y);
-      }
-    }
-    let t = f.time;
-    let y = select(min(p.y,.74)+max(.0,p.y-.74)*.38,p.y,f.room >= 3.);
-    let h = y+p.x*.44 + .124*sin(t*.74-.6)+.023*sin(t*1.35);
-    let blur = mix(.041,.012,smoothstep(.1,1.,p.x));
-    let transom = pane(h-.46,.24,blur)+pane(h-.737,.49,blur)+pane(h-1.28,.23,blur);
-    let x = p.x-.052*sin(t*.74-.6)+max(.0,p.y-.74)*.32;
-    let sash = 1.-spot(fract(x*1.87+.37)-.5,.024,blur);
-    let sun = transom*sash;
-    let ambient = 1.-smoothstep(.4,.74,abs(h-1.));
-    let rays = tint(vec3f(1.,.812,.558),sun*.134*receiving);
-    let shade = tint(vec3f(.095,.065,.038),ambient*(1.-sun)*.222*receiving);
-    return over(rays,shade);
   }`
 };
 
@@ -199,19 +150,7 @@ export async function light(play = false) {
     context = canvas.getContext('webgpu');
     if (!context) return fallback();
     context.configure({device,format,alphaMode:'premultiplied'});
-    const values = new Float32Array(12);
-    const photo = document.getElementById('panorama');
-    function artDirection() {
-      if (!photo?.naturalWidth) return;
-      const aspect = photo.naturalWidth / photo.naturalHeight;
-      const ratio = (canvas.width / canvas.height)/aspect;
-      const [x,y] = getComputedStyle(photo).objectPosition.split(' ').map(v => parseFloat(v)/100);
-      const w = Math.min(1,ratio), h = Math.min(1,1/ratio);
-      const project = photo.currentSrc.split('/').pop();
-      const room = (aspect < 1.85 ? 3 : 0) + (project.startsWith('kiln') ? 1 : project.startsWith('tide') ? 2 : 0);
-      values.set([w,h,x*(1-w),y*(1-h),room],4);
-    }
-    photo?.addEventListener('load',() => { artDirection(); refresh(); },{signal});
+    const values = new Float32Array(4);
     const buffer = device.createBuffer({size:values.byteLength,usage:GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST});
     const uniforms = device.createBindGroup({
       layout:pipeline.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer}}]
@@ -252,7 +191,6 @@ export async function light(play = false) {
       if (canvas.width === x && canvas.height === y) return;
       canvas.width = x;
       canvas.height = y;
-      artDirection();
       refresh();
     }
     const intersection = new IntersectionObserver(([entry]) => {

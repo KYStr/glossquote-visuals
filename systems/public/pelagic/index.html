@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>洄洋 PELAGIC｜海洋館夜間水母特展</title>
+  <meta name="description" content="在洄洋海洋館跟著水母游過三座展廳。每晚三場，每場 60 分鐘。查看展覽導覽與場次餘額，試訂夜間入場券。">
+  <meta name="theme-color" content="#020b1d">
+  <link rel="canonical" href="https://visuals.glossquote.com/zh-hant/works/pelagic/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://visuals.glossquote.com/zh-hant/works/pelagic/">
+  <link rel="alternate" hreflang="en" href="https://visuals.glossquote.com/en/works/pelagic/">
+  <link rel="alternate" hreflang="x-default" href="https://visuals.glossquote.com/zh-hant/works/pelagic/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="洄洋 PELAGIC｜海洋館夜間水母特展">
+  <meta property="og:description" content="在洄洋海洋館跟著水母游過三座展廳。每晚三場，每場 60 分鐘。查看展覽導覽與場次餘額，試訂夜間入場券。">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:url" content="https://visuals.glossquote.com/zh-hant/works/pelagic/">
+  <meta property="og:image" content="https://visuals.glossquote.com/zh-hant/works/pelagic/drift.webp">
+  <meta property="og:image:alt" content="深藍水中，巨大的橘粉色水母張開透明傘膜，帶著細長的觸手向上游。">
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./pelagic.css">
+  <script type="module" src="./visit.mjs"></script>
+  <script type="module" src="./ocean.mjs"></script>
+</head>
+<body>
+<svg class="symbols" width="0" height="0" aria-hidden="true">
+  <symbol id="arrow" viewBox="0 0 32 20"><path d="M1 10h29M21 1l9 9-9 9"/></symbol>
+  <symbol id="ticket" viewBox="0 0 24 24"><path d="M2 5h20v5c-3 0-3 4 0 4v5H2v-5c3 0 3-4 0-4ZM15 5v2m0 4v2m0 4v2"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M19 16A9 9 0 0 1 9 4a8.8 8.8 0 1 0 10 12Z"/><path d="M17 3v7m-3.5-3.5h7"/></symbol>
+  <symbol id="pointer" viewBox="0 0 24 24"><path d="M10 9l12 5-5 2-2 5ZM6 6a5 5 0 0 1 8 0M6 13a5 5 0 0 1-1-4M7 18A9 9 0 1 1 19 9"/></symbol>
+</svg>
+<main>
+  <section id="top" class="hero" aria-labelledby="title">
+    <picture>
+      <source media="(max-width:700px)" srcset="./rise.webp">
+      <img src="./drift.webp" width="1578" height="987" fetchpriority="high" alt="橘粉色的水母在藍色水母群間展開傘膜，透明的觸手向下飄落。" data-alt="A translucent coral jellyfish unfurls its bell among a group of smaller blue jellies.">
+    </picture>
+    <canvas data-art="pelagic" data-self-rendered tabindex="0" role="img" aria-label="使用方向鍵引導水母，Home 鍵讓牠回到原處。" data-label="Guide the jelly with arrow keys. Press Home to return it to the centre."></canvas>
+    <header>
+      <a href="#top" class="brand"><img src="./mark.svg" alt="" width="44" height="48"><span>PELAGIC<small>AQUARIUM</small></span></a>
+      <nav aria-label="主要導覽" data-label="Main navigation">
+        <a class="wide" href="#guide" data-en="Exhibition">展覽導覽</a>
+        <a class="wide" href="#visit" data-en="Plan a visit">參觀資訊</a>
+        <a data-portfolio class="wide" href="/"><span data-en="Portfolio">作品集</span> ↗</a>
+        <a class="language" hreflang="en" href="?lang=en" aria-label="English">EN</a>
+        <a class="wallet" href="#passes"><svg class="icon" aria-hidden="true"><use href="#ticket"/></svg><span data-en="My tickets">我的票券</span></a>
+      </nav>
+    </header>
+    <div class="headline">
+      <div class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#moon"/></svg> AQUARIUM AFTER DARK</div>
+      <h1 id="title"><span class="display" data-en="Pelagic">洄洋</span><span class="subtitle" data-en="Jellyfish at Night">夜間水母特展</span></h1>
+      <p class="showtime"><span data-en="Nightly">每晚</span> <b>18:00 – 21:30</b><i></i><span data-en="60 min per visit">每場 60 分鐘</span></p>
+      <a class="primary" href="#booking"><span data-en="Choose a session">選擇場次</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+    <div class="controls">
+      <a href="#guide" class="explore"><svg aria-hidden="true"><use href="#arrow"/></svg><span data-en="Explore">往下探索</span></a>
+      <span data-hint hidden><svg aria-hidden="true" class="icon"><use href="#pointer"/></svg><span data-en="Move to guide the jelly">移動游標，引導水母</span></span>
+      <button data-motion hidden type="button" aria-label="暫停動畫"><span data-pause><svg viewBox="0 0 20 20"><path d="M7 4v12m6-12v12"/></svg></span><span data-play hidden><svg viewBox="0 0 20 20"><path d="M6 3v14l10-7Z" fill="currentColor"/></svg></span></button>
+    </div>
+  </section>
+
+  <section id="guide" class="editorial">
+    <div class="intro">
+      <div class="label"><b>01</b> <span data-en="Exhibition guide">展覽導覽</span></div>
+      <h2 data-en="One pulse at a time">跟著水母的節奏</h2>
+      <p data-en="Three galleries, one hour. Let your eyes adjust in the dark passage. Then pick one jellyfish and follow a single contraction all the way to the tips of its tentacles.">三座展廳，一小時。先在暗廊讓眼睛適應微光，再挑一隻水母，從傘緣一路看到觸手末端，追蹤一次收縮帶來的變化。</p>
+    </div>
+    <figure class="plate">
+      <img src="./bell.webp" width="1297" height="1334" alt="從側面近看水母傘緣、放射紋和體腔。" data-alt="Side view of the bell, radial markings and inner cavity." loading="lazy">
+      <figcaption>Fig. 01 <span data-en="Bell margin">傘緣</span></figcaption>
+    </figure>
+    <ol class="route">
+      <li><time>00′</time><div><h3 data-en="Twilight passage">暮光廊</h3><p data-en="Watch a group drift past the first window. The fine strands trail behind each change of direction.">在第一扇觀景窗前看群體漂游。當水母轉向，細長的觸手還會順著原先的水流飄一會兒。</p></div></li>
+      <li><time>15′</time><div><h3 data-en="The pulse chamber">脈動廳</h3><p data-en="Look underneath the bell. As the rim draws in, water is pushed out and the jelly moves forward. The bell opens again to refill.">從下方看傘膜。傘緣向內收，傘下的水被擠出，水母便向前推進。傘膜再次張開時，水流回到傘下。</p></div></li>
+      <li><time>45′</time><div><h3 data-en="The drifting garden">漂流花園</h3><p data-en="Find the frilled oral arms close to the centre. They carry food toward the mouth. The much finer trailing threads are tentacles.">找找中央花邊般的口腕。它們將食物送向口部，和傘緣垂下的細絲狀觸手各有分工。</p></div></li>
+    </ol>
+    <figure class="detail">
+      <img src="./lace.webp" width="1575" height="1035" alt="細長觸手之間，摺疊的口腕泛著橙紫色光。" data-alt="The ruffled oral arms among the fine orange and violet tentacles." loading="lazy">
+      <figcaption>Fig. 02 <span data-en="Oral arms and tentacles">口腕與觸手</span></figcaption>
+    </figure>
+  </section>
+
+  <section id="visit" class="visit">
+    <aside>
+      <div class="label"><b>02</b> <span data-en="Visitor information">參觀資訊</span></div>
+      <h2 data-en="Night admission">夜間入場券</h2>
+      <p data-en="Three sessions each night at 18:00, 19:15 and 20:30 (Taipei time). Each visit lasts one hour. Meet at the aquarium’s north entrance 10 minutes early.">每晚 18:00、19:15、20:30 三場，皆為台北時間。每場 60 分鐘，請提前 10 分鐘至海洋館北門集合。</p>
+      <dl class="fares">
+        <div><dt data-en="Adult">成人票</dt><dd>NT$480</dd></div>
+        <div><dt data-en="Concession">優待票</dt><dd>NT$320</dd></div>
+      </dl>
+      <p class="fine" data-en="Concessions are for visitors under 18, students and visitors aged 65 or above with valid ID. One ticket per visitor, up to 8 per reservation. No flash photography.">未滿 18 歲、在學學生及 65 歲以上觀眾可憑證購買優待票。一人一票，每筆最多 8 張。館內請勿使用閃光燈。</p>
+      <img class="visit-image" loading="lazy" src="./bloom.webp" alt="" width="1530" height="960">
+    </aside>
+    <div class="desk">
+      <div id="booking"></div>
+      <p class="notice" data-en="This is a fictional aquarium. The demo saves your selection without payment or actual admission.">洄洋為虛構海洋館。試訂會保留紀錄，不會扣款，憑證不具實際入場效力。</p>
+      <noscript><p>請啟用 JavaScript 查看剩餘名額及試訂。<br>Enable JavaScript to view availability and try booking. Adult NT$480 · Concession NT$320.</p></noscript>
+    </div>
+  </section>
+  <section id="passes" class="passes">
+    <div class="label"><b>03</b> <span data-en="Admission">入場憑證</span></div>
+    <h2 data-en="My tickets">我的票券</h2>
+    <p data-en="Before check-in, change the date or party size, or cancel your booking. Download a new pass after a change.">報到前可更改日期、場次與票數，或取消預訂。更改後請重新下載憑證。</p>
+    <div id="orders"></div>
+  </section>
+  <section id="counter" class="counter" hidden></section>
+</main>
+<footer>
+  <a class="brand" href="#top"><img src="./mark.svg" alt="" width="40" height="44"><span>PELAGIC<small>AQUARIUM</small></span></a>
+  <button type="button" id="staff" aria-controls="counter" aria-expanded="false" hidden data-en="Staff desk">館員入口</button>
+  <a data-portfolio href="/"><span data-en="Portfolio">作品集</span> ↗</a>
+</footer>
+<dialog aria-labelledby="confirm-heading"><h3 id="confirm-heading"></h3><p></p><form method="dialog"><button value="no" autofocus></button><button class="primary" value="yes"></button></form></dialog>
+<div class="feedback" role="status" aria-live="polite"></div>
+</body>
+</html>

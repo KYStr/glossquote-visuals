@@ -4,7 +4,12 @@ const t = (zh, english) => en ? english : zh;
 const $ = selector => document.querySelector(selector);
 const dialog = $('dialog');
 const roles = {owner:t('負責人','Owner'), staff:t('同事','Staff'), guest:t('受邀顧客','Guest')};
+const visual = document.documentElement.dataset.site === 'visuals';
+const brands = new Set(['morrow','pogo','sill','keyform','pelagic','groove']);
 const systems = {
+  keyform: [t('鍵序','Keyform'),t('鍵盤訂製','Keyboards'),t('選好手感，再組一把。','From switches to a finished build.'),t('顧客配置鍵盤，工作室接單、組裝和交件。','Customize a keyboard and finish assembly at the workshop.')],
+  pelagic: [t('洄洋','Pelagic'),t('海洋館夜場','Night aquarium'),t('選好場次，憑票入館。','From reservation to admission.'),t('訪客選時段與票種，館員用另一台裝置核對入場。','Book a time slot and check tickets at the door on a second device.')],
+  groove: [t('刻室','Groove'),t('黑膠唱片','Vinyl records'),t('從試聽，到留一張唱片。','From listening to pickup.'),t('選好唱片留下取件單，讓店員備貨交付。','Reserve records for pickup and hand them over at the shop.')],
   morrow: [t('暮枝','Morrow'), t('花禮訂製','Floristry'), t('選一束花，寫一張卡。','From a note to a bouquet.'), t('顧客留下花卡和取件日，花房接單、製作，再交給取件人。','Choose a bouquet and write a card. Prepare the order at the flower shop and mark it collected.')],
   pogo: [t('汽島','Pogo'), t('飲品混箱','Mixed cases'), t('口味自己配，倉庫照單裝箱。','From mix to dispatch.'), t('顧客選口味配一箱，店員在另一台裝置揀貨出貨。','Mix a case of soda and pick and ship it on a second device.')],
   sill: [t('隅所','Sill'), t('空間設計','Interior design'), t('從喜歡的空間，談到預算。','From a space to a plan.'), t('客戶試算、預約初談，設計師確認時段與規劃需求。','Estimate a project and book a consultation. Confirm it as the designer.')],
@@ -15,9 +20,9 @@ const systems = {
   kiln: [t('土日陶所','Kiln'), t('課程報名','Class bookings'), t('學員一報名，老師就看見。','From booking to roll call.'), t('一台手機報名，另一台在名冊裡確認席次。','Reserve a seat by phone and check the teacher’s roster on a second device.')],
   proof: [t('映樣','Proof'), t('設計報價','Estimates'), t('傳出報價，接回修改。','From quote to approval.'), t('設計師送出報價，客戶在另一台裝置回覆。','Send a quote as the designer and review it as the client on a second device.')]
 };
-const home = en ? '/?lang=en' : '/';
+const home = visual ? (en ? '/en/' : '/zh-hant/') : (en ? '/?lang=en' : '/');
 const requested = url.searchParams.get('system');
-let selected = Object.hasOwn(systems,requested) ? requested : '';
+let selected = Object.hasOwn(systems,requested) && (!visual || brands.has(requested)) ? requested : '';
 let current = null;
 let busy = false;
 const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('gq-account') : null;
@@ -35,6 +40,12 @@ if (en) {
   $('#systems').href = home + '#systems';
   $('#language').textContent = '繁中';
   $('#language').lang = 'zh-Hant';
+}
+if (visual) {
+  document.title = t('團隊試用｜GlossQuote Visuals','Team trial | GlossQuote Visuals');
+  $('.brand').href = home;
+  $('#systems').href = home + '#works';
+  $('#systems').textContent = t('作品一覽','All work');
 }
 otherLanguage();
 $('nav').setAttribute('aria-label',t('作品集','Portfolio'));
@@ -96,7 +107,7 @@ window.addEventListener('pagehide', () => {
 function preview(area, slug) {
   const node = $(area);
   node.className = slug || 'general';
-  $(area + ' img').src = slug ? '/shots/' + slug + (en ? '-en' : '') + '.webp' : '/workbench.webp';
+  $(area + ' img').src = slug ? '/shots/' + slug + (en ? '-en' : '') + '.webp' : (visual ? '/shots/pelagic.webp' : '/workbench.webp');
 }
 function displaySystem(slug) {
   selected = slug;
@@ -167,8 +178,10 @@ function entry(creating) {
     '<button type="submit" class="primary"><span>' + action + '</span><span aria-hidden="true">→</span></button></form>';
   if (creating) {
     const select = $('#system');
-    for (const [slug,[name,type]] of Object.entries(systems)) select.add(new Option(name + ' · ' + type,slug));
-    select.value = selected || 'ember';
+    for (const [slug,[name,type]] of Object.entries(systems)) {
+      if (visual === brands.has(slug) || selected === slug) select.add(new Option(name + ' · ' + type,slug));
+    }
+    select.value = selected || (visual ? 'pelagic' : 'ember');
     select.onchange = () => { displaySystem(select.value); setMode('register'); };
     displaySystem(select.value);
   } else displaySystem(selected);
@@ -205,6 +218,18 @@ const auditNames = {
   request:t('要求修改','Requested changes'), approve:t('確認報價','Approved estimate')
 };
 const studioActions = {
+  keyform: {
+    place:t('訂製鍵盤','Ordered keyboard'), revise:t('修改配置','Revised build'), cancel:t('取消訂製','Cancelled build'),
+    accept:t('工作室接單','Accepted build'), assemble:t('完成組裝','Assembled keyboard'), deliver:t('交付鍵盤','Delivered keyboard')
+  },
+  pelagic: {
+    book:t('預訂夜場','Reserved admission'), revise:t('變更票券','Revised tickets'), cancel:t('取消預訂','Cancelled admission'),
+    checkIn:t('核銷入場','Checked in')
+  },
+  groove: {
+    place:t('預留唱片','Reserved record'), revise:t('修改留片單','Revised hold'), cancel:t('取消留片','Cancelled hold'),
+    prepare:t('備妥唱片','Prepared record'), collect:t('唱片已取','Collected record')
+  },
   morrow: {
     place:t('訂製花束','Ordered bouquet'), amend:t('修改花禮','Edited bouquet'), cancel:t('取消花禮','Cancelled bouquet'),
     accept:t('花房接單','Accepted bouquet'), arrange:t('開始製作','Began arranging'), ready:t('花束待取','Ready for pickup'),
@@ -296,7 +321,7 @@ function workspace(data) {
   $('#category').textContent = name + '  /  ' + category;
   $('#team-name').textContent = team.name;
   preview('#banner',team.slug);
-  $('#launch').href = '/' + team.slug + home;
+  $('#launch').href = visual ? home + 'works/' + team.slug + '/' : '/' + team.slug + home;
   $('#launch span').textContent = t('進入','Open ') + name;
   $('#guide-title').textContent = owner ? t('在另一台裝置加入團隊','Bring in a second device') : t('換一台裝置接著做','Continue on another device');
   $('#guide').textContent = owner ?
