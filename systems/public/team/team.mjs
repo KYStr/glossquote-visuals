@@ -5,8 +5,13 @@ const $ = selector => document.querySelector(selector);
 const dialog = $('dialog');
 const roles = {owner:t('負責人','Owner'), staff:t('同事','Staff'), guest:t('受邀顧客','Guest')};
 const visual = document.documentElement.dataset.site === 'visuals';
-const brands = new Set(['morrow','pogo','sill','keyform','pelagic','groove']);
+const brands = new Set(['morrow','pogo','sill','keyform','pelagic','groove','halo','foldwood','aperture']);
 const systems = {
+  halo: [t('聲沫','Halo'),t('音標設計','Sonic identity'),t('選一段聲音，交給工作室。','Pick a sound and brief the studio.'),t('試聽與選擇使用情境，再由工作室接案和交件。','Audition a sound, choose a use and send the commission to the studio.')],
+  foldwood: [t('山摺','Foldwood'),t('親子紙劇場','Paper theatre'),t('選場次，一起做紙劇場。','Reserve a seat in the paper theatre.'),t('家庭選場購票，工作人員核對入場。','Book a family visit and check in with the theatre staff.')],
+  aperture: [t('稜光','Aperture'),t('鏡頭訂製','Camera optics'),t('選一顆合手的鏡頭。','Choose the right lens.'),t('配好卡口與飾面，交給門市備貨。','Choose a mount and finish, then prepare the lens for pickup.')],
+  loaf: [t('麥日','Loaf'),t('烘焙預購','Bakery production'),t('從預購數量算出明天要烤幾盤。','Turn preorders into a baking plan.'),t('顧客預購，烘焙坊備料出爐，再由門市核對取貨。','Take preorders, plan the bake and confirm pickup at the counter.')],
+  stay: [t('汀舍','Stay'),t('旅宿房務','Housekeeping'),t('退房後，哪一間可以再入住？','Which rooms are ready for guests?'),t('櫃檯安排入住退房，房務完成清掃，驗房後再開放。','Coordinate checkouts, cleaning and inspection before the next arrival.')],
   keyform: [t('鍵序','Keyform'),t('鍵盤訂製','Keyboards'),t('選好手感，再組一把。','From switches to a finished build.'),t('顧客配置鍵盤，工作室接單、組裝和交件。','Customize a keyboard and finish assembly at the workshop.')],
   pelagic: [t('洄洋','Pelagic'),t('海洋館夜場','Night aquarium'),t('選好場次，憑票入館。','From reservation to admission.'),t('訪客選時段與票種，館員用另一台裝置核對入場。','Book a time slot and check tickets at the door on a second device.')],
   groove: [t('刻室','Groove'),t('黑膠唱片','Vinyl records'),t('從試聽，到留一張唱片。','From listening to pickup.'),t('選好唱片留下取件單，讓店員備貨交付。','Reserve records for pickup and hand them over at the shop.')],
@@ -218,6 +223,29 @@ const auditNames = {
   request:t('要求修改','Requested changes'), approve:t('確認報價','Approved estimate')
 };
 const studioActions = {
+  halo: {
+    place:t('委託音標','Requested sound'), revise:t('修改聲音企劃','Revised sound brief'), cancel:t('取消委託','Cancelled project'),
+    accept:t('接案製作','Accepted project'), deliver:t('交付音檔','Delivered audio')
+  },
+  foldwood: {
+    book:t('預訂劇場','Booked show'), revise:t('修改劇場訂單','Changed booking'),
+    cancel:t('取消劇場訂單','Cancelled booking'), checkIn:t('劇場報到','Checked in')
+  },
+  aperture: {
+    place:t('試訂鏡頭','Ordered lens'), revise:t('修改試訂','Revised lens configuration'), cancel:t('取消試訂','Cancelled order'),
+    prepare:t('開始備貨','Started preparation'), ready:t('鏡頭已備妥','Ready for collection'), collect:t('確認取件','Collected lens')
+  },
+  loaf: {
+    placeOrder:t('預購麵包','Preordered bread'), reviseOrder:t('修改預購','Edited preorder'), cancelOrder:t('取消預購','Cancelled preorder'),
+    startBatch:t('開始製作','Started bake'), finishBatch:t('完成出爐','Finished bake'),
+    readyShop:t('分店備妥','Prepared pickup'), collectOrder:t('核對取貨','Collected bread')
+  },
+  stay: {
+    book:t('新增訂房','Booked room'), amend:t('修改訂房','Revised booking'), cancel:t('取消訂房','Cancelled booking'),
+    checkIn:t('辦理入住','Checked in'), checkOut:t('辦理退房','Checked out'), startClean:t('開始清掃','Started cleaning'),
+    finishClean:t('送交驗房','Requested inspection'), returnClean:t('退回補清','Returned for cleaning'),
+    approve:t('驗房通過','Passed inspection'), lock:t('維修鎖房','Blocked for maintenance'), unlock:t('解除鎖房','Released room')
+  },
   keyform: {
     place:t('訂製鍵盤','Ordered keyboard'), revise:t('修改配置','Revised build'), cancel:t('取消訂製','Cancelled build'),
     accept:t('工作室接單','Accepted build'), assemble:t('完成組裝','Assembled keyboard'), deliver:t('交付鍵盤','Delivered keyboard')
@@ -279,7 +307,7 @@ function audit(rows,expanded = false) {
 }
 function canAddGuest() {
   const {team,members} = current;
-  return !['stockroom','relay'].includes(team.slug) &&
+  return !['stockroom','relay','stay'].includes(team.slug) &&
     !(team.slug === 'proof' && members.some(member => member.role === 'guest'));
 }
 function memberList({user,members}) {

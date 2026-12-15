@@ -5,7 +5,7 @@ import { join, dirname, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { gallery, origin, projects } from './gallery.mjs';
 
-// Compose the verified 19-work release and the six commercial sites. All paths
+// Compose the verified 19-work release and the commercial sites. All paths
 // are relative to this checkout. Never publish the server, private QA or .git.
 const repo = resolve(import.meta.dirname,'..');
 const original = join(repo,'.runs/flagship/site');

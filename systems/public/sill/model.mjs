@@ -7,9 +7,10 @@ export const TAU = Math.PI*2;
 export const finish = {
   matte:0, oak:1, board:2, form:3, stone:4, linen:5, lamp:6, foliage:7,
   ceramic:8, metal:9, plaster:10, rug:11, bark:12, moss:13, leather:14, glass:15,
+  glaze:16, rust:17, steel:18, sea:19, sky:20, reed:21, terrazzo:22, paper:23, wash:24, veil:25,
 };
 
-export function model() {
+export function model(density=1) {
   const data = [], triangles = [], windows = [], charts=[];
   let seed = 1846;
   function rand() {
@@ -27,7 +28,7 @@ export function model() {
     const opposite=(first+(s+1)*(t+1)-1)*8;
     if(out===triangles && (data[first*8]+data[opposite])*.5 < 3.94
       && (data[first*8]+data[opposite])*.5 > -4.01 && (data[first*8+1]+data[opposite+1])*.5 > -.01
-      && (data[first*8+1]+data[opposite+1])*.5 < 3.6 && Math.floor(data[first*8+7])!==finish.lamp) {
+      && (data[first*8+1]+data[opposite+1])*.5 < 3.6 && ![finish.lamp,finish.sea,finish.sky].includes(Math.floor(data[first*8+7]))) {
       const lengths=(idx,step,count)=>{
         const d=[0];
         for(let j=0;j<count;j++){
@@ -69,7 +70,7 @@ export function model() {
         const n=r ? unit(delta) : [0,1,2].map(i=>i===a?sign:0);
         vert(add(center,rotate(add(core,times(n,r)),angle,lean)),rotate(n,angle,lean),col,kind,seed);
       }
-      grid(first,stops[u].length-1,stops[v].length-1,kind===finish.glass?windows:triangles);
+      grid(first,stops[u].length-1,stops[v].length-1,[finish.glass,finish.reed,finish.veil].includes(kind)?windows:triangles);
     }
   }
   function beam(a,b,r,t,col,kind=0,count=10) {
@@ -113,12 +114,22 @@ export function model() {
     for(const p of [dx,dz,times(dx,-1),times(dz,-1)])vert(add(center,p),n,col,finish.foliage);
     triangles.push(idx,idx+1,idx+2,idx,idx+2,idx+3);
   }
+  function patch(cols,rows,sample,col,kind=0,flip=false){
+    const first=data.length/8,seed=rand();
+    for(let y=0;y<=rows;y++)for(let x=0;x<=cols;x++){
+      const a=x/cols,b=y/rows;
+      const u=add(sample(Math.min(1,a+.001),b),times(sample(Math.max(0,a-.001),b),-1));
+      const v=add(sample(a,Math.min(1,b+.001)),times(sample(a,Math.max(0,b-.001)),-1));
+      vert(sample(a,b),unit(flip?cross(v,u):cross(u,v)),col,kind,seed);
+    }
+    grid(first,cols,rows,[finish.glass,finish.reed,finish.veil].includes(kind)?windows:triangles);
+  }
   function mesh() {
     const vertices=new Float32Array(data),ints=new Uint32Array(vertices.buffer);
     for(let i=6;i<data.length;i+=8)ints[i]=data[i];
     const uv=new Float32Array(data.length/4);
     for(const c of charts) {
-      const scale=Math.max(c.u.at(-1),c.v.at(-1))>3?33:55;
+      const scale=density*(Math.max(c.u.at(-1),c.v.at(-1))>3?33:55);
       const span=axis=>Math.max(2,Math.floor(axis.at(-1)*scale+.501));
       c.w=span(c.u);c.h=span(c.v);
     }
@@ -136,5 +147,5 @@ export function model() {
     }
     return { vertices,uv,charts,atlasHeight:y+line,indices:new Uint32Array(triangles.concat(windows)), opaque:triangles.length };
   }
-  return {rand,vary,box,beam,lathe,ball,leaf,rotate,mesh};
+  return {rand,vary,box,beam,lathe,ball,leaf,rotate,patch,mesh};
 }

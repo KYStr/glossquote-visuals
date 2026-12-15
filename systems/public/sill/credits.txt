@@ -12,6 +12,7 @@ ming.woff2 — Noto Serif TC, Google, see ming-OFL.txt
 hei.woff2 — Noto Sans TC, Google, see hei-OFL.txt
 geist.woff2 — Geist, The Geist Project Authors, see geist-OFL.txt
 
-Courtyard Light interactive model
-Original procedural room geometry, furniture, trees and WebGPU materials for SILL.
-bounce.webp is a diffuse irradiance atlas computed from the model using 96 hemispherical rays per texel. Window, foliage and furniture shadows are rendered directly from geometry at run time. No photographic projection is used.
+Interactive rooms — Courtyard Light, Kiln Tea Bar and Tidal Study
+Original procedural architecture, furniture, pottery, books, vegetation, sea and sky, written for SILL with native WebGPU and WGSL. The three rooms share a renderer. Their meshes and lighting are distinct.
+bounce.webp, kiln-bounce.webp and tide-bounce.webp are diffuse irradiance atlases traced against each interior with 96 hemisphere samples per texel. Window, foliage and furniture shadows are projected from geometry at run time. No photographic projection is used.
+cover.webp — direct 1364 × 880 render of Courtyard Light from the same WebGPU walkthrough, with interface controls hidden. Original artwork for the GlossQuote portfolio.

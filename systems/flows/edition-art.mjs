@@ -1,4 +1,5 @@
 // From the repo root: node systems/flows/edition-art.mjs [sill keyform pelagic groove morrow pogo]
+// For the third edition, use stage-motion.mjs to include scroll and walk evidence.
 // Set GQ_ART_WIDTH=390 or GQ_ART_WIDTH=1440 for one viewport. Without it, test both.
 // Isolated local Chrome, one animation at a time. Review the PNGs separately for art sign-off.
 import assert from 'node:assert/strict';
@@ -11,8 +12,8 @@ import { chromium } from 'playwright';
 import { createSystemServer } from '../server.mjs';
 
 const edition = ['sill', 'keyform', 'pelagic', 'groove'];
-const brands = [...edition, 'morrow', 'pogo'];
-const output = fileURLToPath(new URL('../../.runs/edition/motion/', import.meta.url));
+const brands = [...edition, 'morrow', 'pogo', 'halo', 'foldwood', 'aperture'];
+const defaultOutput = fileURLToPath(new URL('../../.runs/edition/motion/', import.meta.url));
 const viewports = [{width:1440, height:900}, {width:390, height:844}];
 
 export function selectRun(args, width) {
@@ -120,7 +121,7 @@ export function timings(raw) {
 
 // Compare the composited screen too. Exclude the rest of the page so unrelated
 // widgets do not invalidate a frozen WebGPU surface.
-async function difference(page, a, b, rect) {
+export async function difference(page, a, b, rect) {
   return page.evaluate(async ({a, b, rect}) => {
     async function read(png) {
       const blob = new Blob([Uint8Array.fromBase64(png)], {type:'image/png'});
@@ -131,10 +132,11 @@ async function difference(page, a, b, rect) {
       return ctx.getImageData(...rect).data;
     }
     const left = await read(a), right = await read(b);
-    let changed = 0, peak = 0;
+    let changed = 0, peak = 0, total = 0;
     let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;
     for (let i = 0; i < left.length; i += 4) {
       const delta = Math.max(Math.abs(left[i]-right[i]), Math.abs(left[i+1]-right[i+1]), Math.abs(left[i+2]-right[i+2]));
+      total += delta;
       if (delta) {
         changed++;
         const x = i / 4 % rect[2] + rect[0];
@@ -144,7 +146,7 @@ async function difference(page, a, b, rect) {
       }
       peak = Math.max(peak, delta);
     }
-    return {changed, peak, pixels:left.length/4,
+    return {changed, peak, meanDelta:total/(left.length/4), pixels:left.length/4,
       bounds:changed ? {x:x0, y:y0, width:x1-x0+1, height:y1-y0+1} : null};
   }, {a:a.toString('base64'), b:b.toString('base64'), rect});
 }
@@ -158,13 +160,13 @@ async function state(page) {
   }));
 }
 
-async function awaitActive(page) {
+export async function awaitActive(page) {
   const previous = await page.evaluate(() => artProbe.times.length);
   await page.waitForFunction(n => document.querySelectorAll('canvas[data-art][data-status="active"]').length === 1 &&
     artProbe.times.length >= n + 3, previous);
 }
 
-async function visibleRect(page, canvas) {
+export async function visibleRect(page, canvas) {
   const box = await canvas.boundingBox();
   assert(box, 'canvas not displayed');
   const {width, height} = page.viewportSize();
@@ -194,7 +196,7 @@ async function isolate(page, canvas, shot, rect) {
   } finally { await style.evaluate(el => el.remove()); }
 }
 
-async function motion(page, report, shot, check) {
+async function motion(page, report, shot, check, inspect) {
   const canvas = page.locator('canvas[data-art]');
   const button = page.locator('button[data-motion]').and(page.getByRole('button'));
   await awaitActive(page);
@@ -282,6 +284,15 @@ async function motion(page, report, shot, check) {
     }
     document.dispatchEvent(new Event('visibilitychange'));
   }, hidden));
+  if (inspect) {
+    try { await inspect(page, report, shot, check); }
+    catch (error) {
+      check(false, error.stack);
+      await shot('interaction-error').catch(() => {});
+      // Preserve independent navigation and device-loss evidence after a failed interaction.
+      await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
+    }
+  }
   report.beforeLeave = await state(page);
   check(!report.beforeLeave.errors.length, 'pre-navigation GPU errors');
   await page.goto('about:blank');
@@ -304,14 +315,15 @@ async function motion(page, report, shot, check) {
   await shot('device-loss');
 }
 
-async function run(browser, base, slug, viewport) {
+async function run(browser, base, slug, viewport, {output, inspect, live}) {
   const touch = viewport.width === 390;
   const dir = join(output, slug, String(viewport.width));
   await mkdir(dir, {recursive:true});
-  const report = {slug, viewport, touch, chrome:browser.version(), started:new Date().toISOString(),
+  const url = base + '/' + slug + '/';
+  const report = {slug, viewport, touch, url, chrome:browser.version(), started:new Date().toISOString(),
     host:[platform(), release(), arch()].join(' '), dpr:1, failures:[], shots:[]};
   for (const mode of ['motion', 'reduced', 'no-gpu', 'no-js']) {
-    const page = await browser.newPage({viewport, deviceScaleFactor:1, hasTouch:touch, isMobile:touch,
+    const page = await browser.newPage({viewport, serviceWorkers:'block', deviceScaleFactor:1, hasTouch:touch, isMobile:touch,
       timezoneId:'Asia/Taipei', javaScriptEnabled:mode !== 'no-js', reducedMotion:mode === 'reduced' ? 'reduce' : 'no-preference'});
     page.setDefaultTimeout(15000);
     page.setDefaultNavigationTimeout(30000);
@@ -328,15 +340,27 @@ async function run(browser, base, slug, viewport) {
       return png;
     };
     try {
+      if (live) {
+        await page.route('**/*', route => {
+          const req = route.request(), requestURL = new URL(req.url());
+          if (req.method() === 'GET' && (requestURL.origin === new URL(base).origin ||
+              ['blob:', 'data:'].includes(requestURL.protocol))) return route.continue();
+          check(false, 'blocked ' + req.method() + ' ' + requestURL.pathname);
+          return route.abort();
+        });
+        page.on('response', res => {
+          if (res.status() >= 400) check(false, res.status() + ' ' + new URL(res.url()).pathname);
+        });
+      }
       if (mode !== 'no-js') await page.addInitScript(instrument, mode);
-      const response = await page.goto(base + '/' + slug + '/', {waitUntil:mode === 'motion' ? 'domcontentloaded' : 'load'});
+      const response = await page.goto(url, {waitUntil:mode === 'motion' ? 'domcontentloaded' : 'load'});
       assert(response.ok(), 'HTTP ' + response.status());
       assert.equal(await page.locator('canvas[data-art="' + slug + '"]').count(), 1, 'missing art canvas');
       if (mode === 'motion') {
-        if (edition.includes(slug)) {
+        if (!['morrow', 'pogo'].includes(slug)) {
           check(await page.locator('canvas[data-art][data-self-rendered]').count() === 1, 'self-rendered scene');
         }
-        await motion(page, report, shot, check);
+        await motion(page, report, shot, check, inspect);
       } else {
         await page.waitForTimeout(850);
         await shot(mode);
@@ -373,17 +397,25 @@ async function run(browser, base, slug, viewport) {
   if (report.failures.length) process.exitCode = 1;
 }
 
-if (import.meta.main) {
-  const {slugs, sizes} = selectRun(process.argv.slice(2), process.env.GQ_ART_WIDTH);
-  const server = createSystemServer({databasePath:':memory:'});
+export async function runSuite({slugs, sizes}, {output = defaultOutput, inspect, live = false} = {}) {
+  assert(slugs.every(slug => brands.includes(slug)), 'Unknown art slug');
+  const server = live ? null : createSystemServer({databasePath:':memory:'});
   try {
-    assert(await server.ready, 'In-memory workspace unavailable');
-    server.listen(0,'127.0.0.1');
-    await once(server,'listening');
+    if (server) {
+      assert(await server.ready, 'In-memory workspace unavailable');
+      server.listen(0,'127.0.0.1');
+      await once(server,'listening');
+    }
     const browser = await chromium.launch({channel:'chrome', headless:true});
     try {
-      const base = 'http://127.0.0.1:' + server.address().port;
-      for (const slug of slugs) for (const viewport of sizes) await run(browser, base, slug, viewport);
+      const base = live ? 'https://visuals.glossquote.com/zh-hant/works' : 'http://127.0.0.1:' + server.address().port;
+      for (const slug of slugs) for (const viewport of sizes) {
+        await run(browser, base, slug, viewport, {output, inspect, live});
+      }
     } finally { await browser.close(); }
-  } finally { server.close(); }
+  } finally { server?.close(); }
+}
+
+if (import.meta.main) {
+  await runSuite(selectRun(process.argv.slice(2), process.env.GQ_ART_WIDTH));
 }

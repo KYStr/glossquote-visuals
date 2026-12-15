@@ -48,7 +48,7 @@ html:lang(en) .studio{flex-direction:column-reverse}
 .rail{grid-area:rail;display:flex;flex-direction:column;align-items:start;justify-content:space-between}
 .vertical{writing-mode:vertical-rl;transform:rotate(180deg);text-transform:uppercase;letter-spacing:.16em;font-size:.76rem;font-weight:600}
 .numbers{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-bottom:clamp(40px,7vw,155px)}
-.numbers button{position:relative;font-size:1.06rem;justify-content:start;font-weight:460;font-variant-numeric:tabular-nums;color:var(--soft)}
+.numbers button{transition:none;position:relative;font-size:1.06rem;justify-content:start;font-weight:460;font-variant-numeric:tabular-nums;color:var(--soft)}
 .numbers [aria-pressed=true]{font-weight:680;color:var(--ink)}
 .numbers [aria-pressed=true]:after{content:"";background:var(--ink);height:1.5px;width:calc(var(--rail) - max(30px,1.45em));position:absolute;left:max(30px,1.45em);top:50%}
 .zoom{align-self:start;justify-content:start;margin-bottom:clamp(17px,1.8vw,39px)}
@@ -66,7 +66,7 @@ html:lang(en) .studio{flex-direction:column-reverse}
 .walk-panel svg{width:19px;height:19px}
 #enter-room{padding:0 14px;gap:7px}
 #walk-guide{display:flex;gap:16px;align-items:center;font-size:.8rem;padding-inline:16px;border-left:1px solid #fff5}
-.frame button{transition:none;color:white}
+.frame button{transition:none;color:white;-webkit-tap-highlight-color:transparent}
 .frame button:hover:not(:disabled){background:#74361f;color:white}
 @media(max-width:960px){#walk-guide span:first-child{display:none}}
 @media(max-width:700px){

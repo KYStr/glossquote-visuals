@@ -1,3 +1,4 @@
+import {studio} from './studio.mjs';
 // World-space lighting. The light and camera passes transform the same vertices.
 export const shader = /* wgsl */ `
 struct View {
@@ -21,7 +22,10 @@ struct Fragment {
 }
 fn position(i:Point) -> vec3f {
   var p = i.position;
-  if (floor(i.finish)==7. && p.x>3.96) {
+  if(v.look.w==1. && p.x< -2.41 && (u32(i.finish)==7u || u32(i.finish)==12u)){
+    p.x=min(p.x,-3.581);
+  }
+  if (floor(i.finish)==7. && abs(p.x)>3.56) {
     let w = sin(v.eye.w*1.72+p.x*2.+p.z*.66)+.36*sin(v.eye.w*3.68+p.y*2.);
     p += vec3f(.018,.009,.013)*w*min(2.,p.y);
   }
@@ -32,6 +36,7 @@ fn sunSpace(p:vec3f)->vec3f {
   return vec3f(dot(a,v.east.xyz)/10.25,dot(a,v.sky.xyz)/6.9,.5-dot(a,v.sun.xyz)/32.);
 }
 @vertex fn shadow(i:Point)-> @builtin(position) vec4f {
+  if(u32(i.finish)==19u || u32(i.finish)==20u){return vec4f(3.,3.,2.,1.);}
   return vec4f(sunSpace(position(i)),1.);
 }
 @vertex fn room(i:Point)->Fragment{
@@ -41,6 +46,8 @@ fn sunSpace(p:vec3f)->vec3f {
   let a=f.p-v.eye.xyz;
   let d=dot(a,v.look.xyz);
   f.clip=vec4f(dot(a,v.right.xyz)*v.right.w,dot(a,v.up.xyz)*v.up.w,1.0009*d-.035,d);
+  // A shifted architectural lens keeps the bar in frame while the path remains in the aisle.
+  if(v.look.w==1.){f.clip.x-=.302*d;}
   f.n=i.normal;
   f.color=vec3f(f32(i.color>>16u),f32((i.color>>8u)&255u),f32(i.color&255u))/255.;
   f.prop=i.finish;
@@ -109,6 +116,7 @@ fn grade(rgb:vec3f)->vec3f {
   let film=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),vec3f(0.),vec3f(1.));
   return sqrt(film)*vec3f(.99,.981,.965)+vec3f(.015,.011,.009);
 }
+${studio}
 @fragment fn surface(i:Fragment)->@location(0) vec4f {
   let p=i.p;
   var n=normalize(i.n);
@@ -126,7 +134,7 @@ fn grade(rgb:vec3f)->vec3f {
   var ao=1.;
   let lamp=p-vec3f(0.,1.93,-4.84);
   let pitchWidth=fwidth(p.y);
-  if(kind==6u){
+  if(kind==6u && v.look.w<.5){
     let ribs=abs(fract(p.y*36.)-.5);
     let paper=smoothstep(.015,.093+min(.22,pitchWidth*7.),ribs);
     var color=base*(.96+.17*max(0.,1.-abs(lamp.y)*2.)+.043*(grainy-.5));
@@ -187,6 +195,7 @@ fn grade(rgb:vec3f)->vec3f {
   }else if(kind==12u || kind==13u){
     base*=.652+.52*cloud(q*18.)+.151*grainy;
   }
+  if(v.look.w>.5){return interior(i,base,illumination,q,grainy,fine,texel);}
   let incidence=max(0.,dot(n,v.sun.xyz));
   var visibility=0.;
   if(incidence>.0){visibility=lit(p,n);}
@@ -226,7 +235,22 @@ fn grade(rgb:vec3f)->vec3f {
 }
 @fragment fn glass(i:Fragment)->@location(0) vec4f {
   let eye=normalize(v.eye.xyz-i.p);
-  let sheen=pow(1.-abs(eye.x),3.);
+  let frequency=fwidth(i.p.x);
+  if(u32(i.prop)==21u){
+    let edge=1.-smoothstep(.005,.024,frequency);
+    let phase=6.283185*i.p.x/.027;
+    let rib=sin(phase)*edge;
+    let glint=pow(.5+.5*cos(phase-.756),9.)*edge;
+    let light=smoothstep(-.01,.19,-eye.x);
+    let tint=mix(vec3f(.469,.568,.57),vec3f(.941,.927,.82),.49+.184*rib+.207*sin(i.p.y*3.14));
+    return vec4f(tint+glint*.227,.486+.219*glint+.077*light);
+  }
+  if(u32(i.prop)==25u) {
+    let fold=sin(i.p.x*39.+.458*sin(i.p.y*2.21));
+    let thread=cos(i.p.y*644.)*.036;
+    return vec4f(vec3f(.987,.96,.903)*(.962+.039*fold+thread),.339+.118*fold);
+  }
+  let sheen=pow(1.-abs(dot(eye,normalize(i.n))),3.);
   return vec4f(.81,.878,.82,.021+.117*sheen);
 }
 `;

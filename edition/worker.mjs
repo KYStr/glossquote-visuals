@@ -1,8 +1,8 @@
-// The public Worker serves the six brand APIs only. The Studio service owns
+// The public Worker serves the brand APIs only. The Studio service owns
 // authentication, validation, optimistic locking and all persistent data.
 const site = 'https://visuals.glossquote.com';
 const studio = 'https://demo.glossquote.com';
-const brands = new Set(['morrow', 'pogo', 'sill', 'keyform', 'pelagic', 'groove']);
+const brands = new Set(['morrow', 'pogo', 'sill', 'keyform', 'pelagic', 'groove', 'halo', 'foldwood', 'aperture']);
 const teamFields = new Map([
   ['register', ['name', 'slug', 'username', 'password']],
   ['login', ['username', 'password']], ['logout', []],

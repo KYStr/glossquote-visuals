@@ -4,22 +4,29 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f9f8f5">
-  <meta name="description" content="試用 GlossQuote 的點餐出單、進銷存、沙龍預約、維修派工、課程報名與設計報價系統，整理專屬的開發需求。">
+  <meta name="description" content="試用 GlossQuote 的烘焙備料、旅宿房務、點餐出單、進銷存、沙龍預約、維修派工、課程報名與設計報價系統，整理專屬的開發需求。">
   <title>GlossQuote Studio｜商業系統作品集</title>
   <link rel="icon" href="/studio.svg">
   <link rel="stylesheet" href="/studio.css">
   <link rel="preload" href="/counter.webp" as="image">
   <script type="module" src="/studio.mjs"></script>
 </head>
-<body>
+<body class="studio">
   <a href="#systems" class="skip" data-en="Skip to demos">跳到試用清單</a>
   <header>
     <div class="frame mast">
-      <a href="/" class="brand"><i class="symbol" aria-hidden="true"></i>GlossQuote <span>Studio</span></a>
+      <a href="/" class="brand" aria-label="GlossQuote Studio"><i class="symbol" aria-hidden="true"></i><b>GlossQuote</b> <span>Studio</span></a>
       <nav aria-label="作品集" data-aria="Portfolio">
         <a href="#systems" data-en="Systems">商業系統</a>
         <a id="account" href="/team/" data-en="Team trial">多人試用</a>
         <a id="language" href="/?lang=en" lang="en">EN</a>
+        <a class="visuals-link" data-visuals href="https://visuals.glossquote.com/zh-hant/">
+          <svg width="24" height="24" viewBox="-24 -24 48 48" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+            <ellipse rx="8" ry="21" transform="rotate(0)"/><ellipse rx="8" ry="21" transform="rotate(22.5)"/><ellipse rx="8" ry="21" transform="rotate(45)"/><ellipse rx="8" ry="21" transform="rotate(67.5)"/><ellipse rx="8" ry="21" transform="rotate(90)"/><ellipse rx="8" ry="21" transform="rotate(112.5)"/><ellipse rx="8" ry="21" transform="rotate(135)"/><ellipse rx="8" ry="21" transform="rotate(157.5)"/>
+          </svg>
+          <span data-en="Visuals">視覺作品</span>
+          <svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 15L15 3M4 3h11v11"/></svg>
+        </a>
       </nav>
     </div>
   </header>
@@ -56,6 +63,11 @@
     <section class="frame gallery" id="systems" aria-labelledby="section-title">
       <div class="index">
         <h2 id="section-title" data-en="Try the systems">系統試用</h2>
+        <div class="lookup" role="search">
+          <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+          <input type="search" id="search" maxlength="80" placeholder="搜尋功能，例如候補、抽成" aria-label="搜尋系統與功能" data-aria="Find a workflow" autocomplete="off">
+          <button type="button" id="clear-search" hidden aria-label="清除搜尋" data-aria="Clear search">×</button>
+        </div>
         <div class="filters" role="group" aria-label="依工作篩選" data-aria="Filter by task">
           <button aria-pressed="true" data-filter="all" data-en="All">全部</button>
           <button aria-pressed="false" data-filter="sales" data-en="Orders & sales">接單銷售</button>
@@ -63,11 +75,17 @@
           <button aria-pressed="false" data-filter="ops" data-en="Operations">營運管理</button>
         </div>
       </div>
+      <p role="status" id="matches" class="sr-only"></p>
+      <div id="no-results" hidden><h3 data-en="No matching systems">找不到符合的系統</h3>
+        <p data-en="Try a different task or remove the filters.">換個關鍵字試試，或清除篩選看看其他系統。</p>
+        <button type="button" class="primary" data-en="Show all systems">看全部系統</button>
+      </div>
       <div id="cards"></div>
+      <div id="bar" hidden><button type="button" id="review-brief"><span data-en="Review brief">查看需求清單</span><b></b><span aria-hidden="true">↗</span></button></div>
       <noscript>
         <p>選擇示範系統。請啟用 JavaScript 以操作前後台。 / Enable JavaScript to use the demos.</p>
         <a href="/ember/">炭町 Kitchen</a> · <a href="/stockroom/">合庫 ERP</a> · <a href="/bloom/">留白髮所 Salon</a> ·
-        <a href="/relay/">巡修 Dispatch</a> · <a href="/kiln/">土日陶所 Classes</a> · <a href="/proof/">映樣 Estimates</a>
+        <a href="/relay/">巡修 Dispatch</a> · <a href="/kiln/">土日陶所 Classes</a> · <a href="/proof/">映樣 Estimates</a> · <a href="/loaf/">麥日 Bakery</a> · <a href="/stay/">汀舍 Hotel</a>
       </noscript>
     </section>
     <section class="frame outro">
@@ -77,7 +95,7 @@
   </main>
   <footer class="frame">
     <span>GlossQuote Studio</span>
-    <a class="mobile-brands" href="https://visuals.glossquote.com/zh-hant/" data-en="GlossQuote Visuals ↗">GlossQuote Visuals ↗</a>
+    <a data-visuals class="mobile-brands" href="https://visuals.glossquote.com/zh-hant/" data-en="GlossQuote Visuals ↗">GlossQuote Visuals ↗</a>
     <span data-en="Use fictional data only. Try alone or create a team to sync devices.">請用虛構資料試用。建立團隊後，可跨裝置一起操作。</span>
   </footer>
   <dialog id="planner" aria-labelledby="plan-title">
@@ -88,7 +106,10 @@
       <label for="notes" data-en="What takes the most time today?">目前最花時間的是哪一步？</label>
       <textarea id="notes" rows="3" maxlength="1200" placeholder="例如，需要手動把訂單抄到倉庫的出貨單。"></textarea>
       <p id="message" role="status"></p>
-      <button type="submit" class="primary"><span data-en="Download brief">下載需求清單</span> ↓</button>
+      <div class="export"><button type="submit" class="primary"><span data-en="Download brief">下載需求清單</span> ↓</button>
+        <button id="copy-brief" type="button" data-en="Copy text">複製文字</button>
+      </div>
+      <textarea id="manual-copy" readonly hidden rows="5" aria-label="清單文字" data-aria="Brief text"></textarea>
     </form>
   </dialog>
 </body>

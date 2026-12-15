@@ -20,7 +20,7 @@ try {
         page.setDefaultTimeout(5000);
         page.on('pageerror',error=>failures.push([name,width,page.url(),error.message]));
         const suffix = width===390 ? '/' : '/?lang=en';
-        for (const slug of ['','team','ember','bloom','stockroom','proof','kiln','relay','morrow','pogo','sill','keyform','pelagic','groove']) {
+        for (const slug of ['','team','ember','bloom','stockroom','proof','kiln','relay','morrow','pogo','sill','keyform','pelagic','groove','halo','foldwood','aperture','loaf','stay']) {
           try {
             await page.goto(base + (slug ? '/' + slug : '') + suffix);
             if (slug === 'team') {
@@ -35,7 +35,7 @@ try {
               await page.locator('gq-demo .cancel').click();
             } else {
               await page.locator('[data-filter=ops]').click();
-              assert.equal(await page.locator('.project:visible').count(),2);
+              assert.equal(await page.locator('.project:visible').count(),3);
             }
             await page.evaluate(()=>document.fonts.ready);
             assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');
@@ -43,7 +43,7 @@ try {
         }
         await page.close();
       }
-      console.log(name,browser.version(),28-failures.filter(f=>f[0]===name).length,'of 28 initial routes & interactions');
+      console.log(name,browser.version(),38-failures.filter(f=>f[0]===name).length,'of 38 initial routes & interactions');
     } finally { await browser.close(); }
   }
   assert.deepEqual(failures,[]);

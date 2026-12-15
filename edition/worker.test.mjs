@@ -5,7 +5,7 @@ import worker from './worker.mjs';
 
 const origin = 'https://visuals.glossquote.com';
 const backend = 'https://demo.glossquote.com';
-const brands = ['morrow','pogo','sill','keyform','pelagic','groove'];
+const brands = ['morrow','pogo','sill','keyform','pelagic','groove','halo','foldwood','aperture'];
 const teamCookie = '__Host-gq_team=' + 't'.repeat(43);
 const demoCookie = '__Host-gq_demo=' + 'd'.repeat(43);
 const etag = '"' + 'a'.repeat(64) + '-12"';

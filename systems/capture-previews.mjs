@@ -5,7 +5,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { createSystemServer } from './server.mjs';
 
-const projects = ['ember','stockroom','bloom','relay','kiln','proof', 'morrow', 'pogo', 'sill','keyform','pelagic','groove'];
+const projects = ['ember','stockroom','bloom','relay','kiln','proof', 'morrow', 'pogo', 'sill','keyform','pelagic','groove','halo','foldwood','aperture','loaf','stay'];
 const requested = process.argv.slice(2);
 const selected = requested.length ? requested : projects;
 assert(selected.every(slug => projects.includes(slug)));

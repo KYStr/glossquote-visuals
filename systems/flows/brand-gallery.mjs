@@ -11,8 +11,8 @@ import { createSystemServer } from '../server.mjs';
 const live = process.env.GQ_LIVE === '1';
 const visuals = 'https://visuals.glossquote.com';
 const studio = 'https://demo.glossquote.com';
-const brands = ['groove','keyform','morrow','pelagic','pogo','sill'];
-const systems = ['bloom','ember','kiln','proof','relay','stockroom'];
+const brands = ['aperture','foldwood','groove','halo','keyform','morrow','pelagic','pogo','sill'];
+const systems = ['bloom','ember','kiln','loaf','proof','relay','stay','stockroom'];
 const root = resolve(import.meta.dirname,'../../.runs/edition');
 const site = resolve(root,'site');
 const out = resolve(root,live ? 'gallery-live' : 'gallery');
@@ -104,7 +104,7 @@ try {
   assert.equal(new Set(legacy).size,19);
   await mkdir(out,{recursive:true});
   browser = await chromium.launch({channel:'chrome',headless:true});
-  for (const lang of ['zh-Hant','en']) {
+  await Promise.all(['zh-Hant','en'].map(async lang => {
     const en = lang==='en';
     const home = en ? '/en/' : '/zh-hant/';
     const other = en ? '/zh-hant/' : '/en/';
@@ -119,6 +119,10 @@ try {
         assert.deepEqual(await page.locator('input[name=system]').evaluateAll(inputs=>inputs.map(i=>i.value).sort()),systems);
         const hrefs = await links(page);
         assert(hrefs.includes(visuals+home));
+        const shortcut = page.locator('header nav a[data-visuals]');
+        assert.equal(await shortcut.evaluate(a=>a.href),visuals+home);
+        const hit = await shortcut.boundingBox();
+        assert(hit && hit.height>=44 && hit.x>=width/2 && hit.x+hit.width<=width+1);
         assert(!hrefs.some(url=>brands.some(slug=>new URL(url).pathname.endsWith('/'+slug+'/'))));
         await page.locator('#account').click();
         await page.locator('#show-register').click();
@@ -213,7 +217,7 @@ try {
         }
       });
     }
-  }
+  }));
   for (const slug of brands) {
     const titles = cases.filter(r=>r.label===slug && r.width===1440).map(r=>r.metadata?.title);
     if (titles[0]===titles[1]) failures.push([slug,'Localized titles expected',titles]);

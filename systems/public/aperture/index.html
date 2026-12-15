@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>稜光 APERTURE｜35mm F1.4 手動定焦鏡頭</title>
+<meta name="description" content="旋轉對焦環，走近十一片光圈葉片與七枚鏡片。選擇卡口、鏡筒與配件，下載規格並試訂。">
+<meta name="theme-color" content="#ece9e3">
+<link rel="canonical" href="https://visuals.glossquote.com/zh-hant/works/aperture/">
+<link rel="alternate" hreflang="zh-Hant" href="https://visuals.glossquote.com/zh-hant/works/aperture/">
+<link rel="alternate" hreflang="en" href="https://visuals.glossquote.com/en/works/aperture/">
+<link rel="alternate" hreflang="x-default" href="https://visuals.glossquote.com/zh-hant/works/aperture/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="稜光 APERTURE｜35mm F1.4 手動定焦鏡頭">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:description" content="近看金屬刻紋、光圈收放與多層鍍膜鏡片，選配你的手動鏡頭。">
+<meta property="og:url" content="https://visuals.glossquote.com/zh-hant/works/aperture/">
+<meta property="og:image" content="https://visuals.glossquote.com/zh-hant/works/aperture/cover.webp">
+<meta property="og:image:alt" content="稜光 35mm F1.4 黑色金屬鏡頭與紫綠鍍膜">
+<link rel="icon" href="./iris.svg">
+<link rel="preload" href="./liquid-geist.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="./aperture.css">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body id="top">
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="bag" viewBox="0 0 24 24"><path d="M4 8h16l1 13H3L4 8Zm4 0V6a4 4 0 0 1 8 0v2"/></symbol></svg>
+<main>
+<section id="story">
+ <div id="stage" data-scene="0">
+  <header>
+   <a class="wordmark" href="#top"><img src="./iris.svg" width="31" height="31" alt="">APERTURE</a>
+   <nav>
+    <a class="specLink" href="#specs" data-en="Specifications">鏡頭規格</a>
+    <button type="button" data-desk class="js" data-en="Store desk">門市後台</button>
+    <a data-language href="?lang=en" lang="en">EN</a>
+    <button type="button" data-orders class="js"><svg><use href="#bag"/></svg><span data-en="My orders">我的訂單</span><b id="count">0</b></button>
+    <a class="shopLink" href="#build" data-en="Configure">選配試訂</a>
+   </nav>
+  </header>
+  <div id="ground"></div>
+  <div class="letters" aria-hidden="true">FOCUS</div>
+  <div class="shadow"></div>
+  <img id="still" src="./onyx.webp" alt="稜光 35mm F1.4 黑色金屬鏡頭" width="1320" height="1320" fetchpriority="high">
+  <canvas data-art="aperture" data-self-rendered data-status="idle" aria-hidden="true"></canvas>
+  <section class="chapter lead">
+   <div class="kicker"><i></i> <span data-en="FULL-FRAME MANUAL PRIME">稜光　全片幅手動定焦鏡</span></div>
+   <h1>35<small>mm</small></h1>
+   <strong>F1.4 <span>ASPH.</span></strong>
+   <p data-en="A street, a face, and the space between.">一段街景，和你眼前的人。</p>
+   <div class="purchase"><a class="cta" href="#build"><span data-en="Configure">選配試訂</span><svg><use href="#arrow"/></svg></a><span data-en="From NT$24,800">NT$24,800 起</span></div>
+  </section>
+  <section class="chapter focus" hidden>
+   <div class="kicker"><i></i><span data-en="CLOSE FOCUS">最近對焦距離</span></div>
+   <h2>0.25<small>m</small></h2>
+   <p data-en="From the lines on a fingertip to the far side of a street. Turn the knurled ring by hand.">從指尖的紋路到街角的招牌，轉動鏡筒上的菱格滾花，讓焦點走向遠方。</p>
+   <label class="dial"><span data-en="Focus ring">對焦環</span><input id="focus" type="range" min="0" max="100" value="50"><output for="focus">1 m</output></label>
+  </section>
+  <section class="chapter macro" hidden>
+   <div class="kicker"><i></i><span data-en="11 APERTURE BLADES">十一片光圈葉片</span></div>
+   <h2>F<span id="stop">4</span></h2>
+   <p data-en="Open up for soft backgrounds. Stop down to bring the rest of the frame into focus.">開大光圈，讓背景柔化。收小光圈，讓畫面裡的前後景都清晰。</p>
+   <label class="dial"><span data-en="Aperture">光圈</span><input id="iris" type="range" min="0" max="7" value="3"><output for="iris">F4</output></label>
+  </section>
+  <section class="chapter cut" hidden>
+   <div class="kicker"><i></i><span data-en="OPTICAL CONSTRUCTION">光學結構</span></div>
+   <h2 data-en="Seven elements">七枚鏡片</h2>
+   <p data-en="Seven coated elements share one optical axis. The violet and green reflections shift with your angle of view.">七枚鏡片沿光軸排列。隨著角度轉變，多層鍍膜映出紫色和綠色的反光。</p>
+  </section>
+  <section class="chapter finish" hidden>
+   <div class="kicker"><i></i><span data-en="BARREL FINISH">鏡筒飾面</span></div>
+   <h2 id="finishName">曜石黑</h2>
+   <div class="swatches"><button data-tone="black" aria-pressed="true" data-en="Obsidian">曜石黑</button><button data-tone="silver" aria-pressed="false" data-en="Satin silver">緞面銀</button></div>
+   <a class="cta" href="#build"><span data-en="Choose mount">選擇卡口</span><svg><use href="#arrow"/></svg></a>
+  </section>
+  <div class="rail js">
+   <button id="next"><span class="circle"><svg><use href="#arrow"/></svg></span><span id="nextText" data-en="Scroll to explore">向下探索</span></button>
+   <div class="measure" aria-hidden="true"><span id="step">01</span><div><b></b></div>05</div>
+   <span id="hint" data-en="Drag to rotate">拖曳旋轉</span>
+   <button data-motion><span data-pause><svg viewBox="0 0 24 24"><path d="M9 4v16m6-16v16"/></svg></span><span data-play hidden><svg viewBox="0 0 24 24"><path d="M6 4v16l13-8z"/></svg></span></button>
+  </div>
+ </div>
+</section>
+<section id="build">
+ <div class="feature">
+  <div class="kicker"><i></i>APERTURE　/　Nº 003514</div>
+  <h2 data-en="Your 35mm">選配你的鏡頭</h2>
+  <img id="product" src="./onyx.webp" alt="APERTURE 35mm F1.4" width="1320" height="1320" loading="lazy">
+  <p id="summary" aria-live="polite">35mm　F1.4 ASPH.　/　E</p>
+ </div>
+ <form id="config">
+  <div id="editNote" hidden></div>
+  <div id="fields"></div>
+  <div class="subtotal"><span data-en="Total">合計</span><strong id="price" aria-live="polite">NT$24,800</strong></div>
+  <div class="actions js"><button class="cta" id="checkout" disabled><span data-en="Review order">核對試訂</span><svg><use href="#arrow"/></svg></button>
+  <button type="button" class="lineBtn" id="download" data-en="Download specs">下載規格</button></div>
+  <small data-en="Trial only. No charges or actual pickup.">僅供試訂體驗，不扣款、不提供實際取貨。</small>
+  <noscript>提供 E、Z、L 卡口與黑銀兩色。啟用 JavaScript 即可選配、下載與試訂。<br>Choose E, Z or L mount in black or silver. Enable JavaScript to configure, download specifications and try a reservation.</noscript>
+ </form>
+</section>
+<section id="specs">
+ <div class="detail"><img loading="lazy" src="./iris.webp" alt="" width="1440" height="1440"></div>
+ <div>
+  <h2 data-en="Specifications">鏡頭規格</h2>
+  <dl>
+   <div><dt data-en="Format">畫幅</dt><dd data-en="Full frame">全片幅</dd></div>
+   <div><dt data-en="Focal length">焦距</dt><dd>35 mm</dd></div>
+   <div><dt data-en="Aperture">光圈範圍</dt><dd>F1.4 – F16</dd></div>
+   <div><dt data-en="Focus">對焦方式</dt><dd data-en="Manual · 0.25 m to ∞">手動・0.25 m 至 ∞</dd></div>
+   <div><dt data-en="Elements / blades">鏡片 / 光圈葉片</dt><dd>7 / 11</dd></div>
+   <div><dt data-en="Filter thread">濾鏡口徑</dt><dd>Ø 58 mm</dd></div>
+  </dl>
+  <a href="#build" class="lineBtn" data-en="Configure 35mm">返回選配</a>
+ </div>
+</section>
+</main>
+<footer>
+ <a data-portfolio href="/" data-en="← Visuals">← 全部視覺作品</a>
+ <button class="js" data-orders data-en="My orders">我的訂單</button>
+ <button class="js" data-desk data-en="Store desk">門市後台</button>
+ <a href="#top" data-en="Top ↑">回到頂端 ↑</a>
+</footer>
+<dialog id="panel" aria-labelledby="panelTitle">
+ <div class="panelHead"><h2 id="panelTitle"></h2><button id="close">×</button></div>
+ <div id="content"></div><p id="alert" role="alert"></p>
+</dialog>
+</body>
+</html>

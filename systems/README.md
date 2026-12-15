@@ -11,18 +11,23 @@
 3. 手機選桌、點餐送出。保持電腦頁面在前景，廚房會自動更新，接單並出餐後手機也能看到進度。接著從收銀完成付款登記，營收日報可核對交易。
 4. 由「管理帳號」回到團隊，確認最近操作或移除成員。試另一件作品前先登出，一個團隊只對應一套系統。
 
-也可以不註冊，直接進入十二個作品，各自體驗完整流程。個人試用與團隊資料分開，建立團隊會從新案例開始。
+也可以不註冊，直接進入十七個作品，各自體驗完整流程。個人試用與團隊資料分開，建立團隊會從新案例開始。
 
-## 十二個後台
+## 十七個後台
 
 | 作品 | 負責人可以操作的功能 | 團隊交接 |
 | --- | --- | --- |
+| [山摺](https://visuals.glossquote.com/zh-hant/works/foldwood/) | 捲動展開森林劇場、選場次、查看餘位 | 訪客訂位，劇場人員報到 |
+| [稜光](https://visuals.glossquote.com/zh-hant/works/aperture/) | 觀察鏡組與光圈、選鏡頭配備 | 訪客試訂，店員備貨與取件 |
+| [聲沫](https://visuals.glossquote.com/zh-hant/works/halo/) | 試聽聲音識別、調整製作選項及試算 | 客戶提交委託，工作室接案與交付 |
+| [麥日](https://demo.glossquote.com/loaf/) | 選批次、品項與取貨時間，核對份量及備料 | 顧客預購，麵包店出爐、核對取貨碼 |
+| [汀舍](https://demo.glossquote.com/stay/) | 退房、派工、整理、驗房與下一位入住 | 櫃檯與房務交接，僅供內部成員 |
 | [鍵序](https://visuals.glossquote.com/zh-hant/works/keyform/) | K65 鍵盤拆解、試按、選配、重算與規格下載 | 顧客修訂配置，工作室接單、組裝、交件 |
 | [洄洋](https://visuals.glossquote.com/zh-hant/works/pelagic/) | 夜場選票、餘額管理、改期與入場券 | 訪客訂票，館員檢查票券版本及核銷 |
 | [刻室](https://visuals.glossquote.com/zh-hant/works/groove/) | 換片試聽、選擇版別、留片與取消 | 顧客保留庫存，店員備貨及交付 |
 | [暮枝](https://visuals.glossquote.com/zh-hant/works/morrow/) | 訂製花束、花卡、取件日期、花房製作與交付 | 顧客查詢自己的花禮，店員管理製作與領取進度 |
 | [汽島](https://visuals.glossquote.com/zh-hant/works/pogo/) | 三種口味、六或十二罐混箱、運費、庫存與出貨 | 顧客修改尚未揀貨的訂單，店員揀貨和出貨 |
-| [隅所](https://visuals.glossquote.com/zh-hant/works/sill/) | 案例導覽、費用區間試算、時段與初談進度 | 顧客預約或取消，工作室確認與登記完成 |
+| [隅所](https://visuals.glossquote.com/zh-hant/works/sill/) | 三個空間步行導覽、費用區間試算、時段與初談進度 | 顧客預約或取消，工作室確認與登記完成 |
 | 炭町 | 調整菜單與售價、查看桌況、收銀找零、日報 | 顧客只看本人單據，同事出餐與結帳 |
 | 合庫 | 供應商名冊、應收應付、部分核銷、對帳及匯出 | 同事採購收貨、銷貨出貨，不能操作財務帳 |
 | 留白髮所 | 會員紀錄、收款完工、抽成比例與結算 | 同事排班及接待，顧客可下載預約行事曆 |
@@ -38,6 +43,8 @@
 
 | 入口 | 建議試一次 |
 |---|---|
+| [麥日](http://127.0.0.1:4178/loaf/) | 先預訂麵包，在店內查看要烤幾個、要秤多少原料，最後核對領取資料。 |
+| [汀舍](http://127.0.0.1:4178/stay/) | 將退房的房間交給房務，整理後交回檢查，通過後辦理入住。 |
 | [炭町](http://127.0.0.1:4178/ember/) | 在一個分頁選桌、點餐，另一個分頁切到廚房。接單並出餐，回第一頁看進度。 |
 | [合庫](http://127.0.0.1:4178/stockroom/) | 建立印尼曼特寧 70 公斤的銷貨單。先看缺口，補 6 公斤並收貨，回原單出貨，匯出庫存異動。 |
 | [留白髮所](http://127.0.0.1:4178/bloom/) | 挑剪髮、設計師與空檔，輸入示範別名送出。改期後從預約查詢核對新時間。 |
@@ -62,8 +69,10 @@
 
 - `node systems/check-layout.mjs` 逐頁擷取雙語畫面，檢查水平溢出、鍵盤、例外和載入失敗。
 - `node systems/flows/team.mjs` 以獨立 Chrome 工作階段驗證多人同步、角色與團隊隔離、撤銷權限。預設在記憶體測試，指定 GQ_BASE_URL 會寫入測試帳號。
-- `node systems/flows/brand-gallery.mjs` 建置 Visuals 後核對六個封面與畫廊的中英文入口、網路資源、首載大小、語言互返及團隊預選。
+- `node systems/flows/brand-gallery.mjs` 建置 Visuals 後核對九個封面與畫廊的中英文入口、網路資源、首載大小、語言互返及團隊預選。
 - `node systems/flows/edition-art.mjs` 獨立量測四站的 WebGPU 送幀、實際像素、連續播放、暫停、離頁、裝置遺失與三種降級。需支援 WebGPU 的本機 Chrome，手機採視窗與觸控模擬。
+- `node systems/flows/stage-teams.mjs` 以記憶體資料庫驗證第三輯的五套商業流程。指定 GQ_BASE_URL 會建立測試團隊。
+- `node systems/flows/stage-motion.mjs` 在本機 Chrome 觀察動態、捲動及隅所的三間空間。
 - `node systems/flows/edition-teams.mjs` 驗證新三件作品的團隊訂單、票券核銷與庫存隔離，預設使用記憶體。指定 GQ_BASE_URL 會建立測試帳號。
 - `node systems/flows/brand-teams.mjs` 以店主、店員和兩位不同顧客驗證權限與進度，預設記憶體資料庫。設定 GQ_BASE_URL 會在該部署建立三組試用團隊。
 - `node systems/flows/sales.mjs` 走作品集篩選、清單下載、報價修訂與點餐出單。

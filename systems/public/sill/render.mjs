@@ -1,4 +1,8 @@
-import {courtyard} from './courtyard.mjs';
+const rooms={
+  light:{build:()=>import('./courtyard.mjs').then(m=>m.courtyard),map:'bounce.webp',id:0},
+  kiln:{build:()=>import('./kiln.mjs').then(m=>m.kiln),map:'kiln-bounce.webp',id:1},
+  tide:{build:()=>import('./tide.mjs').then(m=>m.tide),map:'tide-bounce.webp',id:2}
+};
 import {unit,cross} from './model.mjs';
 import {shader} from './sun.mjs';
 
@@ -20,14 +24,13 @@ export async function renderRoom(canvas,onLoss) {
   try {
     const format=navigator.gpu.getPreferredCanvasFormat();
     ctx.configure({device,format,alphaMode:'opaque'});
-    const module=device.createShaderModule({label:'SILL · Courtyard Light',code:shader});
+    const module=device.createShaderModule({label:'SILL · Interiors',code:shader});
     const layout={arrayStride:32,attributes:[
       {format:'float32x3',offset:0,shaderLocation:0},{format:'float32x3',offset:12,shaderLocation:1},
       {format:'uint32',offset:24,shaderLocation:2},{format:'float32',offset:28,shaderLocation:3},
     ]};
     const samples=4;
     const mapSize=2048;
-    const lighting=fetch(new URL('./bounce.webp', import.meta.url)).then(r=>r.blob()).then(blob=>createImageBitmap(blob));
     const charts={arrayStride:8,attributes:[{format:'float32x2',offset:0,shaderLocation:4}]};
     const pass=(sun,glass=false)=>device.createRenderPipelineAsync({
       label:sun?'Solar depth':glass?'Glazing':'Interior',
@@ -39,17 +42,12 @@ export async function renderRoom(canvas,onLoss) {
         ...(glass && {blend:{color:{srcFactor:'src-alpha',dstFactor:'one-minus-src-alpha'},alpha:{srcFactor:'one',dstFactor:'zero'}}})}]}})
     });
     const pipelines=Promise.all([pass(true),pass(false),pass(false,true)]);
-    const model=courtyard();
     function upload(array,usage) {
       const buf=device.createBuffer({size:array.byteLength,usage,mappedAtCreation:true});
       new Uint8Array(buf.getMappedRange()).set(new Uint8Array(array.buffer));
       buf.unmap();
       return buf;
     }
-    const vertex=upload(model.vertices,GPUBufferUsage.VERTEX);
-    const index=upload(model.indices,GPUBufferUsage.INDEX);
-    const unwrap=upload(model.uv,GPUBufferUsage.VERTEX);
-    const count=model.indices.length,solid=model.opaque;
     const values=new Float32Array(28);
     const uniform=device.createBuffer({size:values.byteLength,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.UNIFORM});
     const atlas=device.createTexture({size:[256,256],format:'r8unorm',usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING});
@@ -62,23 +60,39 @@ export async function renderRoom(canvas,onLoss) {
     device.queue.writeTexture({texture:atlas},noise,{bytesPerRow:256},[256,256]);
     const shadowMap=device.createTexture({size:[mapSize,mapSize],format:'depth24plus',
       usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.TEXTURE_BINDING}).createView();
-    const [[sun,room,glass],bake]=await Promise.all([pipelines,lighting]);
-    const irradiance=device.createTexture({size:[bake.width,bake.height],format:'rgba8unorm',
-      usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.RENDER_ATTACHMENT});
-    device.queue.copyExternalImageToTexture({source:bake},{texture:irradiance},[bake.width,bake.height]);
-    bake.close();
+    const [sun,room,glass]=await pipelines;
     const group=(pipeline,extras=[])=>device.createBindGroup({
       layout:pipeline.getBindGroupLayout(0),
       entries:[{binding:0,resource:{buffer:uniform}},...extras]
     });
     const solar=group(sun),pane=group(glass);
-    const uniforms=group(room,[
-      {binding:1,resource:shadowMap},
-      {binding:2,resource:device.createSampler({compare:'less-equal',minFilter:'linear',magFilter:'linear'})},
-      {binding:3,resource:atlas.createView()},
-      {binding:5,resource:irradiance.createView()},
-      {binding:4,resource:device.createSampler({addressModeU:'repeat',addressModeV:'repeat',minFilter:'linear',magFilter:'linear'})}
-    ]);
+    const loaded=new Map(),pending=new Map();
+    async function prepare(key) {
+      const spec=rooms[key];
+      const [build,blob]=await Promise.all([spec.build(),fetch(new URL(spec.map,import.meta.url)).then(r=>r.blob())]);
+      if(ended)return;
+      const bake=await createImageBitmap(blob,{colorSpaceConversion:'none'});
+      if(ended){bake.close();return;}
+      const irradiance=device.createTexture({size:[bake.width,bake.height],format:'rgba8unorm',
+        usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.RENDER_ATTACHMENT});
+      try{device.queue.copyExternalImageToTexture({source:bake},{texture:irradiance},[bake.width,bake.height]);}
+      finally{bake.close();}
+      const model=build();
+      const uniforms=group(room,[
+        {binding:1,resource:shadowMap},
+        {binding:2,resource:device.createSampler({compare:'less-equal',minFilter:'linear',magFilter:'linear'})},
+        {binding:3,resource:atlas.createView()},
+        {binding:5,resource:irradiance.createView()},
+        {binding:4,resource:device.createSampler({addressModeU:'repeat',addressModeV:'repeat',minFilter:'linear',magFilter:'linear'})}
+      ]);
+      loaded.set(key,{uniforms,vertex:upload(model.vertices,GPUBufferUsage.VERTEX),
+        index:upload(model.indices,GPUBufferUsage.INDEX),unwrap:upload(model.uv,GPUBufferUsage.VERTEX),
+        count:model.indices.length,solid:model.opaque});
+    }
+    function load(key){
+      if(!pending.has(key))pending.set(key,prepare(key).finally(()=>pending.delete(key)));
+      return pending.get(key);
+    }
     function resize(){
       const w=canvas.clientWidth,h=canvas.clientHeight;
       if(!w||!h)return;
@@ -90,8 +104,9 @@ export async function renderRoom(canvas,onLoss) {
       const texture=fmt=>device.createTexture({size:[width,height],format:fmt,sampleCount:samples,usage:GPUTextureUsage.RENDER_ATTACHMENT});
       color=texture(format);depth=texture('depth24plus');
     }
-    function draw(camera,t) {
+    function draw(key,camera,t) {
       if(ended)return;
+      const {uniforms,vertex,index,unwrap,count,solid}=loaded.get(key);
       resize();
       if(!depth)return;
       const {x,y,z,yaw,pitch}=camera;
@@ -99,10 +114,12 @@ export async function renderRoom(canvas,onLoss) {
       const ahead=[Math.sin(yaw)*d,Math.sin(pitch),-Math.cos(yaw)*d];
       const right=[Math.cos(yaw),0,Math.sin(yaw)];
       const ratio=canvas.width/canvas.height;
-      const tanX=Math.min(1.19,.775+.22*(ratio-1.));
-      const dir=unit([1,.544+.067*Math.sin(t*.261),.574+.152*Math.sin(t*.193)]);
+      const tanX=key==='light'?Math.min(1.19,.775+.22*(ratio-1.)):Math.min(1.11,.777+.187*(ratio-1.));
+      const a=Math.sin(t*.261),b=Math.sin(t*.193);
+      const dir=unit(key==='kiln'?[-1,.47+.038*a,.56+.088*b]:
+        key==='tide'?[.54+.089*b,.68+.054*a,-1]:[1,.544+.067*a,.574+.152*b]);
       const east=unit(cross([0,1,0],dir));
-      values.set([x,y,z,t,...ahead,0,...right,1/tanX,...cross(right,ahead),ratio/tanX,
+      values.set([x,y,z,t,...ahead,rooms[key].id,...right,1/tanX,...cross(right,ahead),ratio/tanX,
         ...dir,1/mapSize,...east,1/canvas.width,...cross(dir,east),1/canvas.height]);
       device.queue.writeBuffer(uniform,0,values);
       const enc=device.createCommandEncoder();
@@ -124,7 +141,7 @@ export async function renderRoom(canvas,onLoss) {
       view.end();
       device.queue.submit([enc.finish()]);
     }
-    return {draw,dispose};
+    return {load,has:key=>loaded.has(key),draw,dispose};
   } catch(error) {
     dispose();throw error;
   }

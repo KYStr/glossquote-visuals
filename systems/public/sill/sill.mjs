@@ -35,7 +35,7 @@ if (en) {
 
 const tour = walk(t);
 function selectProject(key) {
-  tour.select(key);
+  tour.select(key,title(key));
   const item = projects[key];
   const last = references[selected];
   const keepDraft = editing || form.elements.reference.value !== selected ||
