@@ -1,6 +1,6 @@
 # GlossQuote Visuals 與 Studio
 
-[品牌網站](https://visuals.glossquote.com/zh-hant/) · [舊作品](https://visuals.glossquote.com/zh-hant/archive/) · [第二輯建置與驗收](../docs/BUSINESS-EDITION.md)
+[品牌網站](https://visuals.glossquote.com/zh-hant/) · [舊作品](https://visuals.glossquote.com/zh-hant/archive/) · [第三輯上線與驗收](../docs/BUSINESS-STAGE.md) · [第二輯建置與驗收](../docs/BUSINESS-EDITION.md)
 
 [商業系統](https://demo.glossquote.com/) · [建立試用團隊](https://demo.glossquote.com/team/#register) · [第二台裝置登入](https://demo.glossquote.com/team/#login)
 
