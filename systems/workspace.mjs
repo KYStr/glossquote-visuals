@@ -5,7 +5,7 @@ import { openDatabase } from './db.mjs';
 const day = 86400000;
 const week = 7 * day;
 const month = 30 * day;
-const visuals = new Set(['morrow', 'pogo', 'sill', 'keyform', 'pelagic', 'groove', 'halo', 'foldwood', 'aperture']);
+const visuals = new Set(['morrow', 'pogo', 'sill', 'keyform', 'pelagic', 'groove', 'halo', 'foldwood', 'aperture','forma','ridge','patch','sillage','bonbon','turbine','stillroom']);
 const systems = new Set(['ember', 'stockroom', 'bloom', 'relay', 'kiln', 'proof', 'loaf', 'stay', ...visuals]);
 const guestSystems = new Set(['ember', 'bloom', 'kiln', 'proof', 'loaf', ...visuals]);
 const digest = token => createHash('sha256').update(token).digest('hex');

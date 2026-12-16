@@ -1,5 +1,6 @@
 // From the repo root: node systems/flows/edition-art.mjs [sill keyform pelagic groove morrow pogo]
 // For the third edition, use stage-motion.mjs to include scroll and walk evidence.
+// For the fourth edition, use atelier-motion.mjs to keep evidence separate.
 // Set GQ_ART_WIDTH=390 or GQ_ART_WIDTH=1440 for one viewport. Without it, test both.
 // Isolated local Chrome, one animation at a time. Review the PNGs separately for art sign-off.
 import assert from 'node:assert/strict';
@@ -12,7 +13,12 @@ import { chromium } from 'playwright';
 import { createSystemServer } from '../server.mjs';
 
 const edition = ['sill', 'keyform', 'pelagic', 'groove'];
-const brands = [...edition, 'morrow', 'pogo', 'halo', 'foldwood', 'aperture'];
+// Independent expectations for the gallery, layout, engine and preview checks.
+// Keep these separate from production registration so a missing site fails QA.
+export const atelier = Object.freeze(['forma', 'ridge', 'patch', 'sillage', 'bonbon', 'turbine', 'stillroom']);
+export const brands = Object.freeze(['morrow', 'pogo', ...edition, 'halo', 'foldwood', 'aperture', ...atelier]);
+export const systems = Object.freeze(['ember', 'stockroom', 'bloom', 'relay', 'kiln', 'proof', 'loaf', 'stay']);
+export const projects = Object.freeze([...systems, ...brands]);
 const defaultOutput = fileURLToPath(new URL('../../.runs/edition/motion/', import.meta.url));
 const viewports = [{width:1440, height:900}, {width:390, height:844}];
 

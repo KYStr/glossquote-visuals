@@ -2,7 +2,7 @@
 // authentication, validation, optimistic locking and all persistent data.
 const site = 'https://visuals.glossquote.com';
 const studio = 'https://demo.glossquote.com';
-const brands = new Set(['morrow', 'pogo', 'sill', 'keyform', 'pelagic', 'groove', 'halo', 'foldwood', 'aperture']);
+const brands = new Set(['morrow', 'pogo', 'sill', 'keyform', 'pelagic', 'groove', 'halo', 'foldwood', 'aperture','forma','ridge','patch','sillage','bonbon','turbine','stillroom']);
 const teamFields = new Map([
   ['register', ['name', 'slug', 'username', 'password']],
   ['login', ['username', 'password']], ['logout', []],

@@ -1,6 +1,6 @@
 # GlossQuote Visuals 與 Studio
 
-[品牌網站](https://visuals.glossquote.com/zh-hant/) · [舊作品](https://visuals.glossquote.com/zh-hant/archive/) · [第三輯上線與驗收](../docs/BUSINESS-STAGE.md) · [第二輯建置與驗收](../docs/BUSINESS-EDITION.md)
+[品牌網站](https://visuals.glossquote.com/zh-hant/) · [舊作品](https://visuals.glossquote.com/zh-hant/archive/) · [第四輯選案與技術路線](../docs/BUSINESS-ATELIER-REFERENCES.md) · [第三輯上線與驗收](../docs/BUSINESS-STAGE.md) · [第二輯建置與驗收](../docs/BUSINESS-EDITION.md)
 
 [商業系統](https://demo.glossquote.com/) · [建立試用團隊](https://demo.glossquote.com/team/#register) · [第二台裝置登入](https://demo.glossquote.com/team/#login)
 
@@ -11,12 +11,19 @@
 3. 手機選桌、點餐送出。保持電腦頁面在前景，廚房會自動更新，接單並出餐後手機也能看到進度。接著從收銀完成付款登記，營收日報可核對交易。
 4. 由「管理帳號」回到團隊，確認最近操作或移除成員。試另一件作品前先登出，一個團隊只對應一套系統。
 
-也可以不註冊，直接進入十七個作品，各自體驗完整流程。個人試用與團隊資料分開，建立團隊會從新案例開始。
+也可以不註冊，直接進入二十四個作品，各自體驗完整流程。個人試用與團隊資料分開，建立團隊會從新案例開始。
 
-## 十七個後台
+## 二十四個後台
 
 | 作品 | 負責人可以操作的功能 | 團隊交接 |
 | --- | --- | --- |
+| [見間](https://visuals.glossquote.com/zh-hant/works/forma/) | 走入家具展間，換色並帶入自己的房間比較 | 儲存選品、預約看樣及確認到店 |
+| [山線](https://visuals.glossquote.com/zh-hant/works/ridge/) | 轉動地景、比對等高線與三處營地 | 依餘位預約，嚮導接單及報到 |
+| [合拍](https://visuals.glossquote.com/zh-hant/works/patch/) | 插拔音色模組，編奏並試聽節奏 | 報價、修改訂製及組裝交件 |
+| [留香](https://visuals.glossquote.com/zh-hant/works/sillage/) | 預覽香液、香調、容量與刻字 | 送出訂單，調香、包裝及寄出 |
+| [糖格](https://visuals.glossquote.com/zh-hant/works/bonbon/) | 挑選夾心，組合個人禮盒 | 訂單完成取得印記，換禮及核銷 |
+| [風序](https://visuals.glossquote.com/zh-hant/works/turbine/) | 試算機組數與發電量 | 預約洽談、編輯與發布風場案例 |
+| [銀幕](https://visuals.glossquote.com/zh-hant/works/stillroom/) | 瀏覽影片、收藏短片、排場次 | 檢查時段衝突、訂票及入場核銷 |
 | [山摺](https://visuals.glossquote.com/zh-hant/works/foldwood/) | 捲動展開森林劇場、選場次、查看餘位 | 訪客訂位，劇場人員報到 |
 | [稜光](https://visuals.glossquote.com/zh-hant/works/aperture/) | 觀察鏡組與光圈、選鏡頭配備 | 訪客試訂，店員備貨與取件 |
 | [聲沫](https://visuals.glossquote.com/zh-hant/works/halo/) | 試聽聲音識別、調整製作選項及試算 | 客戶提交委託，工作室接案與交付 |
@@ -54,6 +61,12 @@
 
 首頁「整理開發需求」可選功能並加上團隊的具體情況，下載繁中或英文純文字清單。內容由瀏覽器產生。另見[完整 36 項需求清單](../docs/BUSINESS-CATALOG.md)。
 
+## 在家試擺
+
+從「見間」選家具與材質，按「放進我家」。可用範例房、選一張房間照或手動開啟鏡頭。點地板、拖曳、旋轉並比較空房。照片與鏡頭僅在瀏覽器處理，加入清單不會附帶照片或房間座標。手動模式依地平線與使用者校正估算大小，無法測量牆距或偵測現有物品。購買前請自行量測。可存本機 PNG，再把選品帶回展間。
+
+僅 Visuals 的見間頁與本機開發頁開放同源鏡頭。支援 WebXR、水平面偵測及 DOM Overlay 的裝置才會顯示實境入口。實境一次放置一件，請先確認框線在空地上，保持原地操作。離開實境後可回到照片試擺。其他裝置可繼續使用一般試擺模式。
+
 ## 資料與部署範圍
 
 線上以 Node.js、PostgreSQL 與 Cloudflare Tunnel 執行，獨立於舊畫廊與其他 Studio 服務。請勿輸入真實顧客資料、密碼、營業機密或私人照片。系統以虛構案例展示正式工作流程，收付款均為手動登記，提醒為清單及行事曆，不會扣款、寄信、開發票、呼叫地圖服務或產生正式電子簽章。
@@ -69,8 +82,10 @@
 
 - `node systems/check-layout.mjs` 逐頁擷取雙語畫面，檢查水平溢出、鍵盤、例外和載入失敗。
 - `node systems/flows/team.mjs` 以獨立 Chrome 工作階段驗證多人同步、角色與團隊隔離、撤銷權限。預設在記憶體測試，指定 GQ_BASE_URL 會寫入測試帳號。
-- `node systems/flows/brand-gallery.mjs` 建置 Visuals 後核對九個封面與畫廊的中英文入口、網路資源、首載大小、語言互返及團隊預選。
+- `node systems/flows/brand-gallery.mjs` 建置 Visuals 後核對十六個封面與畫廊的中英文入口、網路資源、首載大小、語言互返及團隊預選。
 - `node systems/flows/edition-art.mjs` 獨立量測四站的 WebGPU 送幀、實際像素、連續播放、暫停、離頁、裝置遺失與三種降級。需支援 WebGPU 的本機 Chrome，手機採視窗與觸控模擬。
+- `node systems/flows/atelier-teams.mjs` 用記憶體資料庫驗證第四輯七件作品的訪客、店員及店主權限。
+- `node systems/flows/atelier-motion.mjs` 在 Chrome 檢查七件作品的動態、暫停、降級和裝置失效。
 - `node systems/flows/stage-teams.mjs` 以記憶體資料庫驗證第三輯的五套商業流程。指定 GQ_BASE_URL 會建立測試團隊。
 - `node systems/flows/stage-motion.mjs` 在本機 Chrome 觀察動態、捲動及隅所的三間空間。
 - `node systems/flows/edition-teams.mjs` 驗證新三件作品的團隊訂單、票券核銷與庫存隔離，預設使用記憶體。指定 GQ_BASE_URL 會建立測試帳號。

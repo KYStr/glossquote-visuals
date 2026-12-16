@@ -5,7 +5,7 @@ import { createServer } from 'node:http';
 import { dirname, extname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const projects = new Set(['ember', 'stockroom', 'bloom', 'relay', 'kiln', 'proof', 'morrow', 'pogo', 'sill','keyform','pelagic','groove','halo','foldwood','aperture','loaf','stay']);
+const projects = new Set(['ember', 'stockroom', 'bloom', 'relay', 'kiln', 'proof', 'morrow', 'pogo', 'sill','keyform','pelagic','groove','halo','foldwood','aperture','forma','ridge','patch','sillage','bonbon','turbine','stillroom','loaf','stay']);
 const cookieName = 'gq_demo';
 const lifetime = 7 * 24 * 60 * 60;
 const requestLimit = 64 * 1024;
@@ -134,12 +134,29 @@ async function readCommand(request) {
   return { action, version, payload };
 }
 
-function guarded(domain, expectedActor) {
+// Shape the desk response only. Fulfilment still uses the complete stored
+// record to verify the code presented by the customer.
+function ownerView(slug, state, ownerId) {
+  if (slug !== 'bonbon' && slug !== 'stillroom') return state;
+  const customer = slug === 'bonbon' ? 'member' : 'buyer';
+  const visible = row => row.sample === true || row[customer] === ownerId;
+  const deskRow = row => {
+    if (visible(row)) return row;
+    const {code, requestId, ...details} = row;
+    return details;
+  };
+  const orders = state.orders.map(deskRow);
+  if (slug === 'bonbon') return {...state, orders, rewards:state.rewards.map(deskRow)};
+  return {...state, orders, shelves:state.shelves.filter(visible)};
+}
+
+function guarded(slug, domain, expectedActor) {
   function limited(actor) { return actor.role !== 'owner' && actor.role !== 'demo'; }
   return {
     seed: domain.seed,
     project(state, actor) {
-      if (!limited(actor)) return state;
+      if (actor.role === 'owner') return ownerView(slug, state, actor.id);
+      if (actor.role === 'demo') return state;
       if (!domain.project) throw new RequestError(403, '沒有讀取權限。 | Access denied.');
       return domain.project(state, actor);
     },
@@ -175,7 +192,12 @@ async function serveFile(request, response, publicRoot, pathname) {
     throw notFound();
   }
   const data = await readFile(target);
-  if (extension === '.html') sandbox(request, response);
+  if (extension === '.html') {
+    sandbox(request, response);
+    if (!response.secure && /^\/(?:(?:zh-hant|en)\/works\/)?forma\/(?:index\.html)?$/.test(pathname)) {
+      response.setHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=(), xr-spatial-tracking=(self)');
+    }
+  }
   else response.setHeader('Cache-Control', 'no-cache');
   response.writeHead(200, { 'Content-Type': contentTypes[extension], 'Content-Length': data.length });
   response.end(request.method === 'HEAD' ? undefined : data);
@@ -257,7 +279,7 @@ export function createSystemServer({
         const command = request.method === 'POST' ? await readCommand(request) : null;
         const domain = await import(pathToFileURL(resolve(root, 'domains', slug + '.mjs')).href);
         const session = token ? '' : sandbox(request, response);
-        const result = await store.access(token, session, slug, guarded(domain, request.headers['x-gq-actor']), command);
+        const result = await store.access(token, session, slug, guarded(slug, domain, request.headers['x-gq-actor']), command);
         if (result.actor.role === 'demo') delete result.actor;
         const etag = '"' + (result.actor?.id || session) + '-' + result.version + '"';
         response.setHeader('ETag', etag);

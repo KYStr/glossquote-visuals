@@ -54,6 +54,26 @@ const browser = await chromium.launch({channel:'chrome',headless:true});
 try {
   // Translate supplied data-en text on an inert document for no-script users.
   const page = await browser.newPage({offline:true});
+  // Gallery images have their own transfer budget. Keep the full-resolution
+  // covers on the product pages and share small previews across both locales.
+  for (const [slug,,,,,photo] of projects) {
+    if (!photo.endsWith('.webp')) continue;
+    const file=await readFile(join(pub,slug,photo));
+    const preview=await page.evaluate(async bytes=>{
+      const img=new Image();
+      img.src='data:image/webp;base64,'+bytes;
+      await img.decode();
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.min(864,img.naturalWidth);
+      canvas.height=Math.round(img.naturalHeight*canvas.width/img.naturalWidth);
+      const ctx=canvas.getContext('2d');
+      ctx.imageSmoothingQuality='high';
+      ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      return canvas.toDataURL('image/webp',.85).split(',')[1];
+    },file.toString('base64'));
+    const small=Buffer.from(preview,'base64');
+    await put('covers/'+slug+'.webp',small.length<file.length?small:file);
+  }
   for (const locale of ['zh-hant','en']) {
     const home = locale+'/';
     const en = locale==='en';
@@ -71,7 +91,8 @@ try {
     for(const [slug,,name,,type,,,description] of projects) {
       const folder = home+'works/'+slug+'/';
       sitemap.push(folder);
-      protectedPaths.push('/'+folder+'*');
+      if(slug==='forma') protectedPaths.push('/'+folder,'/'+folder+'index.html');
+      else protectedPaths.push('/'+folder+'*');
       await copy(join(pub,slug),folder);
       const url = origin+'/'+folder;
       const old = 'https://demo.glossquote.com/'+slug+'/';
@@ -113,7 +134,7 @@ await put('sitemap.xml',(await readFile(join(original,'sitemap.xml'),'utf8'))
 await put('_headers',protectedPaths.map(path=>path+`
   X-Content-Type-Options: nosniff
   Referrer-Policy: same-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Permissions-Policy: ${/^\/(zh-hant|en)\/works\/forma\/(index\.html)?$/.test(path) ? 'camera=(self), microphone=(), geolocation=(), xr-spatial-tracking=(self)' : 'camera=(), microphone=(), geolocation=(), xr-spatial-tracking=()'}
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'self'; form-action 'self'
   Cache-Control: no-cache
 `).join('\n'));

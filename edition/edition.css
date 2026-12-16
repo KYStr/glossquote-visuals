@@ -58,6 +58,11 @@ h2 sup{display:inline-block;vertical-align:top;margin: .5em 0 0 .55em;font-size:
 .caption p{margin-top:.5em;font-size:clamp(15px,1.03vw,23px)}
 .caption>span{white-space:nowrap;margin-left:auto;font-size:clamp(14px,1vw,20px)}
 .caption svg{align-self:flex-start;margin-top:.24em}
+@media(min-width:1100px){
+  .grid .project:nth-child(-n+4){grid-column:span 3}
+  .grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .grid .project{grid-column:span 2}
+}
 .groove .cover{background:#f2602a}
 .groove img:first-child{position:absolute;width:59%;aspect-ratio:1;height:auto;top:5%;left:7%;transform:rotate(-9deg);box-shadow:2px 2px 15px #56201255}
 .groove .cover:before,.groove img+img{position:absolute;right:5%;top:50%;translate:0 -50%;aspect-ratio:1;width:54%;height:auto;z-index:-1;border-radius:50%}

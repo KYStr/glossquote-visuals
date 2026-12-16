@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>合拍 PATCH｜P–01 桌上型模組合成器</title>
+<meta name="description" content="演奏合拍 P–01，編寫 8 或 16 步節奏，選配模組與機身色，下載原創音序、WAV 與報價。">
+<meta name="theme-color" content="#f7f6ef">
+<link rel="canonical" href="https://visuals.glossquote.com/zh-hant/works/patch/">
+<link rel="alternate" hreflang="zh-Hant" href="https://visuals.glossquote.com/zh-hant/works/patch/">
+<link rel="alternate" hreflang="en" href="https://visuals.glossquote.com/en/works/patch/">
+<link rel="alternate" hreflang="x-default" href="https://visuals.glossquote.com/zh-hant/works/patch/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:url" content="https://visuals.glossquote.com/zh-hant/works/patch/">
+<meta property="og:title" content="合拍 PATCH｜P–01 桌上型模組合成器">
+<meta property="og:description" content="裝上琴鍵和鼓墊，試奏一段專屬於你的節奏。">
+<meta property="og:image" content="https://visuals.glossquote.com/zh-hant/works/patch/cover.webp">
+<meta property="og:image:alt" content="檸檬黃 P–01 合成器與石墨色琴鍵">
+<link rel="icon" href="mark.svg">
+<link rel="preload" as="font" type="font/ttf" href="liquid-geist.ttf" crossorigin>
+<link rel="stylesheet" href="patch.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="stripes" viewBox="0 0 44 30"><path d="M0 30 9 0h6L6 30zm9.6 0 9-30h6l-9 30zm9.6 0 9-30h6l-9 30zm9.6 0 9-30h6l-9 30z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18M13 4l8 8-8 8"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19h14V5"/></symbol>
+  <symbol id="loop" viewBox="0 0 24 24"><path d="M4 3v6h6M4 9a8.8 8.8 0 1 1 0 7"/></symbol>
+  <symbol id="start" viewBox="0 0 24 24"><path d="M6 3v18l15-9z" stroke="none" fill="currentColor"/></symbol>
+  <symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1" stroke="none" fill="currentColor"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+  <symbol id="save" viewBox="0 0 24 24"><path d="M12 2v14m-6-6 6 6 6-6M4 16v5h16v-5"/></symbol>
+  <symbol id="keys" viewBox="0 0 32 24"><rect x="1" y="3" width="30" height="18" rx="2"/><path d="M7 4v16m6-16v16m6-16v16m6-16v16M7 3v10m6-10v10m12-10v10" /><path stroke-width="3.6" d="M7 4v9m6-9v9m12-9v9"/></symbol>
+  <symbol id="drums" viewBox="0 0 32 24"><rect x="2" y="3" width="8" height="8" rx="1.5"/><rect x="12" y="3" width="8" height="8" rx="1.5"/><rect x="22" y="3" width="8" height="8" rx="1.5"/><rect x="2" y="13" width="8" height="8" rx="1.5"/><rect x="12" y="13" width="8" height="8" rx="1.5"/><rect x="22" y="13" width="8" height="8" rx="1.5"/></symbol>
+  <symbol id="dial" viewBox="0 0 32 24"><circle cx="16" cy="13" r="7"/><path d="m16 13 4-6M16 4V1m-6 5L8 3m14 3 2-3m1 8 3-1M7 11l-3-1m21 6 3 1M7 16l-3 1"/></symbol>
+  <symbol id="echo" viewBox="0 0 32 24"><path d="M3 10v4m4-9v14m4-17v20m4-16v12m4-9v6m4-9v12m4-10v8m4-6v4"/></symbol>
+  <symbol id="tick" viewBox="0 0 24 24"><path stroke-width="2.5" d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="hand" viewBox="0 0 24 24"><path d="M8 14V5a1.7 1.7 0 1 1 3.4 0v6-2a1.7 1.7 0 1 1 3.4 0v2-1a1.7 1.7 0 0 1 3.4 0v2a1.7 1.7 0 1 1 3.4 0v3c0 4-3 7-7 7h-2c-3 0-4-1-6-3l-4-5c-1.5-2 .7-4 2.5-2L8 15Z"/></symbol>
+</svg>
+<header id="top">
+  <a href="#top" class="logo" aria-label="合拍 PATCH" data-label="PATCH"><svg><use href="#stripes"/></svg>PATCH</a>
+  <nav>
+    <a href="#studio" class="js" data-en="Studio">編曲室</a>
+    <a href="#orders" class="js" data-en="Orders">訂單</a>
+    <a href="/" class="back"><svg><use href="#arrow"/></svg><span data-en="Works">作品集</span></a>
+    <a href="?lang=en" class="locale" hreflang="en" lang="en">EN</a>
+  </nav>
+</header>
+<main>
+  <section id="instrument" aria-labelledby="model">
+    <div class="heading">
+      <div class="model"><strong>P–01</strong><span aria-hidden="true"></span></div>
+      <h1 id="model" data-en="Modular rhythm synthesizer">合拍・桌上型模組合成器</h1>
+    </div>
+    <div class="show">
+      <div class="directions js">
+        <span><svg><use href="#hand"/></svg><span id="hint" data-en="Tap the keys and pads to play">點按琴鍵與鼓墊試音</span></span>
+        <div>
+          <button id="replay" class="round" aria-label="重播組裝" data-label="Replay assembly"><svg><use href="#loop"/></svg></button>
+          <button class="round" data-motion aria-label="暫停動畫" data-label="Pause animation"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path data-pause d="M6 4h4v16H6zm8 0h4v16h-4z"/><path data-play hidden d="M6 3v18l15-9z"/></svg></button>
+        </div>
+      </div>
+      <div class="stage">
+        <img id="photo" src="cover.webp" width="1880" height="1210" alt="檸檬黃 P–01 合成器，配置琴鍵、鼓墊與旋鈕" data-alt="Lemon P–01 with keyboard, drum pads and dials" fetchpriority="high">
+        <canvas data-art="patch" data-self-rendered data-status="idle" tabindex="0" role="group" aria-label="演奏區，A 到 K 琴鍵，1 到 6 鼓墊，空白鍵播放或停止" data-label="Instrument. A through K for keys, 1 to 6 for pads, space to start or stop"></canvas>
+      </div>
+      <div class="transport js">
+        <button class="listen" data-listen><span class="toggle"><svg><use href="#start"/></svg></span><span><b data-play-label></b><small id="readout">SUN LOOP · 112 BPM</small></span></button>
+        <div id="lights" aria-hidden="true"></div>
+        <a href="#studio"><span data-en="Sequencer">音序器</span><svg><use href="#down"/></svg></a>
+      </div>
+      <p class="audio-error" role="alert"></p>
+    </div>
+    <div class="builder js">
+      <div class="finish">
+        <div><b data-en="Finish">機身顏色</b><span id="color"></span></div>
+        <div id="colors"></div>
+      </div>
+      <div class="inserts">
+        <div class="row"><b data-en="Modules">選配模組</b><button id="spec" data-en="Specs &amp; budget ↗">規格與預算 ↗</button></div>
+        <div id="options"></div>
+        <div class="meters">
+          <div><span data-en="Slots">槽位</span> <b id="slots"></b></div>
+          <div><span data-en="Power">電流</span> <b id="power"></b></div>
+        </div>
+      </div>
+      <div id="issues" role="alert"></div>
+      <p id="editing" role="status"></p>
+      <button class="text" id="discard" data-en="Discard changes" hidden>放棄修改</button>
+    </div>
+    <div class="price js">
+      <div><small data-en="Total for 1 unit">整機價格</small><strong aria-live="polite" id="price">NT$10,200</strong></div>
+      <button id="quote" class="primary"><span data-en="Review kit">查看報價</span><svg><use href="#arrow"/></svg></button>
+    </div>
+    <noscript><p data-en="Choose a finish, play the 13 keys and compose your own 8 or 16 step loop.">選擇機身配色，用 13 鍵琴鍵和鼓墊寫出自己的 8 步或 16 步節奏。</p>
+      <strong>NT$10,200</strong>
+      <a class="primary" href="#about" data-en="Explore the kit ↓">查看組合 ↓</a>
+    </noscript>
+  </section>
+  <section class="block js" id="studio" aria-labelledby="sequence">
+    <div class="kicker"><span>01 &nbsp; / &nbsp; PATCH STUDIO</span><a href="#top" data-en="Instrument ↑">回到樂器 ↑</a></div>
+    <div class="row title">
+      <h2 id="sequence" data-en="Sequencer">步進音序器</h2>
+      <div class="downloads"><button id="score"><span data-en="Sequence">音序</span><svg><use href="#save"/></svg></button><button id="wav">WAV <svg><use href="#save"/></svg></button></div>
+    </div>
+    <div id="tools">
+      <button data-listen class="listen"><span class="toggle"><svg><use href="#start"/></svg></span><b data-play-label></b></button>
+      <label class="tempo"><span><output for="bpm">112</output> BPM</span><input type="range" min="70" max="160" id="bpm" value="112" aria-label="速度" data-label="Tempo"></label>
+      <div class="seg"><button data-steps="8" data-en="8 steps">8 步</button><button data-steps="16" data-en="16 steps">16 步</button></div>
+      <div class="commands"><button id="clear" data-en="Clear">清除</button><button id="restore"><svg><use href="#loop"/></svg><span data-en="Sun Loop">恢復範例</span></button></div>
+    </div>
+    <p class="audio-error" role="alert"></p>
+    <div class="instruction">
+      <label><span data-en="Pitch">音高</span><select id="pitch"></select></label>
+      <p data-en="Pick a pitch and tap a step to place it. Tap again for a rest. Use the track names to audition each sound.">選好音高後，點格子寫入音符，再點一次休止。按音軌名稱可單獨試聽。</p>
+    </div>
+    <div id="grid"></div>
+    <div id="pages"></div>
+    <div id="tone"></div>
+    <div class="notes">
+      <p id="score-info"></p><p id="score-status" role="status"></p>
+    </div>
+  </section>
+  <section id="about" class="block">
+    <div class="kicker"><span>02 &nbsp; / &nbsp; P–01</span><span>310 × 178 × 42 mm</span></div>
+    <div class="row title"><h2 data-en="Build your kit">模組選配</h2><a href="#top" data-en="Configure ↑">回到選配 ↑</a></div>
+    <p data-en="The NT$4,800 base includes the melody engine and 8 or 16 step sequencer. Choose up to 5 slots and 900 mA of hardware. Each kit saves one startup loop.">NT$4,800 的機身內建旋律音源與 8／16 步音序器，可加裝最多 5 槽、合計 900 mA 的模組。每台合成器會保留一段開機音序。</p>
+    <div id="catalog" class="js"></div>
+    <noscript><p lang="zh-Hant">琴鍵 NT$2,400、鼓機 NT$1,800、旋鈕 NT$1,200、回聲 NT$1,600。請開啟 JavaScript 以演奏、選配及模擬下單。</p><p lang="en">Keys NT$2,400, Drums NT$1,800, Dials NT$1,200 and Echo NT$1,600. Enable JavaScript to play, customize and place demo orders.</p></noscript>
+    <p class="demo" data-en="Concept instrument. All orders and assembly stages are simulated. No payment or shipment.">概念樂器，訂單與組裝進度皆為示範，不收款、不寄送。</p>
+  </section>
+  <section id="orders" class="block js" aria-labelledby="order-title">
+    <div class="kicker"><span>03 &nbsp; / &nbsp; PATCH ORDERS</span><a href="#top" data-en="New kit ↑">選配新機 ↑</a></div>
+    <div class="row title"><h2 id="order-title" data-en="Orders">訂單</h2></div>
+    <p id="notice" role="status" tabindex="-1"></p>
+    <div id="list"></div>
+  </section>
+</main>
+<footer><a href="#top" class="logo"><svg><use href="#stripes"/></svg>PATCH</a><a class="back" href="/" data-en="All works ↗">全部作品 ↗</a></footer>
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <div class="row"><h2 id="sheet-title"></h2><button class="round" id="close" aria-label="關閉" data-label="Close"><svg><use href="#x"/></svg></button></div>
+  <div id="review"></div>
+  <div id="limit"><label class="row" for="budget"><span data-en="Budget per unit">單台預算</span><output for="budget"></output></label>
+    <input id="budget" type="range" min="5000" max="15000" step="100" value="12000"></div>
+  <p id="warnings"></p>
+  <p id="explain" class="demo"></p>
+  <p id="submit-error" role="alert"></p>
+  <button id="submit" class="primary"></button>
+  <button id="save-quote" class="text"><span data-en="Download quote">下載報價</span><svg><use href="#save"/></svg></button>
+  <button id="return" class="text" data-en="Back to kit">返回選配</button>
+</dialog>
+</body>
+</html>

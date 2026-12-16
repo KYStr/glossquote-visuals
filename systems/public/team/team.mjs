@@ -5,8 +5,15 @@ const $ = selector => document.querySelector(selector);
 const dialog = $('dialog');
 const roles = {owner:t('負責人','Owner'), staff:t('同事','Staff'), guest:t('受邀顧客','Guest')};
 const visual = document.documentElement.dataset.site === 'visuals';
-const brands = new Set(['morrow','pogo','sill','keyform','pelagic','groove','halo','foldwood','aperture']);
+const brands = new Set(['morrow','pogo','sill','keyform','pelagic','groove','halo','foldwood','aperture','forma','ridge','patch','sillage','bonbon','turbine','stillroom']);
 const systems = {
+  forma: [t('見間','Forma'),t('家具選物','Furniture'),t('逛一圈展間，把喜歡的家具放進家裡。','Browse the showroom and try the furniture in your room.'),t('試擺家具、留下選品並預約看樣。','Place furniture, save finishes and arrange a viewing.')],
+  patch: [t('合拍','Patch'),t('電子樂器','Instruments'),t('配好模組，敲一段自己的節奏。','Build a synth and play your first beat.'),t('試奏並選配合成器，由工作室組裝。','Play a rhythm and send a custom build to the studio.')],
+  ridge: [t('山線','Ridge'),t('山岳嚮導','Mountain guides'),t('沿等高線找路，挑一趟山旅。','Follow the contours and book a guided hike.'),t('選擇路線與場次，和嚮導確認行程。','Choose a trail and arrange a departure with a guide.')],
+  sillage: [t('留香','Sillage'),t('香水','Fragrance'),t('看琥珀色香液注入瓶中，選一組試香。','Watch the bottle fill and select a scent to try.'),t('挑選香氣並交給調香室備貨。','Choose fragrances for the atelier to prepare.')],
+  stillroom: [t('銀幕','Stillroom'),t('城市影展','Film festival'),t('從末班車到天亮，排一晚的片單。','From the last train to dawn, plan a night of film.'),t('從片庫選場次，預訂座位並報到。','Book a screening and check in at the festival.')],
+  bonbon: [t('糖格','Bonbon'),t('巧克力','Chocolates'),t('挑一顆夾心，裝滿整盒心意。','Fill a gift box with handpicked chocolates.'),t('搭配夾心巧克力禮盒，收集會員印記。','Build a chocolate assortment and collect stamps.')],
+  turbine: [t('風序','Turbine'),t('離岸風電','Wind power'),t('調整風場規模，看看發電量怎麼變。','Size a wind farm and explore its output.'),t('更新案例、估算風場發電量與安排洽談。','Publish a project, estimate output and arrange a consultation.')],
   halo: [t('聲沫','Halo'),t('音標設計','Sonic identity'),t('選一段聲音，交給工作室。','Pick a sound and brief the studio.'),t('試聽與選擇使用情境，再由工作室接案和交件。','Audition a sound, choose a use and send the commission to the studio.')],
   foldwood: [t('山摺','Foldwood'),t('親子紙劇場','Paper theatre'),t('選場次，一起做紙劇場。','Reserve a seat in the paper theatre.'),t('家庭選場購票，工作人員核對入場。','Book a family visit and check in with the theatre staff.')],
   aperture: [t('稜光','Aperture'),t('鏡頭訂製','Camera optics'),t('選一顆合手的鏡頭。','Choose the right lens.'),t('配好卡口與飾面，交給門市備貨。','Choose a mount and finish, then prepare the lens for pickup.')],
@@ -223,6 +230,35 @@ const auditNames = {
   request:t('要求修改','Requested changes'), approve:t('確認報價','Approved estimate')
 };
 const studioActions = {
+  forma: {
+    save:t('儲存選品','Saved selection'), book:t('預約看樣','Booked a visit'), revise:t('修改選品或預約','Updated selection or visit'),
+    cancel:t('取消清單','Cancelled selection'), confirm:t('確認看樣','Confirmed visit'), complete:t('完成看樣','Completed visit')
+  },
+  ridge: {
+    reserve:t('預訂山旅','Reserved hike'), change:t('更改行程','Changed trip'), cancel:t('取消行程','Cancelled trip'),
+    accept:t('嚮導確認','Guide confirmed'), checkin:t('登山報到','Checked in for hike')
+  },
+  patch: {
+    place:t('訂製合成器','Ordered synth'), revise:t('修改模組','Changed modules'), cancel:t('取消訂製','Cancelled build'),
+    assemble:t('開始組裝','Started assembly'), complete:t('完成組裝','Completed build')
+  },
+  sillage: {
+    place:t('訂購香水','Ordered fragrance'), revise:t('修改香水訂單','Revised fragrance order'), cancel:t('取消訂單','Cancelled order'),
+    blend:t('調製香水','Blended fragrance'), pack:t('包裝香水','Packed order'), ship:t('寄出香水','Dispatched fragrance')
+  },
+  bonbon: {
+    place:t('訂製禮盒','Ordered gift box'), revise:t('修改禮盒','Changed assortment'), cancel:t('取消禮盒','Cancelled order'),
+    complete:t('完成禮盒','Prepared gift box'), collect:t('領取禮盒','Collected order'), redeem:t('兌換獎勵','Redeemed reward')
+  },
+  turbine: {
+    request:t('預約洽談','Requested consultation'), revise:t('更新洽談需求','Updated consultation'), cancel:t('取消洽談','Cancelled consultation'),
+    schedule:t('安排洽談','Scheduled consultation'), complete:t('完成洽談','Completed consultation'), createCase:t('新增案例','Created case'),
+    saveCase:t('編輯案例','Edited case'), publishCase:t('發布案例','Published case'), withdrawCase:t('下架案例','Withdrew case')
+  },
+  stillroom: {
+    save:t('儲存片單','Saved watchlist'), place:t('預訂影展票','Booked screening'), revise:t('修改影展票','Revised booking'),
+    cancel:t('退票','Cancelled booking'), verify:t('核對票券','Verified ticket'), admit:t('驗票入場','Admitted guest')
+  },
   halo: {
     place:t('委託音標','Requested sound'), revise:t('修改聲音企劃','Revised sound brief'), cancel:t('取消委託','Cancelled project'),
     accept:t('接案製作','Accepted project'), deliver:t('交付音檔','Delivered audio')

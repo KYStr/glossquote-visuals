@@ -4,11 +4,11 @@ import { once } from 'node:events';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { createSystemServer } from './server.mjs';
+import { projects } from './flows/edition-art.mjs';
 
-const projects = ['ember','stockroom','bloom','relay','kiln','proof', 'morrow', 'pogo', 'sill','keyform','pelagic','groove','halo','foldwood','aperture','loaf','stay'];
-const requested = process.argv.slice(2);
+const requested = [...new Set(process.argv.slice(2))];
 const selected = requested.length ? requested : projects;
-assert(selected.every(slug => projects.includes(slug)));
+assert(selected.every(slug => projects.includes(slug)), 'Expected a slug from ' + projects.join(', '));
 const server = createSystemServer({databasePath:':memory:'});
 server.listen(0,'127.0.0.1');
 await once(server,'listening');

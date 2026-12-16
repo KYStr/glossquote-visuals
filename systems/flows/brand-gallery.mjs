@@ -7,16 +7,29 @@ import { resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { chromium } from 'playwright';
 import { createSystemServer } from '../server.mjs';
+import { brands, systems as studioSystems } from './edition-art.mjs';
 
 const live = process.env.GQ_LIVE === '1';
 const visuals = 'https://visuals.glossquote.com';
 const studio = 'https://demo.glossquote.com';
-const brands = ['aperture','foldwood','groove','halo','keyform','morrow','pelagic','pogo','sill'];
-const systems = ['bloom','ember','kiln','loaf','proof','relay','stay','stockroom'];
+const systems = studioSystems.toSorted();
 const root = resolve(import.meta.dirname,'../../.runs/edition');
 const site = resolve(root,'site');
 const out = resolve(root,live ? 'gallery-live' : 'gallery');
 const servers = [], cases = [], failures = [];
+
+function checkPolicy(header, slug) {
+  assert(header, slug + ' missing Permissions-Policy');
+  // Validate the complete allowlist and reject contradictory duplicate rules.
+  const directives = header.split(',').map(part=>part.trim().replace(/\s*=\s*/, '=')
+    .replace(/\(\s*/, '(').replace(/\s*\)/, ')'));
+  for (const feature of ['camera', 'xr-spatial-tracking']) {
+    const rules = directives.filter(rule=>rule.startsWith(feature+'='));
+    if (slug!=='forma' && feature==='xr-spatial-tracking' && !rules.length) continue;
+    const expected = feature+'='+(slug==='forma' ? '(self)' : '()');
+    assert.deepEqual(rules,[expected],slug+' expected '+expected+' in '+header);
+  }
+}
 
 async function local(publicRoot) {
   const server = createSystemServer({databasePath:':memory:',publicRoot});
@@ -76,6 +89,25 @@ async function run(browser,baseURL,label,lang,width,check) {
   const fail = error => failures.push([label,lang,width,error]);
   const responses = [];
   page.on('pageerror',error=>fail(error.message));
+  // This suite visits the gallery, team and product pages but never presses
+  // an AR or camera control. Catch an unsolicited request even if the client
+  // handles rejection silently. Do not create capabilities absent on the host.
+  page.on('console',message=>{
+    if (message.text().startsWith('GQ_QA unexpected media request:')) fail(message.text());
+  });
+  await page.addInitScript(() => {
+    const block = (api, method) => {
+      if (typeof api?.[method] !== 'function') return;
+      Object.defineProperty(api, method, {configurable:true, value() {
+        console.error('GQ_QA unexpected media request: ' + method + ' ' + location.pathname);
+        throw new DOMException('Media disabled during navigation QA', 'NotAllowedError');
+      }});
+    };
+    block(navigator.mediaDevices,'getUserMedia');
+    block(navigator,'getUserMedia');
+    block(navigator,'webkitGetUserMedia');
+    block(navigator.xr,'requestSession');
+  });
   page.on('response',res=>{
     if (res.status()>=400) fail([res.status(),res.url()]);
     responses.push(res);
@@ -102,6 +134,7 @@ try {
     : JSON.parse(await readFile(resolve(site,'release.json'),'utf8'));
   const legacy = [...release.works,...release.carriedWorks].map(work=>work.slug).sort();
   assert.equal(new Set(legacy).size,19);
+  assert.deepEqual(release.brands.toSorted(),brands.toSorted(),'Release brand list');
   await mkdir(out,{recursive:true});
   browser = await chromium.launch({channel:'chrome',headless:true});
   await Promise.all(['zh-Hant','en'].map(async lang => {
@@ -109,7 +142,7 @@ try {
     const home = en ? '/en/' : '/zh-hant/';
     const other = en ? '/zh-hant/' : '/en/';
     const suffix = en ? '?lang=en' : '';
-    const projects = brands.map(slug=>v+home+'works/'+slug+'/');
+    const projects = brands.map(slug=>v+home+'works/'+slug+'/').sort();
     for (const width of [1440,320]) {
       await run(browser,s,'studio',lang,width,async page=>{
         await page.goto('/'+suffix);
@@ -137,14 +170,15 @@ try {
         assert.deepEqual([...new Set(hrefs.filter(url=>url.includes('/works/')))].sort(),projects);
         const cards = await links(page,'#works a[href]');
         assert.deepEqual([...new Set(cards.filter(url=>url.includes('/works/')))].sort(),projects);
-        const art = page.locator('canvas[data-art=pelagic]');
+        const art = page.locator('canvas[data-art]');
         const toggle = page.locator('[data-motion]');
         await art.waitFor();
+        assert(brands.includes(await art.getAttribute('data-art')), 'Unknown featured work');
         await toggle.waitFor();
         if (width===320) {
           assert.equal(await art.getAttribute('data-status'),'paused');
         } else {
-          await page.locator('canvas[data-art=pelagic][data-ready=true]').waitFor();
+          await page.locator('canvas[data-art][data-ready=true]').waitFor();
           await toggle.click();
           assert.equal(await art.getAttribute('data-status'),'paused');
         }
@@ -180,6 +214,10 @@ try {
         await layout(page,lang);
         const doc = responses.findIndex(r=>r.request().isNavigationRequest() && r.url()===v+path);
         assert(doc>=0,'Missing navigation response');
+        assert.equal(responses[doc].status(),200,'Expected a direct project page');
+        assert.match(responses[doc].headers()['content-type'] || '', /^text\/html\b/i);
+        row.permissionsPolicy = responses[doc].headers()['permissions-policy'];
+        checkPolicy(row.permissionsPolicy,slug);
         const initial = responses.slice(doc).filter(r=>r.ok());
         assert(initial.some(r=>r.url()===v+'/api/'+slug),'No successful trial API response');
         assert(initial.some(r=>r.headers()['content-type']?.startsWith('text/css')),'No CSS loaded');
@@ -199,7 +237,7 @@ try {
         assert.equal(target.searchParams.get('lang'),en?'en':null);
         assert.equal(await page.locator('gq-demo .language').evaluate(a=>a.href),v+counterpart);
         await team.click();
-        await options(page,brands);
+        await options(page,brands.toSorted());
         await layout(page,lang);
         assert.equal(await page.locator('#system').inputValue(),slug);
         assert.equal(await page.locator('#systems').evaluate(a=>a.href),v+home+'#works');

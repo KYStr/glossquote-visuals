@@ -1,11 +1,12 @@
-// node systems/check-layout.mjs [home|team|ember|stockroom|bloom|relay|kiln|proof ...]
+// node systems/check-layout.mjs [home team <project slugs> ...]
 import { once } from 'node:events';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { createSystemServer } from './server.mjs';
+import { projects } from './flows/edition-art.mjs';
 
-const slugs = ['home', 'team', 'ember', 'stockroom', 'bloom', 'relay', 'kiln', 'proof', 'morrow', 'pogo', 'sill','keyform','pelagic','groove','halo','foldwood','aperture','loaf','stay'];
+const slugs = ['home', 'team', ...projects];
 const subset = [...new Set(process.argv.slice(2).map(value => value === '/' ? 'home' : value))];
 if (subset.some(value => !slugs.includes(value))) {
   throw Error('Choose one or more of: ' + slugs.join(', '));

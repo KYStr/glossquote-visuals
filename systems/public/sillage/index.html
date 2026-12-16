@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>留香 SILLAGE｜淡香精調香工作室</title>
+<meta name="description" content="在水光裡試聞暮橙、緋絨與霧林的香調。探索三款淡香精，選配容量、刻字與禮盒，下載專屬配方卡。">
+<meta name="theme-color" content="#1b0906">
+<link rel="canonical" href="https://visuals.glossquote.com/zh-hant/works/sillage/">
+<link rel="alternate" hreflang="zh-Hant" href="https://visuals.glossquote.com/zh-hant/works/sillage/">
+<link rel="alternate" hreflang="en" href="https://visuals.glossquote.com/en/works/sillage/">
+<link rel="alternate" hreflang="x-default" href="https://visuals.glossquote.com/zh-hant/works/sillage/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="留香 SILLAGE｜淡香精調香工作室">
+<meta property="og:description" content="在水光裡探索三款淡香精的前、中、後調，選配瓶身刻字與禮盒。">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:url" content="https://visuals.glossquote.com/zh-hant/works/sillage/">
+<meta property="og:image" content="https://visuals.glossquote.com/zh-hant/works/sillage/cover.webp">
+<meta property="og:image:alt" content="暮橙淡香精的厚底玻璃瓶，倒映在夕照水面。">
+<link rel="icon" href="./tide.svg">
+<link rel="stylesheet" href="./sillage.css">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body id="top">
+<svg aria-hidden="true" class="symbols"><symbol id="arrow" viewBox="0 0 32 20"><path d="M0 10h30M21 1l9 9-9 9"/></symbol>
+<symbol id="bag" viewBox="0 0 28 28"><path d="M5 9h18l1 16H4L5 9Zm5 3V7a4 4 0 0 1 8 0v5"/></symbol>
+<symbol id="atom" viewBox="0 0 32 27"><path d="M11 22v-8H2v8m.5-4.5h8M6.5 14v-3m-4-2h8V5h-8zM0 25h13"/><g fill="currentColor" stroke="none"><circle cx="15" cy="7" r="1.3"/><circle cx="20" cy="5" r="1.2"/><circle cx="20" cy="9" r="1.2"/><circle cx="25" cy="3" r="1.1"/><circle cx="25" cy="7" r="1.1"/><circle cx="25" cy="11" r="1.1"/><circle cx="30" cy="1" r="1"/><circle cx="30" cy="5" r="1"/><circle cx="30" cy="9" r="1"/><circle cx="30" cy="13" r="1"/></g></symbol></svg>
+<main>
+<section id="stage">
+  <div class="light">
+    <picture><source media="(max-aspect-ratio:1/1), (max-width:650px) and (min-height:520px)" srcset="./cover-sm.webp">
+      <img id="still" src="./cover.webp" width="1550" height="1000" fetchpriority="high" data-alt="Amber glass bottle of Ambre reflected in water" alt="暮橙淡香精的琥珀玻璃瓶與水面倒影">
+    </picture>
+    <canvas data-art="sillage" data-self-rendered data-status="idle" aria-hidden="true"></canvas>
+  </div>
+  <header>
+    <a class="wordmark" href="#top"><img src="./tide.svg" width="42" height="34" alt="">SILLAGE</a>
+    <nav>
+      <a href="#journal" data-en="Scent notes">香材手記</a>
+      <button class="js" data-orders><svg aria-hidden="true"><use href="#bag"/></svg><span data-en="My orders">我的訂單</span><i id="count" hidden></i></button>
+      <a data-language href="?lang=en" lang="en">EN</a>
+    </nav>
+  </header>
+  <div id="bottle" class="js" aria-hidden="true"></div>
+  <div class="lead">
+    <div class="edition"><span id="number">Nº 01</span><i></i> EAU DE PARFUM</div>
+    <h1 id="heroTitle" aria-live="polite">Ambre</h1>
+    <p id="family" data-en="Citrus amber · Eau de parfum">暮橙　｜　琥珀柑橘調淡香精</p>
+    <div id="trail" role="status" hidden></div>
+    <div class="buy">
+      <a href="#compose" class="primary"><span data-en="Personalise">選配香水</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      <span id="unit">50 mL　NT$3,680</span>
+    </div>
+  </div>
+  <div class="tools js">
+    <div class="pager">
+      <button id="prev" aria-label="上一款"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      <span><b id="position">01</b> <em>/</em> 03</span>
+      <button id="next" aria-label="下一款"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    </div>
+    <button id="spray" aria-controls="trail"><svg aria-hidden="true"><use href="#atom"/></svg><span data-en="Hold to sample">按住試香</span></button>
+    <span id="stillNote" hidden data-en="Still image">靜態展示</span>
+    <button data-motion aria-label="播放瓶身動畫">
+      <span data-pause hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14m6-14v14"/></svg></span>
+      <span data-play><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7Z"/></svg></span>
+    </button>
+  </div>
+</section>
+
+<section id="journal" class="chapter">
+  <div class="heading">
+    <div><p class="eyebrow">LES MATIÈRES</p><h2 data-en="Scent notes">香材手記</h2></div>
+    <p data-en="Trace a scent from the first mist to the last note on your skin.">從第一縷香霧，到肌膚上最後一點餘韻。</p>
+  </div>
+  <div class="prints">
+    <article>
+      <figure><img src="./essences.webp" alt="" width="1774" height="887" loading="lazy"><figcaption>01　Ambre</figcaption></figure>
+      <h3 data-en="Citrus amber">暮橙　琥珀柑橘調</h3>
+      <p data-intro data-en="For lovers of warm woods. Freshly peeled mandarin meets sun-warmed cedar.">喜歡溫暖木香的人，試試剛剝開的橘皮和日曬後的雪松。</p>
+      <div data-notes><p data-en="Mandarin peel · Orange blossom · Amber and cedar">橘皮　橙花　琥珀、雪松</p></div>
+      <button class="line js" data-select="0" data-en="Choose Ambre">選配暮橙</button>
+    </article>
+    <article>
+      <figure><img src="./essences.webp" alt="" width="1774" height="887" loading="lazy"><figcaption>02　Velours</figcaption></figure>
+      <h3 data-en="Spiced rose">緋絨　辛香玫瑰調</h3>
+      <p data-intro data-en="For those drawn to full florals. Pink pepper leads into rose and benzoin.">給偏愛濃郁花香的人。粉紅胡椒先落下，玫瑰和安息香隨後展開。</p>
+      <div data-notes><p data-en="Pink pepper · Damask rose · Benzoin">粉紅胡椒　大馬士革玫瑰　安息香</p></div>
+      <button class="line js" data-select="1" data-en="Choose Velours">選配緋絨</button>
+    </article>
+    <article>
+      <figure><img src="./essences.webp" alt="" width="1774" height="887" loading="lazy"><figcaption>03　Bois</figcaption></figure>
+      <h3 data-en="Juniper woods">霧林　杜松木質調</h3>
+      <p data-intro data-en="For a crisp, cool trail. Crushed juniper leads into a rain-washed forest.">喜歡清冽氣息的人，可以從一顆杜松子走進雨後的林間。</p>
+      <div data-notes><p data-en="Juniper berry · Cypress · Vetiver">杜松子　柏樹　岩蘭草</p></div>
+      <button class="line js" data-select="2" data-en="Choose Bois">選配霧林</button>
+    </article>
+  </div>
+</section>
+
+<section id="compose" class="chapter" tabindex="-1">
+  <div class="specimen">
+    <div class="portrait"><img id="portrait" loading="lazy" src="./cover-sm.webp" width="1736" height="1120" alt="">
+      <div class="box" hidden><img src="./tide.svg" width="38" height="29" alt="">SILLAGE</div></div>
+    <div class="caption">
+      <p class="eyebrow" data-en="EAU DE PARFUM">留香　淡香精</p>
+      <h2 id="selection" data-en="Ambre">暮橙 Ambre</h2>
+      <p id="notes" data-en="Mandarin peel · Orange blossom · Amber and cedar">橘皮　橙花　琥珀、雪松</p>
+      <p class="engraving" hidden></p>
+    </div>
+  </div>
+  <div class="work">
+    <p class="eyebrow">SUR MESURE</p>
+    <h2 data-en="Your bottle">選配香水</h2>
+    <noscript>三款淡香精有 30、50、100 mL。暮橙 NT$2,680 起，緋絨 NT$2,880 起，霧林 NT$2,780 起。每瓶刻字加 NT$200，禮盒加 NT$360。請啟用 JavaScript 試訂與下載配方卡。<p>Ambre from NT$2,680, Velours from NT$2,880 and Bois from NT$2,780. Choose 30, 50 or 100 mL. Engraving adds NT$200 and gift wrapping NT$360 per bottle. Enable JavaScript to download a card or try ordering.</p></noscript>
+    <form id="config" class="js" novalidate>
+      <div id="editLine" hidden><strong></strong><button type="button" class="line" id="discard" data-en="Discard edits">放棄修改</button></div>
+      <fieldset><legend data-en="Fragrance">香氣</legend><div class="options" id="formulas"></div></fieldset>
+      <fieldset><legend data-en="Volume per bottle">每瓶容量</legend><div class="options" id="volumes"></div></fieldset>
+      <label class="check"><input type="checkbox" name="gift"><span data-en="Gift box with satin ribbon">緞帶禮盒</span><small>+ NT$360 <span data-en="each">／瓶</span></small></label>
+      <label class="captionLine" for="mark"><span data-en="Engraving on the back (optional)">瓶背刻字（選填）</span><small>+ NT$200 <span data-en="each">／瓶</span></small></label>
+      <input type="text" name="mark" id="mark" autocomplete="off" maxlength="12" placeholder="S. L." aria-describedby="markHelp" spellcheck="false">
+      <small id="markHelp" data-en="Up to 12 English letters, digits or spaces. Try a fictional monogram.">限 12 字，可用英文、數字或空格。請使用虛構縮寫。</small>
+      <div class="quantity">
+        <div><label for="qty" data-en="Bottles">數量</label><small id="capacity"></small></div>
+        <div class="step"><button type="button" id="minus" aria-label="減少一瓶">−</button><output id="qty">1</output><button type="button" id="plus" aria-label="增加一瓶">+</button></div>
+      </div>
+      <div class="amount"><span data-en="Total">合計</span><strong id="total" aria-live="polite"></strong></div>
+      <p id="issue" role="alert"></p>
+      <div class="actions"><button class="primary" id="review" disabled data-en="Review order">核對試訂</button>
+      <button type="button" id="save" class="line" data-en="Download scent card">下載配方卡</button></div>
+    </form>
+    <p class="terms" data-en="Concept atelier. Use fictional details only. Trial orders are saved without payment or delivery.">概念工作室，僅供試訂。請使用虛構資料，紀錄會儲存，不扣款、不寄送。</p>
+  </div>
+</section>
+</main>
+<footer>
+ <a data-portfolio href="/" data-en="← All projects">← 全部視覺作品</a>
+ <button data-orders class="js" data-en="My orders">我的訂單</button>
+ <button data-studio class="js" hidden data-en="Workshop">工作室後台</button>
+ <a href="#top" data-en="Back to top ↑">回到頂端 ↑</a>
+</footer>
+<dialog id="panel" aria-labelledby="title">
+  <div class="panelHead"><h2 id="title"></h2><button id="close" type="button" aria-label="關閉">×</button></div>
+  <div id="content"></div>
+  <p id="warning" role="alert"></p>
+</dialog>
+</body>
+</html>

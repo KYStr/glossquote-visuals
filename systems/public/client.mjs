@@ -200,7 +200,7 @@ export function connect(slug, render) {
       if (error.status === 401) showError(error);
       if (error.status === 409) {
         accept(await request(endpoint));
-        throw new Error(choose('資料已更新，請核對最新內容再操作。','Data changed. Review the updated details before retrying.'));
+        error.message = choose('資料已更新，請核對最新內容再操作。','Data changed. Review the updated details before retrying.');
       }
       throw error;
     } finally {
