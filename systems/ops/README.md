@@ -2,6 +2,12 @@
 
 此服務只負責 demo.glossquote.com。勿覆蓋舊 Studio、Nginx、其他 Tunnel 或靜態畫廊。網站只使用試用資料，勿將 SSH 金鑰、Tunnel 憑證、連線密碼、資料庫或備份放入 Git、工作目錄或 ZIP。
 
+## 公開索引的範圍
+
+伺服器預設回傳 `X-Robots-Tag: noindex, nofollow`。僅正式的 `https://demo.glossquote.com` 解除首頁、三篇操作指南及其 `?lang=en` 版本的限制。這八個頁面使用固定的作品與教學資料。登入、團隊、試用介面、API、未列入的網址及預覽站保留限制。存取權限由原有身分檢查與資料隔離負責。
+
+發布前從專案根目錄執行 `node --test systems/tests/studio-indexing.test.mjs`，再執行完整測試。發布後檢查 `/robots.txt` 含正確的 Sitemap 行、`/sitemap.xml` 僅列上述八頁。抽查每頁的繁英切換、原始 HTML 的標題和內容、canonical、自訂試用連結和標頭。確認 `/team/`、`/api/team/me` 及試用介面仍有 noindex，且正式網域以外的預覽不開放索引。若代理層額外加上限制，先核對實際 HTTP 回應及規則範圍。
+
 ## 環境與更新
 
 - Ubuntu 24.04，Node 22.23.5，PostgreSQL 16。資料庫與非特權系統帳號均為 gqsystems，使用 Unix socket 與 peer 驗證。資料庫設定見 postgres.conf，只適用於本系統的專用叢集。應用程式依 systems/package-lock.json 安裝。用獨立的 gqsystems-tunnel 身分執行 connector，憑證僅供該連線使用。Ingress 僅將指定子網域轉發至 http://127.0.0.1:4179，其他一律 404。代理需保留 Host 與 X-Forwarded-Proto，不開放外部存取應用埠。
