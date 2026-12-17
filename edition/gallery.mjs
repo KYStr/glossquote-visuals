@@ -29,6 +29,7 @@ export function gallery(locale) {
 <html lang="${t('zh-Hant','en')}">
 <head>
   <meta charset="utf-8">
+  <meta name="google-site-verification" content="hLAFTva0AqoC2Xdg50EeOY64I5PVHwxPYXwmVcpb1cM" />
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>${title}</title>
   <meta name="description" content="${description}">
