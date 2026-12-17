@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { openWorkspace } from './workspace.mjs';
+import { publicDocument, studioHome, studioOrigin } from './domains/studio-pages.mjs';
 import { readFile, realpath, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { dirname, extname, isAbsolute, relative, resolve, sep } from 'node:path';
@@ -178,7 +179,7 @@ function guarded(slug, domain, expectedActor) {
   };
 }
 
-async function serveFile(request, response, publicRoot, pathname) {
+async function serveFile(request, response, publicRoot, pathname, canonicalHost) {
   const file = resolve(publicRoot, '.' + pathname);
   const info = await stat(file);
   if (info.isDirectory() && !pathname.endsWith('/')) {
@@ -191,8 +192,15 @@ async function serveFile(request, response, publicRoot, pathname) {
   if (isAbsolute(local) || local.split(sep).some(part => part.startsWith('.')) || !contentTypes[extension]) {
     throw notFound();
   }
-  const data = await readFile(target);
+  let data = await readFile(target);
   if (extension === '.html') {
+    if ((pathname === '/' || pathname === '/index.html') && local === 'index.html' && data.includes('<!-- studio-guides -->')) {
+      const english = new URL(request.url, studioOrigin).searchParams.get('lang') === 'en';
+      data = Buffer.from(studioHome(data.toString('utf8'),english));
+      if (canonicalHost && (request.url === '/' || request.url === '/?lang=en')) {
+        response.removeHeader('X-Robots-Tag');
+      }
+    }
     sandbox(request, response);
     if (!response.secure && /^\/(?:(?:zh-hant|en)\/works\/)?forma\/(?:index\.html)?$/.test(pathname)) {
       response.setHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=(), xr-spatial-tracking=(self)');
@@ -293,7 +301,18 @@ export function createSystemServer({
         response.setHeader('Allow', 'GET, HEAD');
         throw new RequestError(405, '不支援此方法。 / Method not allowed.');
       }
-      await serveFile(request, response, publicRoot, pathname);
+      const canonicalHost = originUrl?.origin === studioOrigin;
+      const page = publicDocument(request.url);
+      if (page) {
+        if (canonicalHost) response.removeHeader('X-Robots-Tag');
+        response.writeHead(200, {
+          'Content-Type': page.type + '; charset=utf-8',
+          'Content-Length': Buffer.byteLength(page.body),
+          'Cache-Control': 'no-cache',
+        });
+        return response.end(request.method === 'HEAD' ? undefined : page.body);
+      }
+      await serveFile(request, response, publicRoot, pathname, canonicalHost);
     } catch (error) {
       if (error instanceof RequestError || [401,403,404,409,422,429].includes(error.status)) return json(response, error.status, { error: error.message });
       if (['ENOENT', 'ENOTDIR', 'EISDIR', 'ERR_MODULE_NOT_FOUND'].includes(error.code)) {

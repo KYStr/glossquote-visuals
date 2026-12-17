@@ -222,3 +222,19 @@ nav .visuals-link:hover{background:#0d2fa9;color:white}
   .export button{font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){nav .visuals-link{transition:none}}
+
+/* Editorial links and static walkthroughs share Studio's typography. */
+.guide-list{margin-top:clamp(36px,5vw,72px);padding-block:32px;border-top:1px solid var(--line)}
+.guide-list ul{padding:0;margin:18px 0 0;list-style:none}
+.guide-list a,.workflow>a:first-child{display:inline-flex;align-items:center;color:var(--blue);min-height:44px;padding-block:8px;line-height:1.6}
+.guide-list a:hover,.workflow>a:first-child:hover{text-decoration:underline;text-underline-offset:4px}
+.workflow,.workflow+.guide-list{max-width:46rem;overflow-wrap:anywhere}
+.workflow h1,:lang(en) .workflow h1{font-size:clamp(32px,4.2vw,56px);line-height:1.25;letter-spacing:-.03em;margin:18px 0}
+.workflow h2{margin:38px 0 16px;font-size:clamp(24px,2.5vw,32px);letter-spacing:-.025em}
+.workflow h3{font-size:20px;letter-spacing:-.01em;margin-bottom:6px}
+.workflow ol{padding-left:1.6em}
+.workflow li{margin-block:24px;padding-left:.4em}
+.workflow li::marker{color:var(--blue);font-weight:700}
+.workflow p{line-height:1.85;font-size:17px;color:#383a3b}
+.workflow img{display:block;width:100%;height:auto;margin:28px 0 16px;border:1px solid var(--line);border-radius:12px}
+.workflow .primary{margin-top:18px}
