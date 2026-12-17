@@ -4,6 +4,7 @@ import { mkdir, readFile, copyFile, readdir, writeFile } from 'node:fs/promises'
 import { join, dirname, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { gallery, origin, projects } from './gallery.mjs';
+import { describeWork, discoveryRelease } from './discovery.mjs';
 
 // Compose the verified 19-work release and the commercial sites. All paths
 // are relative to this checkout. Never publish the server, private QA or .git.
@@ -125,7 +126,7 @@ try {
         }
         return '<!doctype html>\n'+doc.documentElement.outerHTML+'\n';
       },{html,url,title:name.toUpperCase()+' | '+type,description});
-      await put(folder+'index.html',html);
+      await put(folder+'index.html',describeWork(html,locale,slug));
     }
   }
 } finally { await browser.close(); }
@@ -139,6 +140,7 @@ await put('_headers',protectedPaths.map(path=>path+`
   Cache-Control: no-cache
 `).join('\n'));
 await put('release.json',JSON.stringify({archiveCommit:archive.commit,commit,
-  works:archive.works,carriedWorks:archive.carriedWorks,brands:projects.map(([slug])=>slug)},null,2)+'\n');
+  works:archive.works,carriedWorks:archive.carriedWorks,brands:projects.map(([slug])=>slug),
+  discovery:await discoveryRelease(site)},null,2)+'\n');
 for await(const name of walk(site)) assert(expected.has(name),'Unexpected stale file in build output: '+name);
 console.log('Visuals',commit,expected.size,'files');
