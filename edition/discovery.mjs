@@ -77,16 +77,16 @@ const notes = {
     zh: [
       '機械鍵盤配色模擬與軸體選配｜68 鍵鍵盤・鍵序 KEYFORM',
       '在線上拆解 K65 機械鍵盤，查看鍵帽、軸體和定位板。選擇鋁殼、鍵帽與機械軸，試算示範價格並下載 68 鍵配置。',
-      '怎麼分開比較鍵盤配色和軸體？',
-      '按「分解」，從上往下看 PBT 鍵帽、熱插拔軸體與鋁合金定位板。先固定軸體，只換鍵帽和鋁殼顏色，方便比較配色。',
-      '選好顏色後，再到「選一種手感」比較軸體說明與價格。點「下載配置」保留規格，換一組軸體就能對照兩份清單。'
+      '鍵盤軸體怎麼選？用 K65 比較三種手感',
+      '常連按同一顆鍵，可以試試直上直下的焰紅線性軸。喜歡打字時指尖感覺到明顯的段落，可以選琥珀段落軸。深夜打字在意敲擊聲，霜藍靜音軸在觸底時多了一層緩衝。',
+      '按「分解」看鍵帽下的熱插拔軸體。保留石墨黑外殼、瓷白鍵帽和標準組，只換軸體。這套示範配置用線性軸是 NT$ 4,280，段落軸是 NT$ 4,660，靜音軸是 NT$ 4,860。'
     ],
     en: [
       'KEYFORM | K65 Custom Mechanical Keyboard',
       'Rotate and try the K65. Pick your aluminum case, caps and switches, see the price and download your custom 68-key build.',
-      'How do I compare keyboard colours and switches separately?',
-      'Select Explode to inspect the PBT caps, hot-swap switches and aluminium plate. Keep the switches fixed while you experiment with case and keycap colours.',
-      'Once you like the colours, compare switch descriptions and prices under “Find your switch”. Use “Download specs”, then choose another switch and compare the two builds.'
+      'Which K65 switch should I choose?',
+      'For a smooth keystroke on rapid repeats, start with Ember Linear. For a distinct bump as you press down, try Amber Tactile. If you type late at night, Frost Silent cushions the impact when the key bottoms out.',
+      'Select Explode to see the hot-swap switches beneath the keycaps. Keep the Graphite case, Porcelain caps and Standard kit. Changing only the switches brings the demo total to NT$ 4,280 for Linear, NT$ 4,660 for Tactile or NT$ 4,860 for Silent.'
     ]
   }
 };
@@ -157,10 +157,11 @@ export function describeWork(html, locale, slug) {
   const related = work.related;
   const href = '/'+locale+'/'+(related?'works/'+related[0]+'/':'#works');
   const link = related?related[en?2:1]:(en?'Explore other interactive sites':'瀏覽其他互動網站案例');
+  const example = {forma:sofaReference, keyform:switchReference}[slug];
   const body = `<aside id="gq-note" aria-labelledby="gq-question">
   <h2 id="gq-question">${question}</h2>
   <p>${first}</p>${slug==='sill'?'\n  '+areaReference(en):''}
-  <p>${second}</p>${slug==='forma'?'\n  '+sofaReference(en):''}
+  <p>${second}</p>${example?'\n  '+example(en):''}
   <a href="${href}">${escape(link)} →</a>
 </aside>`;
   assert(!html.includes('id="gq-note"'),slug+' already annotated');
@@ -174,6 +175,14 @@ export function describeWork(html, locale, slug) {
   assert.equal(next.split('content="'+description+'"').length,3,slug);
   assert.equal(html.split('</main>').length,2,slug);
   return next+style+(slug==='sill'?areaStyle:slug==='forma'?sofaStyle:'')+'\n'+html.slice(head.length).replace('</main>',body+'\n</main>');
+}
+
+function switchReference(en) {
+  const text = en
+    ? 'Switching from Tactile to Silent adds NT$ 200. Use “Download specs” for each build to compare the two files. The preview shows the parts and price. Try a physical switch to judge feel and sound.'
+    : '如果已選段落軸，改成靜音軸只多 NT$ 200。切換前後各按一次「下載配置」，就能對照兩份清單。畫面能比較構造和價格，實際手感和聲音還要試按實體鍵盤。';
+  const label = en ? 'Back to Find your switch' : '回到「選一種手感」';
+  return `<p>${escape(text)}</p>\n  <a href="#feel">${escape(label)} ↑</a>`;
 }
 
 const sofaStyle = '<style>#gq-note h3{margin:1.5em 0 .4em;font:600 1.125rem/1.6 system-ui,sans-serif;color:inherit;letter-spacing:normal}</style>';
