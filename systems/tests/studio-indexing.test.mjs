@@ -4,10 +4,11 @@ import { once } from 'node:events';
 import { request } from 'node:http';
 import { createSystemServer } from '../server.mjs';
 import { seed } from '../domains/stockroom.mjs';
+import { seed as restaurant, apply } from '../domains/ember.mjs';
 
 const host = 'demo.glossquote.com';
 const origin = 'https://' + host;
-const guides = ['/guides/class-waitlist/', '/guides/inventory-shortage/', '/guides/housekeeping-handover/'];
+const guides = ['/guides/restaurant-pos/', '/guides/class-waitlist/', '/guides/inventory-shortage/', '/guides/housekeeping-handover/'];
 const pages = ['/', ...guides].flatMap(path => [path,path + '?lang=en']);
 
 async function setup(t, domain = host) {
@@ -81,6 +82,7 @@ test('trial apps, teams, APIs, alternate URLs, previews and errors retain noinde
   const get = await setup(t);
   const paths = ['/index.html','/?q=test','/?lang=en&other=1','/team/','/api/team/me','/api/stockroom',
     '/api/studio-pages','/api/studio-guides','/guides/','/guides/class-waitlist/?draft=1','/not-found',
+    '/guides/restaurant-pos/?team=example','/guides/restaurant-pos/?lang=en&draft=1',
     ...['ember','stockroom','bloom','relay','kiln','proof','morrow','pogo','sill','keyform','pelagic','groove',
       'halo','foldwood','aperture','forma','ridge','patch','sillage','bonbon','turbine','stillroom','loaf','stay']
       .flatMap(slug => ['/' + slug + '/', '/' + slug + '/?lang=en'])];
@@ -105,4 +107,34 @@ test('stock example still matches the initial ledger', () => {
   assert.equal(beans.safety,30);
   assert.equal(beans.incoming,0);
   assert.equal(70 - beans.available + beans.safety,36);
+});
+
+test('restaurant guide totals and change follow an actual two-ticket trial', async t => {
+  const get = await setup(t);
+  const state = restaurant();
+  const table = 8;
+  assert.equal(state.orders.filter(o => o.table === table).length,0);
+  for (const [id,flavor] of [['gyudon','house'], ['karaage','mayo']]) {
+    apply(state,'placeOrder',{requestId:'guide-ticket-'+id,table,items:[{id,flavor,qty:1}]});
+  }
+  const tickets = state.orders.filter(o => o.table === table).reverse();
+  assert.deepEqual(tickets.map(o => o.total),[180,165]);
+  const bill = {table,orderIds:tickets.map(o => o.id),tendered:500};
+  const serve = ({id}) => {
+    apply(state,'acceptOrder',{id});
+    apply(state,'serveOrder',{id});
+  };
+  serve(tickets[0]);
+  assert.throws(()=>apply(state,'checkout',bill),/全部出餐/);
+  serve(tickets[1]);
+  apply(state,'checkout',bill);
+  const {total,change} = state.receipts[0];
+  assert.deepEqual([total,change],[345,155]);
+  for (const suffix of ['', '?lang=en']) {
+    const {body} = await get('/guides/restaurant-pos/'+suffix);
+    assert.ok(body.includes('href="/ember/'+suffix+'"'));
+    for (const number of [total,change]) assert.ok(body.split('</head>')[1].includes(String(number)));
+    assert.match(body,/\/shots\/ember(-en)?\.webp/);
+    assert.ok((await get('/'+suffix)).body.includes('href="/guides/restaurant-pos/'+suffix+'"'));
+  }
 });

@@ -1,5 +1,5 @@
 export const projects = [
-  ['forma','見間','Forma','家具選物','Furniture','cover.webp','逛 3D 展間，用房間照片試擺家具。','Tour a 3D showroom and try furniture in a photo of your room.'],
+  ['forma','見間','Forma','家具選物','Furniture','cover.webp','用房間照片試擺沙發，核對牆寬。','Try a sofa in your room photo and check the wall width.'],
   ['patch','合拍','Patch','電子樂器','Instruments','cover.webp','用線上合成器編一段節奏，匯出 WAV。','Sequence a beat on a modular synth and export a WAV.'],
   ['ridge','山線','Ridge','山岳嚮導','Mountain guides','cover.webp','沿等高線找路，挑一趟山旅。','Follow the contours and book a guided hike.'],
   ['sillage','留香','Sillage','香水','Fragrance','cover.webp','看琥珀色香液注入瓶中，選一組試香。','Watch the bottle fill and select a scent to try.'],
@@ -10,7 +10,7 @@ export const projects = [
   ['aperture','稜光','Aperture','攝影鏡頭','Lenses','cover.webp','轉開光圈，看見鏡筒裡的每一層。','Open the iris and explore the optics layer by layer.'],
   ['halo','聲沫','Halo','聲音設計','Sound design','cover.webp','輕點玻璃，聽聽品牌的聲音。','Tap the glass to hear a sonic identity.'],
   ['keyform','鍵序','Keyform','訂製鍵盤','Custom keyboards','layers.webp','拆解機械鍵盤，搭配軸體和鍵帽。','Take apart a mechanical keyboard and choose switches and caps.'],
-  ['sill','隅所','Sill','空間設計','Interior design','cover.webp','走進三個空間，依坪數試算裝修費。','Explore three interiors and estimate renovation costs by floor area.'],
+  ['sill','隅所','Sill','空間設計','Interior design','cover.webp','把平方公尺換成坪，試算裝修費用。','Convert square metres to ping and estimate renovation costs.'],
   ['groove','刻室','Groove','黑膠唱片','Record shop','red.svg','把唱針放下，留一張喜歡的唱片。','Drop the needle and reserve a record.'],
   ['pelagic','洄洋','Pelagic','海洋特展','Aquarium','bloom.webp','跟著水母游，挑一個夜間場次。','Follow the jellyfish and book a night visit.'],
   ['morrow','暮枝','Morrow','花藝工作室','Floral atelier','hero.webp','選一束當季的花，寫一張卡片。','Order a seasonal bouquet with a personal note.'],
@@ -21,8 +21,8 @@ export function gallery(locale) {
   const en = locale === 'en';
   const t = (zh,eng) => en ? eng : zh;
   const title = t('互動式網頁設計作品集｜GlossQuote Visuals','Interactive web design portfolio | GlossQuote Visuals');
-  const description = t('探索 GlossQuote 的中英文品牌網站設計案例。在 3D 展間試擺家具，用線上合成器編曲，或搭配一把機械鍵盤。各站提供示範流程，不收款、不出貨。',
-    'Try bilingual website demos by GlossQuote. Place 3D furniture in a room, compose a loop or configure a mechanical keyboard. No real payments or deliveries.');
+  const description = t('瀏覽 GlossQuote 的 '+projects.length+' 個互動網頁設計案例。用房間照片試擺家具、依坪數試算裝修費，或用線上合成器編曲。各站提供中英文示範，不收款、不出貨。',
+    'Explore '+projects.length+' interactive web design examples in Chinese and English. Try furniture in a room photo, estimate renovation costs or compose a loop. No real payments or deliveries.');
   const arrow = (rotation=0) => `<svg aria-hidden="true" width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.55"><path transform="rotate(${rotation} 14 14)" d="M2 14h24m-10-10 10 10-10 10"/></svg>`;
   const sign = `<svg class="iris" aria-hidden="true" viewBox="-24 -24 48 48" fill="none" stroke="currentColor" stroke-width="1.9">${Array.from({length:9},(_,i)=>`<ellipse rx="8.5" ry="22" transform="rotate(${i*20})"/>`).join('')}</svg>`;
   return `<!doctype html>

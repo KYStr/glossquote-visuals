@@ -54,9 +54,28 @@ for(const url of sitemap) {
   assert(head.includes('property="og:title" content="'+title+'"'),url);
   assert(head.includes('property="og:description" content="'+desc+'"'),url);
   assert(!/<script|\bhidden\b|display:none/i.test(note),url);
-  const next=new URL(note.match(/<a href="([^"]+)"/)[1],url);
-  next.hash='';
-  assert(sitemap.includes(next.href) && next.pathname.startsWith('/'+locale+'/'),url);
+  const links = [...note.matchAll(/<a href="([^"]+)"/g)].map(match => new URL(match[1],url));
+  assert.equal(links.length,slug === 'sill' ? 2 : 1);
+  for(const next of links) {
+    if (next.hash) assert(html.includes('id="'+next.hash.slice(1)+'"') || next.hash === '#works',url);
+    next.hash='';
+    assert(sitemap.includes(next.href) && next.pathname.startsWith('/'+locale+'/'),url);
+  }
+  if(slug==='sill'){
+    const {quote}=await import(pathToFileURL(join(site,path,'plan.mjs')));
+    assert.deepEqual([30,30.5].map(area=>quote({use:'home',level:'full',area}).total),
+      [[2565000,3810000],[2607750,3873500]]);
+    assert(note.includes('href="#plan"') && note.includes('0.3025') && note.includes('30.25'));
+    for(const area of [20,40,60,80,100,120,150]) {
+      const ping=Number((area*0.3025).toFixed(5));
+      assert(note.includes('>'+area+' m²</th><td>'+ping+' '),url);
+    }
+    for(const value of (locale==='en'?['2,565,000','3,810,000','2,607,750','3,873,500']:['256 萬 5,000','381 萬','260 萬 7,750','387 萬 3,500'])) assert(note.includes(value),value);
+  }
+  if(slug==='forma'){
+    assert(html.includes('224 × 96 × 76 cm'));
+    for(const value of [300-224,(300-224)/2]) assert(note.includes(String(value)));
+  }
   if (slug==='turbine') {
     const {estimate}=await import(pathToFileURL(join(site,path,'plan.mjs')));
     const actual=estimate(8,12);
