@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { request } from 'node:http';
 import { createSystemServer } from '../server.mjs';
-import { seed } from '../domains/stockroom.mjs';
+import { seed, apply as inventory } from '../domains/stockroom.mjs';
 import { seed as restaurant, apply } from '../domains/ember.mjs';
 
 const host = 'demo.glossquote.com';
@@ -107,6 +107,44 @@ test('stock example still matches the initial ledger', () => {
   assert.equal(beans.safety,30);
   assert.equal(beans.incoming,0);
   assert.equal(70 - beans.available + beans.safety,36);
+});
+
+test('the inventory guide reconciles purchases, receipts and sales without counting incoming stock twice', async t => {
+  const get = await setup(t);
+  const due = new Date(Date.now()+32*3600_000).toISOString().slice(0,10);
+  const lot = 'ID-008';
+  for (const amounts of [[6],[36],[6,30]]) {
+    let state = inventory(seed(),'sale',{customer:'範例店',due,items:[{lot,qty:70}]});
+    const sale = state.sales.at(-1).id;
+    const balance = () => {
+      const {onHand,reserved,available,incoming,short} = state.lots.find(row=>row.id===lot);
+      return [onHand,reserved,available,incoming,short];
+    };
+    assert.deepEqual(balance(),[64,64,0,0,6]);
+    const purchases = [];
+    let total = 0;
+    for (const qty of amounts) {
+      state = inventory(state,'purchase',{lot,qty,due});
+      purchases.push(state.purchases.at(-1).id);
+      total += qty;
+      assert.deepEqual(balance(),[64,64,0,total,6]);
+      assert.throws(()=>inventory(state,'ship',{id:sale}),/Receive the missing stock/);
+    }
+    for (const id of purchases) state = inventory(state,'receive',{id});
+    const extra = total - 6;
+    assert.deepEqual(balance(),[70+extra,70,extra,0,0]);
+    state = inventory(state,'ship',{id:sale});
+    assert.deepEqual(balance(),[extra,0,extra,0,0]);
+  }
+  for (const suffix of ['', '?lang=en']) {
+    const {body} = await get('/guides/inventory-shortage/'+suffix);
+    const visible = body.split('</head>')[1];
+    assert.ok(visible.includes('href="/stockroom/'+suffix+'"'));
+    assert.ok(visible.includes(suffix ? '70 + 30 − 64 = 36 kg' : '70 ＋ 30 − 64 ＝ 36 公斤'));
+    assert.ok(visible.includes(suffix ? '100 kg' : '100 公斤'));
+    assert.ok(visible.includes(suffix ? '6 kg incoming' : '6 公斤在途'));
+    assert.equal((visible.match(/<h3>/g)||[]).length,5);
+  }
 });
 
 test('restaurant guide totals and change follow an actual two-ticket trial', async t => {
