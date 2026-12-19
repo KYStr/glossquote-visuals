@@ -8,34 +8,34 @@ import { join } from 'node:path';
 const notes = {
   forma: {
     zh: [
-      '3D 家具試擺｜用房間照片預覽家具搭配・見間 FORMA',
-      '逛 3D 展間，挑選低椅、圓几、沙發與立燈。用範例房或自己的照片試擺，手動調整比例，下載搭配圖。這是互動家具網站示範。',
-      '沒有開相機，也能試擺家具嗎？',
-      '可以。選一件家具，點「看材質與試擺」，先用範例房比較圓几和低椅的位置，再換成自己的房間照片。一般模式最多可放四件家具。',
-      '手動縮放只能預覽搭配效果。下載試擺圖後，還是要用家具實際尺寸核對牆距與走道寬度。'
+      '用房間照片模擬家具擺設｜3D 沙發、圓几試擺・見間 FORMA',
+      '選範例房或自己的房間照片，試擺沙發、低椅、圓几和立燈，調整比例後下載搭配圖。用一面 3 公尺的牆示範如何核對家具寬度。可不開相機。',
+      '怎麼用房間照片試擺沙發？',
+      '選「疊嶼沙發」，點「看材質與試擺」。先用範例房調整位置，再換成自己的 JPG、PNG、WebP 或 AVIF 照片，不必開相機。一般模式最多可放四件家具。試著加一張圓几，下載搭配圖比較動線。',
+      '試擺圖是手動縮放，實際尺寸要另外量。假設牆面淨寬 3 公尺，換成 300 公分，扣掉這張沙發的 224 公分，兩邊合計剩 76 公分。若沙發置中，每側剩 38 公分。再量一次沙發前方，確認留給圓几和走道的深度。'
     ],
     en: [
       'FORMA · Taiwanese furniture & room preview',
       'Explore the sunlit Taipei showroom. Choose furniture and finishes, try pieces at home and book a viewing.',
-      'Can I preview furniture without using a camera?',
-      'Yes. Choose a piece and open “Finishes & room preview”. Try a table and a chair in the sample room, then switch to your own photo. The standard preview holds up to four pieces.',
-      'Manual scaling gives you a visual estimate. After saving the image, check the actual furniture dimensions against your wall and walkway measurements.'
+      'How do I try a sofa in a photo of my room?',
+      'Select the Fold sofa and open “Finishes & room preview”. Try the sample room or choose a JPG, PNG, WebP or AVIF photo. No camera is needed. Add a table and save the layout. The standard preview holds up to four pieces.',
+      'Scale is adjusted by hand. Measure the space separately. A 300 cm wall leaves 76 cm after you subtract the 224 cm sofa. Centering it leaves 38 cm on each side. Measure the depth in front of the sofa for the table and walking space.'
     ],
     related: ['sill','依坪數試算裝修費','Estimate renovation costs by floor area']
   },
   sill: {
     zh: [
-      '室內裝修費用試算｜按坪數比較工程費與設計費・隅所 SILL',
-      '瀏覽住宅與商業空間的 3D 案例，輸入 5 至 200 坪，比較局部、全室與訂製裝修的示範預算。工程費與設計費分開列出，可下載規劃摘要。',
-      '同樣的坪數，局部和全室裝修差在哪裡？',
-      '在「空間規劃試算」選住宅，把坪數固定在 36 坪。先選局部，記下工程費和設計費，再切換全室。分開比較兩項費用，就能看出哪一項推高了總預算。',
+      '平方公尺換算坪數與室內裝修費用試算｜隅所 SILL',
+      '100 平方公尺等於 30.25 坪。查平方公尺與坪數對照表，再輸入 5 到 200 坪，比較住宅或商業空間的示範工程費和設計費，下載規劃摘要。',
+      '100 平方公尺幾坪？如何換算裝修面積？',
+      '平方公尺乘以 0.3025 就是坪數。100 平方公尺是 30.25 坪，反過來用坪數除以 0.3025 就能換回平方公尺。試算裝修費時，請用實際要施工的室內面積，先扣除不在施工範圍內的部分。',
       '這套示範以屋況良好為前提，未計入稅金、結構補強、活動家具、家電和申請規費。下載摘要後，可另外列出這些項目的預算。'
     ],
     en: [
       'SILL Interior Design Studio, Taipei — Homes & Commercial Spaces',
       'Explore three interiors, estimate design and construction costs, and book a first meeting with SILL in Taipei.',
-      'What changes between a refresh and a full renovation?',
-      'Choose Residential in the cost planner and leave the area at 36 ping. Note the construction and design figures under Refresh, then switch to Full. Compare each cost separately to see what drives the change in the total.',
+      'How many ping is 100 square metres?',
+      'Multiply square metres by 0.3025 to get ping. A 100 m² space is 30.25 ping. Divide ping by 0.3025 to convert back. For renovation estimates, use only the indoor area included in the project.',
       'The demo assumes a sound existing structure. Allow separately for taxes, structural repairs, loose furniture, appliances and permits when reviewing the downloaded plan.'
     ],
     related: ['forma','把家具放進房間照片','Preview furniture in a room photo']
@@ -119,6 +119,27 @@ const style = `<style>
 @media print{#gq-note{display:none}}
 </style>`;
 
+function areaReference(en) {
+  const rows = [20, 40, 60, 80, 100, 120, 150].map(area =>
+    '<tr><th scope="row">'+area+' m²</th><td>'+(area*3025/10000)+(en?' ping':' 坪')+'</td></tr>');
+  return `<table>
+    <caption>${en?'Floor area conversion table':'平方公尺與坪數對照表'}</caption>
+    <thead><tr><th scope="col">${en?'Square metres':'平方公尺'}</th><th scope="col">${en?'Ping':'坪數'}</th></tr></thead>
+    <tbody>${rows.join('')}</tbody>
+  </table>
+  <h3>${en?'What if the estimate takes half-ping steps?':'試算只能填半坪，30.25 坪怎麼算？'}</h3>
+  <p>${en?'Compare 30 and 30.5 ping in the cost planner. Keep Residential and Full selected. The demo total, including construction and design, ranges from NT$2,565,000 to NT$3,810,000 at 30 ping, and from NT$2,607,750 to NT$3,873,500 at 30.5 ping. Keep 30.25 ping on your original plan.':'打開「空間規劃試算」，選住宅、全室，分別輸入 30 和 30.5 坪。按此處的示範單價，30 坪的工程費加設計費是 256 萬 5,000 至 381 萬元，30.5 坪是 260 萬 7,750 至 387 萬 3,500 元。把這兩次試算當作參考，圖面仍保留原本的 30.25 坪。'}</p>
+  <a href="#plan">${en?'Open the cost planner':'回到空間規劃試算'} ↑</a>`;
+}
+
+const areaStyle = `<style>
+#gq-note table{width:100%;max-width:32rem;border-collapse:collapse;margin:1.25em 0 1.75em;font:inherit;color:inherit;font-variant-numeric:tabular-nums}
+#gq-note caption,#gq-note h3{font:600 1.125rem/1.6 system-ui,sans-serif;text-align:start;color:inherit;letter-spacing:normal}
+#gq-note td,#gq-note th{padding:.4em .5em;border-bottom:1px solid #c7ccc7;color:inherit;font:inherit;text-align:start}
+#gq-note td,#gq-note th:nth-child(2){text-align:end}
+#gq-note thead th{font-weight:600}
+</style>`;
+
 export function describeWork(html, locale, slug) {
   if (!Object.hasOwn(notes,slug)) return html;
   const en = locale === 'en';
@@ -129,7 +150,7 @@ export function describeWork(html, locale, slug) {
   const link = related?related[en?2:1]:(en?'Explore other interactive sites':'瀏覽其他互動網站案例');
   const body = `<aside id="gq-note" aria-labelledby="gq-question">
   <h2 id="gq-question">${question}</h2>
-  <p>${first}</p>
+  <p>${first}</p>${slug==='sill'?'\n  '+areaReference(en):''}
   <p>${second}</p>
   <a href="${href}">${escape(link)} →</a>
 </aside>`;
@@ -143,5 +164,5 @@ export function describeWork(html, locale, slug) {
   assert(next.includes('<title>'+title+'</title>') && next.includes('content="'+title+'"'),slug);
   assert.equal(next.split('content="'+description+'"').length,3,slug);
   assert.equal(html.split('</main>').length,2,slug);
-  return next+style+'\n'+html.slice(head.length).replace('</main>',body+'\n</main>');
+  return next+style+(slug==='sill'?areaStyle:'')+'\n'+html.slice(head.length).replace('</main>',body+'\n</main>');
 }

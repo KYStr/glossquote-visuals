@@ -2,6 +2,39 @@
 // never a live workspace or a visitor's account.
 export const guides = [
   {
+    slug: 'restaurant-pos', project: 'ember',
+    zh: {
+      title: '餐飲 POS 系統怎麼比較？用一桌兩張單試點餐、出餐和結帳',
+      description: '線上試用餐飲 POS 系統，用同桌加點核對口味加價、廚房出單與合併結帳。兩張單共 345 元，收 500 元應找 155 元。附現場試機的核對方式。',
+      intro: '比較餐飲 POS 系統，可以請店員先送一張單，再替同桌加點一份加價的餐點。到廚房看兩張單能否分開出餐，回櫃檯看能否一次結清。用這個方法，連口味加價是否漏算也能一起查。',
+      heading: '第 8 桌加點了一份唐揚雞',
+      steps: [
+        ['先送第一張單', '在炭町選第 8 桌，點一份招牌原味的月見牛丼。打開「明細」，核對 180 元，按「送出訂單」。記下桌號和單號。'],
+        ['再加點，核對口味價差', '仍選第 8 桌，點「若雞唐揚」的菜名，選明太子美乃滋。原價 150 元，加價 15 元，第二張單應為 165 元。送出後，確認兩張單的桌號相同、單號不同。'],
+        ['先上一道菜，看看櫃檯', '切到「廚房」，找到牛丼那張單，依序按「接單」和「完成出餐」。到「桌況與收銀」選第 8 桌。唐揚雞還沒出餐，所以此時不能結帳。回廚房完成第二張單。'],
+        ['兩張單一起收款', '回到第 8 桌，應收 180 ＋ 165 ＝ 345 元。在「實收現金」輸入 500，核對找零 155 元，再按「確認結帳」。到「營收日報」核對這筆收款。試用只記錄模擬現金，不會扣款。']
+      ],
+      question: '比較不同的點餐系統，要把哪些結果記下來？',
+      answer: '帶同一張測試單去試機，逐項記下加價是否跟著品項走、廚房能否辨認加點、漏出餐時收銀如何提醒，以及交班時能否查回原單。炭町示範的是桌邊點餐與現金收銀。若門市需要刷卡、電子發票或實體出單機，可請供應商另外用實機示範。',
+      action: '到炭町試點第 8 桌'
+    },
+    en: {
+      title: 'How to compare restaurant POS systems with two orders at one table',
+      description: 'Try a restaurant POS with one table, two tickets and a paid extra. Check the kitchen queue, a combined NT$345 bill and NT$155 in change.',
+      intro: 'Place an order, then add a dish with a paid extra at the same table. Check that the kitchen can serve each ticket separately and that the cashier can settle both together. The extra should appear exactly once on the bill.',
+      heading: 'Table 8 adds a side of chicken',
+      steps: [
+        ['Send the first ticket', 'In Sumimachi, select table 8 and add a beef and egg rice bowl, house style. Open the cart, check the NT$180 total and place the order. Note the table and ticket numbers.'],
+        ['Add a dish with an extra', 'Stay at table 8. Tap Chicken karaage and select Pollock roe mayo. The dish costs NT$150 and the extra adds NT$15. Send the NT$165 order. Check that the table number matches and the ticket numbers differ.'],
+        ['Serve just one ticket', 'In Kitchen, accept the rice bowl order and mark it served. Open Tables &amp; till and select table 8. The till waits until the chicken is served. Return to Kitchen to accept and serve the second ticket.'],
+        ['Settle both tickets', 'The combined bill is NT$180 + NT$165 = NT$345. Enter 500 under Cash received. Check for NT$155 in change, confirm payment and find the payment in Daily sales. This trial records fictional cash only.']
+      ],
+      question: 'What should I record when comparing systems?',
+      answer: 'Repeat the same order with each system. Check the price of the extra, how the kitchen identifies a second ticket, how the till handles an unserved dish and whether the next shift can find the transaction. Ask vendors to demonstrate card readers, tax invoice support and physical printers separately if your restaurant needs them.',
+      action: 'Try table 8 in Sumimachi'
+    }
+  },
+  {
     slug: 'inventory-shortage', project: 'stockroom',
     zh: {
       title: '進銷存缺貨怎麼補？從銷貨單算出採購量',
