@@ -1,0 +1,37 @@
+[Unit]
+Description=GlossQuote business system demos
+Wants=postgresql@16-main.service
+After=postgresql@16-main.service network.target
+[Service]
+Type=simple
+User=gqsystems
+WorkingDirectory=/opt/gqsystems/current
+ExecStart=/opt/node-v22/bin/node --max-old-space-size=144 server.mjs
+Environment=NODE_ENV=production
+Environment=GQ_PORT=4179
+Environment=GQ_HOST=127.0.0.1
+Environment=GQ_POSTGRES=peer
+Environment=GQ_ORIGIN=https://demo.glossquote.com
+Environment=TZ=Asia/Taipei
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=15
+MemoryHigh=230M
+MemoryMax=300M
+CPUQuota=90%
+TasksMax=60
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectControlGroups=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+PrivateDevices=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost
+UMask=0077
+[Install]
+WantedBy=multi-user.target

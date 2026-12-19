@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>見間 FORMA｜台灣家具選物與居家試擺</title>
+<meta name="description" content="走進見間的日光展間，選一張絨布低椅、圓几、模組沙發或立燈。試擺家具、儲存選物清單，預約台北展間看樣。">
+<meta name="theme-color" content="#f9f7f0">
+<link rel="icon" href="./mark.svg">
+<link rel="canonical" href="https://visuals.glossquote.com/zh-hant/works/forma/">
+<link rel="alternate" hreflang="zh-Hant" href="https://visuals.glossquote.com/zh-hant/works/forma/">
+<link rel="alternate" hreflang="en" href="https://visuals.glossquote.com/en/works/forma/">
+<link rel="alternate" hreflang="x-default" href="https://visuals.glossquote.com/zh-hant/works/forma/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="見間 FORMA｜台灣家具選物與居家試擺">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://visuals.glossquote.com/zh-hant/works/forma/">
+<meta property="og:description" content="走入日照下的台北展間，挑選家具與材質，在自己家裡試擺。">
+<meta property="og:image" content="https://visuals.glossquote.com/zh-hant/works/forma/cover.webp">
+<link rel="stylesheet" href="./forma.css">
+<script type="module" src="./store.mjs"></script>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" class="fm-symbols" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="fm-left" viewBox="0 0 24 24"><path d="M21 12H3m8-8-8 8 8 8"/></symbol>
+  <symbol id="fm-bag" viewBox="0 0 24 24"><path d="M4 7.5h16l1 14H3l1-14ZM8 10V6a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="fm-space" viewBox="0 0 24 24"><path d="M2 8V3h5m10 0h5v5M2 16v5h5m10 0h5v-5M12 5l6 3.5v7L12 19l-6-3.5v-7L12 5Zm0 14v-7L6 8.5m6 3.5 6-3.5"/></symbol>
+  <symbol id="fm-tour" viewBox="0 0 24 24"><path d="M4 8a9.2 9.2 0 1 1-.7 6M3 3v6h6M10 9l5 3-5 3z"/></symbol>
+  <symbol id="fm-step" viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></symbol>
+</svg>
+<main class="fm">
+  <section id="showroom" aria-labelledby="brand">
+    <header class="fm-nav">
+      <h1 id="brand"><svg viewBox="0 0 177 36" aria-label="FORMA" role="img">
+        <path fill-rule="evenodd" d="M0 1H29V8H8V15H26V22H8V35H0ZM47 0C22 0 22 36 47 36S72 0 47 0ZM47 7.4C61 7.4 61 28.6 47 28.6S33 7.4 47 7.4ZM69 1H86C103 1 103 19 93 23L101 35H91L84 24H77V35H69ZM77 8V17H86C93 17 93 8 86 8ZM103 35V1H113L122 21 131 1H141V35H133V14L124 34H120L111 14V35ZM142 35 155 1H164L177 35H168L166 29H153L151 35ZM155 22H164L159.5 9Z"/></svg><span>見間</span></h1>
+      <span class="fm-trade" data-en="Furniture · Taipei">台灣設計家具</span>
+      <nav><a href="/" class="portfolio" data-label="Portfolio" aria-label="作品集"><svg class="icon"><use href="#fm-left"/></svg><span data-en="Works">作品集</span></a>
+        <a href="?lang=en" lang="en" hreflang="en" id="language">EN</a>
+        <a href="#list" class="fm-js fm-list-link"><svg class="icon"><use href="#fm-bag"/></svg><span data-en="My list">選物清單</span><b id="count">0</b></a>
+      </nav>
+    </header>
+    <div class="fm-view">
+      <picture><source media="(max-height: 685px) and (orientation:portrait)" srcset="./small.webp"><source media="(max-aspect-ratio: 65/100)" srcset="./portrait.webp"><source media="(max-aspect-ratio: 105/100)" srcset="./square.webp"><img fetchpriority="high" alt="" src="./cover.webp"></picture>
+      <canvas data-art="forma" data-self-rendered data-status="idle" aria-label="四件家具的日光展間，拖曳轉向，W A S D 移動" data-label="Sunlit furniture gallery. Drag to look around, use W A S D to move."></canvas>
+      <div id="targets"></div>
+      <article class="fm-ticket">
+        <div class="fm-ticket-nav">
+          <span class="fm-ref" aria-hidden="true"><b id="position">01</b> <i></i> 04</span>
+          <div class="fm-js"><button id="prev" aria-label="上一件家具" data-label="Previous piece"><svg class="icon"><use href="#fm-left"/></svg></button>
+          <button id="next" aria-label="下一件家具" data-label="Next piece"><svg class="icon flip"><use href="#fm-left"/></svg></button></div>
+        </div>
+        <div aria-live="polite" aria-atomic="true">
+          <div class="fm-product"><h2 id="product">抱月低椅</h2><strong id="price">NT$38,600</strong></div>
+          <div id="dimensions">寬 94 × 深 88 × 高 73 cm</div>
+        </div>
+        <div class="fm-tone"><div id="swatches" role="group" aria-label="材質" data-label="Finish"></div><span id="finish" aria-live="polite">朱橘絨</span></div>
+        <div class="fm-actions fm-js">
+          <button id="place" class="fm-primary"><svg class="icon"><use href="#fm-space"/></svg><span data-en="Try at home">放進我家</span></button>
+          <button id="add" class="fm-outline"><svg class="icon"><use href="#fm-bag"/></svg><span data-en="Add to list">加入清單</span></button>
+        </div>
+        <noscript><a href="#pieces" class="fm-primary">瀏覽四款家具 · View collection ↓</a></noscript>
+      </article>
+      <div class="fm-tools fm-js">
+        <div id="directions">
+          <button data-step="a" aria-label="左移" data-label="Move left"><svg class="icon"><use href="#fm-step"/></svg></button>
+          <button data-step="w" aria-label="前進" data-label="Move forward"><svg class="icon"><use href="#fm-step"/></svg></button>
+          <button data-step="s" aria-label="後退" data-label="Move back"><svg class="icon"><use href="#fm-step"/></svg></button>
+          <button data-step="d" aria-label="右移" data-label="Move right"><svg class="icon"><use href="#fm-step"/></svg></button>
+        </div>
+        <span id="guide"><b>W A S D</b> <span data-en="Move · Drag to look">移動　拖曳轉向</span></span>
+        <span id="still" hidden data-en="Still view">靜態展間</span>
+        <button id="reset" data-label="Replay tour" aria-label="重播導覽"><svg class="icon"><use href="#fm-tour"/></svg></button>
+        <button data-motion aria-label="暫停動畫"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path data-pause d="M6 4h4v16H6zm8 0h4v16h-4z"/><path data-play hidden d="m6 3 15 9-15 9z"/></svg></button>
+      </div>
+      <img id="static-item" alt="" hidden>
+      <a class="fm-more" href="#pieces"><span data-en="Collection">全系列</span><svg class="icon"><use href="#fm-step"/></svg></a>
+    </div>
+  </section>
+  <section id="pieces" class="fm-section">
+    <div class="fm-head"><h2 data-en="The collection">客廳系列</h2><span data-en="W × D × H in cm · Prices in NT$">寬 × 深 × 高（公分） · 新台幣定價</span></div>
+    <div id="collection">
+      <article><img loading="lazy" src="./poppy.webp" alt=""><h3>抱月低椅 · Cove</h3><p>94 × 88 × 73 cm　NT$38,600</p></article>
+      <article><img loading="lazy" src="./ash.webp" alt=""><h3>汐紋圓几 · Tide</h3><p>84 × 84 × 36 cm　NT$21,800</p></article>
+      <article><img loading="lazy" src="./oat.webp" alt=""><h3>疊嶼沙發 · Fold</h3><p>224 × 96 × 76 cm　NT$72,800</p></article>
+      <article><img loading="lazy" src="./bronze.webp" alt=""><h3>弧光立燈 · Arc</h3><p>150 × 44 × 192 cm　NT$26,900</p></article>
+    </div>
+    <noscript>開啟 JavaScript 即可試擺和預約看樣。 Enable JavaScript to try furniture or book a visit.</noscript>
+  </section>
+  <section id="list" class="fm-section fm-js">
+    <div class="fm-head"><h2 tabindex="-1" id="list-title" data-en="List & visits">選物清單與看樣</h2><a href="#showroom" data-en="Back to the showroom ↑">回展間 ↑</a></div>
+    <p class="fm-note" data-en="Concept store demo. No real purchase, payment, shipping or appointment.">概念商店示範，不會實際訂購、扣款、運送或預約。</p>
+    <div id="notice" role="status" tabindex="-1"></div>
+    <div class="fm-workspace">
+      <section id="editor"><p data-en="Loading your list…">正在讀取清單…</p></section>
+      <section id="history"></section>
+    </div>
+  </section>
+  <div id="toast" role="status" hidden></div>
+  <dialog id="cancel-list" aria-labelledby="cancel-title">
+    <h2 id="cancel-title" data-en="Cancel this record?">取消這筆紀錄？</h2>
+    <p id="cancel-description"></p>
+    <form method="dialog"><button value="back" class="fm-outline" autofocus data-en="Keep">保留</button><button value="cancel" class="fm-primary" data-en="Confirm cancellation">確認取消</button></form>
+  </dialog>
+</main>
+</body>
+</html>

@@ -1,0 +1,168 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+// These are working examples from the interactive sites. Keep them in the
+// Visuals build only. The Studio apps also use the original product templates.
+const notes = {
+  forma: {
+    zh: [
+      '用房間照片模擬家具擺設｜3D 沙發、圓几試擺・見間 FORMA',
+      '選範例房或自己的房間照片，試擺沙發、低椅、圓几和立燈，調整比例後下載搭配圖。用一面 3 公尺的牆示範如何核對家具寬度。可不開相機。',
+      '怎麼用房間照片試擺沙發？',
+      '選「疊嶼沙發」，點「看材質與試擺」。先用範例房調整位置，再換成自己的 JPG、PNG、WebP 或 AVIF 照片，不必開相機。一般模式最多可放四件家具。試著加一張圓几，下載搭配圖比較動線。',
+      '試擺圖是手動縮放，實際尺寸要另外量。假設牆面淨寬 3 公尺，換成 300 公分，扣掉這張沙發的 224 公分，兩邊合計剩 76 公分。若沙發置中，每側剩 38 公分。再量一次沙發前方，確認留給圓几和走道的深度。'
+    ],
+    en: [
+      'FORMA · Taiwanese furniture & room preview',
+      'Explore the sunlit Taipei showroom. Choose furniture and finishes, try pieces at home and book a viewing.',
+      'How do I try a sofa in a photo of my room?',
+      'Select the Fold sofa and open “Finishes & room preview”. Try the sample room or choose a JPG, PNG, WebP or AVIF photo. No camera is needed. Add a table and save the layout. The standard preview holds up to four pieces.',
+      'Scale is adjusted by hand. Measure the space separately. A 300 cm wall leaves 76 cm after you subtract the 224 cm sofa. Centering it leaves 38 cm on each side. Measure the depth in front of the sofa for the table and walking space.'
+    ],
+    related: ['sill','依坪數試算裝修費','Estimate renovation costs by floor area']
+  },
+  sill: {
+    zh: [
+      '平方公尺換算坪數與室內裝修費用試算｜隅所 SILL',
+      '100 平方公尺等於 30.25 坪。查平方公尺與坪數對照表，再輸入 5 到 200 坪，比較住宅或商業空間的示範工程費和設計費，下載規劃摘要。',
+      '100 平方公尺幾坪？如何換算裝修面積？',
+      '平方公尺乘以 0.3025 就是坪數。100 平方公尺是 30.25 坪，反過來用坪數除以 0.3025 就能換回平方公尺。試算裝修費時，請用實際要施工的室內面積，先扣除不在施工範圍內的部分。',
+      '這套示範以屋況良好為前提，未計入稅金、結構補強、活動家具、家電和申請規費。下載摘要後，可另外列出這些項目的預算。'
+    ],
+    en: [
+      'SILL Interior Design Studio, Taipei — Homes & Commercial Spaces',
+      'Explore three interiors, estimate design and construction costs, and book a first meeting with SILL in Taipei.',
+      'How many ping is 100 square metres?',
+      'Multiply square metres by 0.3025 to get ping. A 100 m² space is 30.25 ping. Divide ping by 0.3025 to convert back. For renovation estimates, use only the indoor area included in the project.',
+      'The demo assumes a sound existing structure. Allow separately for taxes, structural repairs, loose furniture, appliances and permits when reviewing the downloaded plan.'
+    ],
+    related: ['forma','把家具放進房間照片','Preview furniture in a room photo']
+  },
+  patch: {
+    zh: [
+      '線上合成器與步進音序器｜編節奏、匯出 WAV・合拍 PATCH',
+      '在瀏覽器試奏合成器，用 8 步或 16 步音序器排列旋律與鼓點，調整速度後下載音序或 44.1 kHz 單聲道 WAV。',
+      '如何把一段節奏匯出成 WAV？',
+      '在步進音序器選 8 步，加入音符和鼓點，播放並調整 BPM。切成 16 步後，可以在後半段加一個變化。切回 8 步只播放前半段，後 8 步仍會保留。',
+      '按 WAV 會輸出一輪循環，格式為 44.1 kHz 單聲道。若有鼓點卻只聽到旋律，請確認鼓機模組已裝上。'
+    ],
+    en: [
+      'PATCH P–01 | Modular rhythm synthesizer',
+      'Play the P–01, write an 8 or 16 step loop and choose modules. Download a WAV, sequence and quote.',
+      'How do I export a beat as a WAV file?',
+      'Select 8 steps in the sequencer, add notes and drum hits, then play the loop and adjust BPM. Switch to 16 steps to add a variation in the second half. Returning to 8 steps preserves steps 9–16 without playing them.',
+      'WAV exports one loop in 44.1 kHz mono. If only the melody plays, check that the drum module is installed.'
+    ],
+    related: ['halo','比較三款品牌音標','Compare three sonic logos']
+  },
+  turbine: {
+    zh: [
+      '離岸風電年發電量試算｜風速、風機座數與容量因數・風序 TURBINE',
+      '設定 4 至 14 m/s 風速和 1 至 40 座風機，試算裝置容量與年發電量。用單機 12 MW 的簡化模型，了解容量因數和系統損失如何影響結果。',
+      '12 座風機一年能發多少電？',
+      '把風速設為 8 m/s、座數設為 12。每座額定功率為 12 MW，合計 144 MW。此示範假設容量因數為 35%、系統損失為 10%，年發電量約為 397.4 GWh。',
+      '計算方式為 144 MW × 8,760 小時 × 35% × 90% ÷ 1,000。這裡用簡化的線性關係從風速推估容量因數，僅供比較情境，無法預測實際風場產量。'
+    ],
+    en: [
+      'TURBINE | Offshore wind planning',
+      'Compare offshore sites, estimate annual energy and book a planning consultation with TURBINE.',
+      'How much energy can 12 turbines generate in a year?',
+      'Set wind speed to 8 m/s and turbine count to 12. Each unit is rated at 12 MW, giving 144 MW in total. With a 35% capacity factor and 10% system losses, the demo estimates 397.4 GWh per year.',
+      'The calculation is 144 MW × 8,760 hours × 35% × 90% ÷ 1,000. The demo uses a simplified linear relationship between wind speed and capacity factor. Use it to compare scenarios. Real sites require a separate resource assessment.'
+    ]
+  },
+  keyform: {
+    zh: [
+      '機械鍵盤配色模擬與軸體選配｜68 鍵鍵盤・鍵序 KEYFORM',
+      '在線上拆解 K65 機械鍵盤，查看鍵帽、軸體和定位板。選擇鋁殼、鍵帽與機械軸，試算示範價格並下載 68 鍵配置。',
+      '怎麼分開比較鍵盤配色和軸體？',
+      '按「分解」，從上往下看 PBT 鍵帽、熱插拔軸體與鋁合金定位板。先固定軸體，只換鍵帽和鋁殼顏色，方便比較配色。',
+      '選好顏色後，再到「選一種手感」比較軸體說明與價格。點「下載配置」保留規格，換一組軸體就能對照兩份清單。'
+    ],
+    en: [
+      'KEYFORM | K65 Custom Mechanical Keyboard',
+      'Rotate and try the K65. Pick your aluminum case, caps and switches, see the price and download your custom 68-key build.',
+      'How do I compare keyboard colours and switches separately?',
+      'Select Explode to inspect the PBT caps, hot-swap switches and aluminium plate. Keep the switches fixed while you experiment with case and keycap colours.',
+      'Once you like the colours, compare switch descriptions and prices under “Find your switch”. Use “Download specs”, then choose another switch and compare the two builds.'
+    ]
+  }
+};
+
+export const guidedWorks = Object.keys(notes);
+
+// The app commit stays traceable when rebuilding only the public HTML.
+export async function discoveryRelease(site) {
+  const hash = createHash('sha256');
+  for (const locale of ['zh-hant','en']) {
+    for (const folder of ['',...guidedWorks.map(slug=>'works/'+slug+'/')]) {
+      const file = locale+'/'+folder+'index.html';
+      hash.update(file+'\0').update(await readFile(join(site,file))).update('\0');
+    }
+  }
+  return {guidedWorks,htmlSha256:hash.digest('hex')};
+}
+
+function escape(text) {
+  return text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+}
+
+// Scoped to the end of the product page, outside each app's dynamic controls.
+const style = `<style>
+#gq-note{display:block;box-sizing:border-box;clear:both;padding:clamp(32px,5vw,76px) max(6vw,calc(50% - 36rem));color:#262724;background:#f5f5f2;border-top:1px solid #dbdcd8;text-align:start;font:400 1rem/1.8 system-ui,sans-serif;letter-spacing:normal;overflow-wrap:anywhere}
+#gq-note h2{margin:0 0 1rem;font:600 clamp(1.25rem,2vw,1.7rem)/1.4 system-ui,sans-serif;color:inherit;letter-spacing:normal}
+#gq-note p{margin:.7em 0;font:inherit;color:inherit}
+#gq-note a{display:inline-block;padding-block:10px;min-height:44px;box-sizing:border-box;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:.22em}
+#gq-note a:focus-visible{outline:3px solid #204ab1;outline-offset:2px}
+@media print{#gq-note{display:none}}
+</style>`;
+
+function areaReference(en) {
+  const rows = [20, 40, 60, 80, 100, 120, 150].map(area =>
+    '<tr><th scope="row">'+area+' m²</th><td>'+(area*3025/10000)+(en?' ping':' 坪')+'</td></tr>');
+  return `<table>
+    <caption>${en?'Floor area conversion table':'平方公尺與坪數對照表'}</caption>
+    <thead><tr><th scope="col">${en?'Square metres':'平方公尺'}</th><th scope="col">${en?'Ping':'坪數'}</th></tr></thead>
+    <tbody>${rows.join('')}</tbody>
+  </table>
+  <h3>${en?'What if the estimate takes half-ping steps?':'試算只能填半坪，30.25 坪怎麼算？'}</h3>
+  <p>${en?'Compare 30 and 30.5 ping in the cost planner. Keep Residential and Full selected. The demo total, including construction and design, ranges from NT$2,565,000 to NT$3,810,000 at 30 ping, and from NT$2,607,750 to NT$3,873,500 at 30.5 ping. Keep 30.25 ping on your original plan.':'打開「空間規劃試算」，選住宅、全室，分別輸入 30 和 30.5 坪。按此處的示範單價，30 坪的工程費加設計費是 256 萬 5,000 至 381 萬元，30.5 坪是 260 萬 7,750 至 387 萬 3,500 元。把這兩次試算當作參考，圖面仍保留原本的 30.25 坪。'}</p>
+  <a href="#plan">${en?'Open the cost planner':'回到空間規劃試算'} ↑</a>`;
+}
+
+const areaStyle = `<style>
+#gq-note table{width:100%;max-width:32rem;border-collapse:collapse;margin:1.25em 0 1.75em;font:inherit;color:inherit;font-variant-numeric:tabular-nums}
+#gq-note caption,#gq-note h3{font:600 1.125rem/1.6 system-ui,sans-serif;text-align:start;color:inherit;letter-spacing:normal}
+#gq-note td,#gq-note th{padding:.4em .5em;border-bottom:1px solid #c7ccc7;color:inherit;font:inherit;text-align:start}
+#gq-note td,#gq-note th:nth-child(2){text-align:end}
+#gq-note thead th{font-weight:600}
+</style>`;
+
+export function describeWork(html, locale, slug) {
+  if (!Object.hasOwn(notes,slug)) return html;
+  const en = locale === 'en';
+  const work = notes[slug];
+  const [title,description,question,first,second] = work[en?'en':'zh'].map(escape);
+  const related = work.related;
+  const href = '/'+locale+'/'+(related?'works/'+related[0]+'/':'#works');
+  const link = related?related[en?2:1]:(en?'Explore other interactive sites':'瀏覽其他互動網站案例');
+  const body = `<aside id="gq-note" aria-labelledby="gq-question">
+  <h2 id="gq-question">${question}</h2>
+  <p>${first}</p>${slug==='sill'?'\n  '+areaReference(en):''}
+  <p>${second}</p>
+  <a href="${href}">${escape(link)} →</a>
+</aside>`;
+  assert(!html.includes('id="gq-note"'),slug+' already annotated');
+  const head = html.slice(0,html.indexOf('</head>'));
+  const next = head
+    .replace(/<title>.*?<\/title>/,'<title>'+title+'</title>')
+    .replace(/(<meta property="og:title" content=")[^"]+"/,'$1'+title+'"')
+    .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]+"/g,'$1'+description+'"')
+    .replace(/(<meta property="og:locale:alternate" content=")[^"]+"/,'$1'+(en?'zh_TW':'en_US')+'"');
+  assert(next.includes('<title>'+title+'</title>') && next.includes('content="'+title+'"'),slug);
+  assert.equal(next.split('content="'+description+'"').length,3,slug);
+  assert.equal(html.split('</main>').length,2,slug);
+  return next+style+(slug==='sill'?areaStyle:'')+'\n'+html.slice(head.length).replace('</main>',body+'\n</main>');
+}

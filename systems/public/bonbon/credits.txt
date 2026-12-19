@@ -1,0 +1,18 @@
+糖格 BONBON · Chocolaterie
+Original concept, packaging, recipes, lettering, geometry and lighting for GlossQuote Visuals C14.
+No real store, payment, delivery, membership entitlement or personal details are involved.
+
+bon.svg and sugar.svg are original vector drawings. All other icons are inline SVG.
+The page uses system fonts. It makes no font, telemetry or media requests to third parties.
+
+moulds.mjs constructs the six indexed chocolate meshes, toppings, paper cups, dividers,
+striped box and two-letter lid. stage.mjs defines the camera, opening, landings and turn.
+glaze.mjs is original WGSL for glaze reflections, foil, print, cocoa powder, cut fillings,
+folded paper, lighting and contact shadows. gpu.mjs submits the geometry with depth
+testing and four-sample antialiasing on one native WebGPU canvas.
+
+cover.webp, tray.webp, piece0–5.webp, shell0–5.webp and filling0–5.webp are local
+pack shots rasterized from these same procedural models and materials using an offline
+OpenGL translation of the shader. No photograph, external texture or reference-site art.
+The still version composes the actual selected pieces over the empty tray.
+The only shared app dependency is ../client.mjs for language, workspace and demo controls.

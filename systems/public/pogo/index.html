@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>POGO 汽島｜果汁氣泡飲・自由混搭箱</title>
+  <meta name="description" content="浪花蜜柑、海鹽青檸、紅心芭樂，三款 330 mL 果汁氣泡飲任你混搭。6 罐 NT$390 起，12 罐免運。">
+  <meta name="theme-color" content="#ffca3e">
+  <link rel="canonical" href="https://demo.glossquote.com/pogo/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://demo.glossquote.com/pogo/">
+  <link rel="alternate" hreflang="en" href="https://demo.glossquote.com/pogo/?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://demo.glossquote.com/pogo/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="POGO 汽島｜果汁氣泡飲・自由混搭箱">
+  <meta property="og:description" content="浪花蜜柑、海鹽青檸、紅心芭樂，三款 330 mL 果汁氣泡飲任你混搭。6 罐 NT$390 起，12 罐免運。">
+  <meta property="og:url" content="https://demo.glossquote.com/pogo/">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:image" content="https://demo.glossquote.com/pogo/mandarin.webp">
+  <meta property="og:image:alt" content="POGO 汽島浪花蜜柑氣泡飲">
+  <link rel="icon" href="./wave.svg">
+  <link rel="preload" as="image" href="./mandarin.webp" fetchpriority="high">
+  <link rel="stylesheet" href="./pogo.css">
+  <script type="module" src="./pogo.mjs"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="arrow" viewBox="0 0 32 26">
+        <path d="M2 13h27M18 2l11 11-11 11" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </symbol>
+      <symbol id="burst" viewBox="0 0 50 50">
+        <path d="M25 0C28 19 31 22 50 25 31 28 28 31 25 50 22 31 19 28 0 25 19 22 22 19 25 0Z" fill="currentColor"/>
+      </symbol>
+      <g id="ring" fill-rule="evenodd">
+        <path d="M104 0C40-1-1 43 0 118c1 59 32 93 94 93 67 0 108-46 108-120C202 33 168 1 104 0ZM100 65c16-1 21 13 19 41-2 27-7 40-20 41-15 0-20-14-18-42 2-26 7-39 19-40Z"/>
+      </g>
+      <symbol id="wordmark" viewBox="0 0 809 242">
+        <g transform="translate(38 11) skewX(-8)" fill="currentColor" fill-rule="evenodd">
+          <path d="M5 11Q5 4 12 4H102C162 4 187 30 185 78 184 131 154 157 102 157H83L82 206Q82 211 76 211H7Q1 211 1 205ZM83 61v43h8c14 0 19-8 19-23 0-14-6-20-19-20Z"/>
+          <use href="#ring" x="176" y="4"/>
+          <path d="M479 0C411-1 367 44 367 118c0 66 36 96 103 96 42 0 75-14 91-31l5-78q0-6-6-6H480q-6 0-6 6l-2 29h21l-1 18q-7 3-16 3-28 0-26-53c1-29 9-45 25-45 13 0 17 9 17 25l76-8C570 26 537 0 479 0Z"/>
+          <use href="#ring" x="560" y="1"/>
+        </g>
+      </symbol>
+      <symbol id="citrus" viewBox="0 0 48 48">
+        <circle cx="24" cy="24" r="22" fill="currentColor" stroke="#11287f" stroke-width="2"/>
+        <circle cx="24" cy="24" r="17" fill="none" stroke="#fffee0" stroke-width="3"/>
+        <path d="M7 24h34M24 7v34M12 12l24 24M12 36l24-24" stroke="#fffee0" stroke-width="2"/>
+        <circle cx="24" cy="24" r="3" fill="#fffee0"/>
+      </symbol>
+      <symbol id="guava-cut" viewBox="0 0 48 48">
+        <path d="M11 9Q20 5 27 4C50 2 52 43 24 45 1 47-4 14 11 9Z" fill="#a2cd39" stroke="#11287f" stroke-width="2"/>
+        <path d="M14 13Q20 12 27 9C44 5 46 38 24 40 6 42 4 16 14 13Z" fill="#ff6487" stroke="#fff5d7" stroke-width="2"/>
+        <path d="M18 28l1 2m4 2h1m5-3 2-1m0-6 1 1m-6-5v1m-6 2v-1" stroke="#fff3c5" stroke-width="2.8" stroke-linecap="round"/>
+      </symbol>
+    </defs>
+  </svg>
+  <main>
+    <section id="top" class="hero" data-flavor="mandarin">
+      <header>
+        <a class="brand" href="#top" aria-label="POGO 汽島"><img src="./wave.svg" width="60" height="46" alt=""><b data-en="POGO">汽島</b></a>
+        <nav aria-label="主選單" data-label="Main menu">
+          <a class="wide" href="#guide" data-en="Flavors">風味圖鑑</a>
+          <a class="wide build-link" href="#mix" data-en="Build a box">配一箱</a>
+          <button class="link" id="orders" type="button" hidden data-en="My orders">我的訂單</button>
+        </nav>
+        <div class="utility">
+          <a id="portfolio" href="/"><svg aria-hidden="true"><use href="#arrow"/></svg><span data-en="Portfolio">作品集</span></a>
+          <a class="language" href="?lang=en" hreflang="en" lang="en">EN</a>
+        </div>
+      </header>
+      <div class="stage">
+        <div class="heading">
+          <p class="eyebrow"><svg aria-hidden="true"><use href="#burst"/></svg>ISLAND FRUIT SODA<svg aria-hidden="true"><use href="#burst"/></svg></p>
+          <h1><span class="sr" data-en="POGO fruit soda">POGO 汽島果汁氣泡飲</span>
+            <svg viewBox="0 0 824 249" aria-hidden="true">
+              <use href="#wordmark" x="10" y="14" width="809" height="242" color="var(--cream)"/>
+              <use href="#wordmark" width="809" height="242"/>
+            </svg>
+          </h1>
+        </div>
+        <div class="art-space">
+        <div class="product">
+          <img id="hero-image" src="./mandarin.webp" fetchpriority="high" width="1254" height="1254" alt="POGO 浪花蜜柑氣泡飲與新鮮蜜柑切片">
+          <canvas data-art="pogo" aria-hidden="true"></canvas>
+        </div>
+        <div class="stamp" aria-hidden="true">
+          <svg viewBox="0 0 160 160">
+            <defs>
+              <path id="arc-top" d="M21,84a59,59 0 0 1 118,0"/>
+              <path id="arc-low" d="M12,75a68,68 0 0 0 136,0"/>
+            </defs>
+            <path d="M160.0 80.0L151.4 89.4L157.3 100.7L146.5 107.6L149.3 120.0L137.1 123.8L136.6 136.6L123.8 137.1L120.0 149.3L107.6 146.5L100.7 157.3L89.4 151.4L80.0 160.0L70.6 151.4L59.3 157.3L52.4 146.5L40.0 149.3L36.2 137.1L23.4 136.6L22.9 123.8L10.7 120.0L13.5 107.6L2.7 100.7L8.6 89.4L0.0 80.0L8.6 70.6L2.7 59.3L13.5 52.4L10.7 40.0L22.9 36.2L23.4 23.4L36.2 22.9L40.0 10.7L52.4 13.5L59.3 2.7L70.6 8.6L80.0 0.0L89.4 8.6L100.7 2.7L107.6 13.5L120.0 10.7L123.8 22.9L136.6 23.4L137.1 36.2L149.3 40.0L146.5 52.4L157.3 59.3L151.4 70.6Z" fill="var(--pink)"/>
+            <text><textPath href="#arc-top" startOffset="50%">REAL FRUIT</textPath></text>
+            <text><textPath href="#arc-low" startOffset="50%">330 mL</textPath></text>
+            <g fill="currentColor">
+              <ellipse cx="66" cy="63" rx="6.4" ry="14"/><ellipse cx="94" cy="63" rx="6.4" ry="14"/>
+              <use href="#burst" width="16" height="16" x="16" y="78"/><use href="#burst" width="16" height="16" x="128" y="78"/>
+            </g>
+            <path d="M45 82q32 55 70 0M41 87l8-9m62 0 8 9" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <button type="button" data-motion hidden>
+          <span data-pause><span class="sr" data-en="Pause bubbles">暫停氣泡</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="4"/></svg></span>
+          <span data-play hidden><span class="sr" data-en="Play bubbles">播放氣泡</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l14 9L6 21Z" fill="currentColor"/></svg></span>
+        </button>
+        </div>
+        <div class="pitch">
+          <div aria-live="polite" aria-atomic="true">
+            <h2 id="current-name">浪花蜜柑</h2>
+            <span id="flavor-en">MANDARIN</span>
+            <p id="current-taste">先是飽滿的蜜柑甜，細泡散開，留下橘皮的微苦。</p>
+          </div>
+          <div class="offer">
+            <a class="cta build-link" href="#mix"><span data-en="Build a box">配一箱</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+            <span data-en="6 cans from NT$390">6 罐 NT$390 起</span>
+          </div>
+        </div>
+        <div class="switcher" hidden>
+          <div class="fruit-picks" role="group" aria-label="試看口味" data-label="Explore flavors">
+            <button type="button" data-choice="mandarin" aria-pressed="true"><svg aria-hidden="true"><use href="#citrus"/></svg><span data-en="Mandarin">蜜柑</span></button>
+            <button type="button" data-choice="lime" aria-pressed="false"><svg aria-hidden="true"><use href="#citrus"/></svg><span data-en="Lime">青檸</span></button>
+            <button type="button" data-choice="guava" aria-pressed="false"><svg aria-hidden="true"><use href="#guava-cut"/></svg><span data-en="Guava">芭樂</span></button>
+          </div>
+          <div class="pager">
+            <button type="button" class="circle prev" aria-label="上一個口味" data-label="Previous flavor"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+            <span><b id="slide-index">01</b> / 03</span>
+            <button type="button" class="circle next" aria-label="下一個口味" data-label="Next flavor"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="guide" class="guide">
+      <div class="inner">
+        <div class="section-head">
+          <h2 data-en="Meet the flavors">風味圖鑑</h2>
+          <span aria-hidden="true">THE LINEUP <svg><use href="#burst"/></svg> 330 mL</span>
+        </div>
+        <div class="lineup">
+          <article class="mandarin" data-item="mandarin">
+            <div class="packshot">
+              <span aria-hidden="true">01</span>
+              <img src="./mandarin.webp" loading="lazy" fetchpriority="low" width="1254" height="1254" alt="POGO 浪花蜜柑" data-alt="POGO Mandarin">
+              <button type="button" data-view="mandarin" hidden aria-label="放大浪花蜜柑" data-label="Enlarge Mandarin"><svg aria-hidden="true" viewBox="0 0 26 26"><circle cx="11" cy="11" r="8.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="m17 17 7 7M7 11h8m-4 4V7" stroke="currentColor" stroke-width="2.5"/></svg></button>
+            </div>
+            <h3 data-en="Mandarin">浪花蜜柑</h3>
+            <p class="taste" data-en="Juicy mandarin up front, fine bubbles and a bittersweet twist of peel.">先是飽滿的蜜柑甜，細泡散開，留下橘皮的微苦。</p>
+            <p class="ingredients"><b data-en="Ingredients">成分</b> <span data-en="Sparkling water, mandarin juice, cane sugar, orange peel extract">氣泡水、蜜柑汁、蔗糖、橘皮萃取物</span></p>
+            <button type="button" class="quick" hidden data-add="mandarin"><span data-en="Add a can">加入一罐</span><span aria-hidden="true">＋</span></button>
+          </article>
+          <article class="lime" data-item="lime">
+            <div class="packshot">
+              <span aria-hidden="true">02</span>
+              <img src="./lime.webp" loading="lazy" fetchpriority="low" width="1254" height="1254" alt="POGO 海鹽青檸" data-alt="POGO Salted Lime">
+              <button type="button" data-view="lime" hidden aria-label="放大海鹽青檸" data-label="Enlarge Salted Lime"><svg aria-hidden="true" viewBox="0 0 26 26"><circle cx="11" cy="11" r="8.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="m17 17 7 7M7 11h8m-4 4V7" stroke="currentColor" stroke-width="2.5"/></svg></button>
+            </div>
+            <h3 data-en="Salted Lime">海鹽青檸</h3>
+            <p class="taste" data-en="A sharp squeeze of lime with a pinch of sea salt for a clean finish.">鮮榨青檸的酸勁，收在一小撮海鹽的回甘裡。</p>
+            <p class="ingredients"><b data-en="Ingredients">成分</b> <span data-en="Sparkling water, lime juice, cane sugar, sea salt">氣泡水、青檸汁、蔗糖、海鹽</span></p>
+            <button type="button" class="quick" hidden data-add="lime"><span data-en="Add a can">加入一罐</span><span aria-hidden="true">＋</span></button>
+          </article>
+          <article class="guava" data-item="guava">
+            <div class="packshot">
+              <span aria-hidden="true">03</span>
+              <img src="./guava.webp" loading="lazy" fetchpriority="low" width="1254" height="1254" alt="POGO 紅心芭樂" data-alt="POGO Pink Guava">
+              <button type="button" data-view="guava" hidden aria-label="放大紅心芭樂" data-label="Enlarge Pink Guava"><svg aria-hidden="true" viewBox="0 0 26 26"><circle cx="11" cy="11" r="8.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="m17 17 7 7M7 11h8m-4 4V7" stroke="currentColor" stroke-width="2.5"/></svg></button>
+            </div>
+            <h3 data-en="Pink Guava">紅心芭樂</h3>
+            <p class="taste" data-en="Ripe pink guava with a splash of lemon to keep the finish light.">熟透的紅心芭樂香，接一點檸檬酸，果味濃而輕盈。</p>
+            <p class="ingredients"><b data-en="Ingredients">成分</b> <span data-en="Sparkling water, pink guava juice, cane sugar, lemon juice">氣泡水、紅心芭樂汁、蔗糖、檸檬汁</span></p>
+            <button type="button" class="quick" hidden data-add="guava"><span data-en="Add a can">加入一罐</span><span aria-hidden="true">＋</span></button>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section id="mix" class="mix">
+      <div class="inner">
+        <div class="section-head">
+          <h2 tabindex="-1" id="mix-heading" data-en="Build a box">配一箱</h2>
+          <span aria-hidden="true">MIX <svg><use href="#burst"/></svg> MATCH</span>
+        </div>
+        <noscript>
+          <p>三種風味自由搭配。6 罐 NT$390，運費 NT$80。12 罐 NT$720，免運。請開啟 JavaScript 來選口味與暱稱，送出試用訂單。無實際扣款或配送。</p>
+          <p lang="en">Mix Mandarin, Salted Lime and Pink Guava. Pick 6 for NT$390 plus NT$80 shipping or 12 for NT$720 shipped. Enable JavaScript to choose your mix and submit a demo order with a nickname. No charge or delivery.</p>
+        </noscript>
+        <p id="loading" hidden data-en="Checking stock…">確認庫存中…</p>
+        <form id="builder" hidden>
+          <div class="customize">
+            <div id="editing" hidden><b></b><button type="button" class="link" data-en="Exit edit" id="exit-edit">結束修改</button></div>
+            <div class="sizes" role="group" aria-label="箱型" data-label="Box size">
+              <button type="button" data-size="6" aria-pressed="true"><strong data-en="6 cans">6 罐</strong><span>NT$390</span></button>
+              <button type="button" data-size="12" aria-pressed="false"><strong data-en="12 cans">12 罐</strong><span>NT$720</span><em data-en="Free shipping">免運</em></button>
+            </div>
+            <div class="shortcuts">
+              <button type="button" id="balance" data-en="Even mix">平均配</button>
+              <button type="button" id="clear" data-en="Clear box">清空</button>
+            </div>
+            <div class="counter mandarin" data-row="mandarin">
+              <svg aria-hidden="true"><use href="#citrus"/></svg>
+              <div><b data-en="Mandarin">浪花蜜柑</b><small></small></div>
+              <button type="button" data-step="-1" aria-label="減少浪花蜜柑" data-label="Remove Mandarin">−</button>
+              <output>0</output>
+              <button type="button" data-step="1" aria-label="增加浪花蜜柑" data-label="Add Mandarin">+</button>
+            </div>
+            <div class="counter lime" data-row="lime">
+              <svg aria-hidden="true"><use href="#citrus"/></svg>
+              <div><b data-en="Salted Lime">海鹽青檸</b><small></small></div>
+              <button type="button" data-step="-1" aria-label="減少海鹽青檸" data-label="Remove Salted Lime">−</button>
+              <output>0</output>
+              <button type="button" data-step="1" aria-label="增加海鹽青檸" data-label="Add Salted Lime">+</button>
+            </div>
+            <div class="counter guava" data-row="guava">
+              <svg aria-hidden="true"><use href="#guava-cut"/></svg>
+              <div><b data-en="Pink Guava">紅心芭樂</b><small></small></div>
+              <button type="button" data-step="-1" aria-label="減少紅心芭樂" data-label="Remove Pink Guava">−</button>
+              <output>0</output>
+              <button type="button" data-step="1" aria-label="增加紅心芭樂" data-label="Add Pink Guava">+</button>
+            </div>
+          </div>
+          <div class="summary">
+            <div class="progress" aria-live="polite"><strong id="remaining"></strong><span id="count"></span></div>
+            <div id="crate" aria-hidden="true"></div>
+            <div class="bill"><span data-en="Box price">商品金額</span><span id="subtotal"></span></div>
+            <div class="bill"><span data-en="Shipping">運費</span><span id="shipping"></span></div>
+            <div class="bill total"><b data-en="Total">合計</b><strong id="total"></strong></div>
+            <label for="nickname" data-en="Nickname">暱稱</label>
+            <input id="nickname" type="text" maxlength="20" required autocomplete="off" placeholder="例如 小浪" aria-describedby="demo">
+            <p id="demo" data-en="Demo only. Use a fictional name. No charge or delivery.">僅供試用，請用假名。不會實際扣款或配送。</p>
+            <p id="feedback" role="alert"></p>
+            <button type="submit" class="cta" disabled><span data-en="Submit order">送出訂單</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer class="foot">
+    <a class="brand" href="#top"><img src="./wave.svg" width="56" height="43" alt=""><b data-en="POGO">汽島</b></a>
+    <button id="mine" type="button" class="link" hidden data-en="My orders">我的訂單</button>
+    <button id="packing" type="button" class="link" hidden data-en="Staff desk">店員出貨台</button>
+  </footer>
+  <dialog id="desk" aria-labelledby="desk-title">
+    <div class="desk-top"><h2 id="desk-title"></h2><button type="button" class="circle close" aria-label="關閉" data-label="Close">×</button></div>
+    <div class="desk-body">
+      <p class="notice" role="status"></p>
+      <div id="stock" hidden></div>
+      <div id="filters" hidden></div>
+      <div id="records"></div>
+    </div>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <h2 id="confirm-title"></h2>
+    <p></p>
+    <div><button type="button" class="link close" autofocus data-en="Go back">返回</button><button type="button" class="cta"></button></div>
+  </dialog>
+</body>
+</html>

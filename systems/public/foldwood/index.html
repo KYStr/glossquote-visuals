@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>山摺 FOLDWOOD｜森林郵差・林間紙劇場</title>
+  <meta name="description" content="跟著狐狸郵差穿過紙森林。台北週末立體紙劇場與親子手作，預約場次與下載入場卡。">
+  <meta name="theme-color" content="#faf3df">
+  <link rel="icon" href="./mark.svg">
+  <link rel="canonical" href="https://visuals.glossquote.com/zh-hant/works/foldwood/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://visuals.glossquote.com/zh-hant/works/foldwood/">
+  <link rel="alternate" hreflang="en" href="https://visuals.glossquote.com/en/works/foldwood/">
+  <link rel="alternate" hreflang="x-default" href="https://visuals.glossquote.com/zh-hant/works/foldwood/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://visuals.glossquote.com/zh-hant/works/foldwood/">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="山摺 FOLDWOOD｜森林郵差・林間紙劇場">
+  <meta property="og:description" content="跟著狐狸郵差穿過紙森林。台北週末立體紙劇場與親子手作，預約場次與下載入場卡。">
+  <meta property="og:image" content="https://visuals.glossquote.com/zh-hant/works/foldwood/cover.webp">
+  <meta property="og:image:alt" content="狐狸郵差與森林列車的立體紙雕書">
+  <link rel="stylesheet" href="./show.css">
+  <script type="module" src="./show.mjs"></script>
+</head>
+<body>
+<svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12H21M13 4L21 12 13 20"/></symbol>
+  <symbol id="ticket" viewBox="0 0 24 24"><path d="M2 5H22V9A3 3 0 0 0 22 15V19H2V15A3 3 0 0 0 2 9Z M15 6V8 M15 11V13 M15 16V19"/></symbol>
+  <symbol id="mail" viewBox="0 0 24 24"><path d="M2 5H22V19H2Z M2 5L12 13 22 5"/></symbol>
+  <symbol id="return" viewBox="0 0 24 24"><path d="M10 4L2 12 10 20M2 12H21"/></symbol>
+</svg>
+<a class="skip" href="#tickets" data-en="Skip to tickets">跳到選場訂位</a>
+<main>
+<div id="storybook">
+  <section class="scene" aria-labelledby="title">
+    <header>
+      <a class="brand" href="#storybook"><img width="48" height="42" src="./mark.svg" alt=""><span><b>山摺</b> FOLDWOOD</span></a>
+      <nav>
+        <a href="/" data-portfolio data-en="Portfolio">作品集</a>
+        <a href="#visit" data-en="Visit">看演出</a>
+        <button data-open="passes" hidden><svg><use href="#ticket"/></svg><span data-en="My passes">我的票</span></button>
+        <button data-open="gate" data-en="Check-in" hidden>報到台</button>
+        <a href="?lang=en" data-language>EN</a>
+      </nav>
+    </header>
+    <div class="bill">
+      <div class="copy">
+        <div class="eyebrow"><svg><use href="#mail"/></svg><span data-en="Pop-up paper theatre">林間紙劇場</span><i></i><span id="number">01 / 04</span></div>
+        <h1 id="title" data-en="Forest Post">森林郵差</h1>
+        <p class="subtitle" data-en="A letter with no address">The Forest Post</p>
+        <p class="line" aria-live="polite" data-en="A little fox finds a letter with no address. There’s only a pine needle inside.">一封沒有地址的信，落進小狐狸的郵袋。信封裡，只夾了一根松針。</p>
+      </div>
+      <figure>
+        <img id="still" src="./act0.webp" width="1240" height="800" fetchpriority="high" alt="立體書打開，狐狸郵差在小火車前踏上森林小徑。" data-alt="A paper fox steps onto a forest path in front of the train as the book opens.">
+        <canvas data-art="foldwood" data-self-rendered data-status="loading" aria-hidden="true"></canvas>
+      </figure>
+      <div class="buy">
+        <a class="primary" href="#tickets"><svg><use href="#ticket"/></svg><span data-en="Book seats">選場訂位</span><svg><use href="#arrow"/></svg></a>
+        <span data-en="Taipei · Weekends 14:30">台北・週末 14:30</span>
+      </div>
+    </div>
+    <div class="rail">
+      <a href="#visit" class="scroll"><svg><use href="#arrow"/></svg><span data-en="Scroll to unfold">往下捲動，展開故事</span></a>
+      <div class="steps" hidden>
+        <button id="prev" aria-label="上一幕" data-label="Previous scene"><svg><use href="#return"/></svg></button>
+        <button data-chapter="0" aria-current="step"><b>01</b><span data-en="Letter">收信</span></button>
+        <button data-chapter="1"><b>02</b><span data-en="Woods">松林</span></button>
+        <button data-chapter="2"><b>03</b><span data-en="Bridge">拱橋</span></button>
+        <button data-chapter="3"><b>04</b><span data-en="Station">小站</span></button>
+        <button id="next" aria-label="下一幕" data-label="Next scene"><svg><use href="#arrow"/></svg></button>
+      </div>
+      <button data-motion hidden aria-label="暫停動畫" data-label="Pause animation"><span data-pause><svg><path d="M8 5V19 M16 5V19"/></svg></span><span data-play hidden><svg><path d="M6 4L19 12 6 20Z"/></svg></span></button>
+    </div>
+  </section>
+</div>
+<section id="visit">
+  <div class="poster">
+    <div class="stamp" aria-hidden="true">FOLDWOOD ✦ TAIPEI</div>
+    <img src="./station.webp" width="560" height="400" loading="lazy" alt="">
+    <p>THE FOREST POST &nbsp; / &nbsp; VOL. 01</p>
+  </div>
+  <div class="program">
+    <p class="eyebrow" data-en="Weekend programme · Taipei">台北・山摺小劇場</p>
+    <h2 data-en="Make a forest of your own.">帶一座森林回家</h2>
+    <p data-en="Follow the fox through a 25-minute paper play. Then build your own pop-up station in a 45-minute guided workshop. Each ticket includes a kit.">先跟著狐狸看一場 25 分鐘的立體紙戲，再用 45 分鐘親手摺出一座會站起來的車站。每張票含一組手作材料。</p>
+    <dl>
+      <div><dt data-en="Venue">地點</dt><dd data-en="Foldwood Theatre, Taipei · Studio 2">台北山摺小劇場・二號室</dd></div>
+      <div><dt data-en="When">時間</dt><dd data-en="Sat &amp; Sun · 14:30–15:40 (UTC+8)">週六、日 14:30 – 15:40，台北時間</dd></div>
+      <div><dt data-en="Doors">入場</dt><dd data-en="14:10 · One adult per child aged 5–12">14:10 開放報到，5–12 歲兒童由家長陪同</dd></div>
+    </dl>
+    <a class="textlink" href="#tickets"><span data-en="Show me the dates">查看場次</span><svg><use href="#arrow"/></svg></a>
+  </div>
+</section>
+<section id="tickets" tabindex="-1">
+  <aside>
+    <p class="eyebrow" data-en="Box office · Forest Post">森林郵差・售票處</p>
+    <h2 id="bookingTitle" data-en="Book seats">選場訂位</h2>
+    <p data-en="18 seats per show. Book up to six. Change or cancel any time before the show.">每場 18 席，每筆至多 6 席。開演前可在「我的票」更改或取消。</p>
+    <p data-en="Demo theatre. No payment or real reservation.">本劇場為示範，不會扣款或實際訂位。</p>
+    <button data-open="passes" hidden><svg><use href="#ticket"/></svg><span data-en="My passes">我的票</span></button>
+    <button data-open="gate" hidden data-en="Check-in desk">報到台</button>
+    <img src="./fox.webp" width="320" height="325" loading="lazy" alt="">
+  </aside>
+  <noscript><p>親子雙人票 NT$980、成人票 NT$560、加購材料包 NT$240。請啟用 JavaScript 選場並下載入場卡。<br>Family NT$980 · Adult NT$560 · Extra kit NT$240. Enable JavaScript to choose a date and download your pass.</p></noscript>
+  <form id="book" hidden>
+    <div class="formtop"><strong data-en="Date · 14:30 Taipei">演出場次・14:30 台北</strong><button type="button" id="stopEdit" hidden data-en="Discard edits">放棄修改</button></div>
+    <div id="dates"></div>
+    <div id="counts"></div>
+    <p id="summary" aria-live="polite"></p>
+    <div class="formtop"><output id="sum"></output><button class="primary" id="submit" type="submit" disabled data-en="Reserve">確認訂位</button></div>
+  </form>
+  <p role="alert" id="load" hidden></p>
+</section>
+</main>
+<footer><a href="#storybook" class="brand"><img src="./mark.svg" width="42" height="36" alt="">FOLDWOOD</a><a href="#storybook" data-en="Back to the story ↑">回到故事 ↑</a><a href="/" data-portfolio data-en="Portfolio">作品集</a></footer>
+<dialog id="desk" aria-labelledby="deskTitle">
+  <div class="dialogtop"><h2 id="deskTitle"></h2><button type="button" id="close" aria-label="關閉" data-label="Close">×</button></div>
+  <label id="lookup" hidden><span data-en="Pass number">票號</span><input id="query" type="search" placeholder="FW-…" autocomplete="off" maxlength="32"></label>
+  <p role="status" id="feedback"></p>
+  <div id="passes"></div>
+</dialog>
+</body></html>

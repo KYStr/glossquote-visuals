@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>糖格 BONBON｜自選六入夾心巧克力禮盒</title>
+<meta name="description" content="翻開一顆巧克力，看見內餡與過敏原。選配六入禮盒，試訂、集章、兌換雙入贈品。">
+<meta name="theme-color" content="#63deca">
+<link rel="canonical" href="https://visuals.glossquote.com/zh-hant/works/bonbon/">
+<link rel="alternate" hreflang="zh-Hant" href="https://visuals.glossquote.com/zh-hant/works/bonbon/">
+<link rel="alternate" hreflang="en" href="https://visuals.glossquote.com/en/works/bonbon/">
+<link rel="alternate" hreflang="x-default" href="https://visuals.glossquote.com/zh-hant/works/bonbon/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="糖格 BONBON｜自選六入夾心巧克力禮盒">
+<meta property="og:description" content="看內餡、選口味，用會員護照集章換禮。">
+<meta property="og:url" content="https://visuals.glossquote.com/zh-hant/works/bonbon/">
+<meta property="og:image" content="https://visuals.glossquote.com/zh-hant/works/bonbon/cover.webp">
+<meta property="og:image:alt" content="BONBON · Six chocolates in a raspberry-striped gift box">
+<link rel="icon" href="./sugar.svg">
+<link rel="stylesheet" href="./shop.css">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body id="top">
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-7-8 8 8-8 8"/></symbol>
+  <symbol id="bag" viewBox="0 0 24 24"><path d="M4 8h16l1 13H3L4 8ZM8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="ticket" viewBox="0 0 24 24"><g transform="rotate(10 12 12)"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 17h8M12 6l1.3 3 3 1.1-3 1.2-1.3 3-1.3-3-3-1.2 3-1.1Z"/></g></symbol>
+  <symbol id="turn" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/></symbol>
+  <symbol id="shine" viewBox="0 0 40 48"><path d="M20 1C22 17 24 20 39 24C24 26 22 31 20 47C18 31 14 26 1 24C14 21 18 17 20 1Z"/></symbol>
+  <symbol id="seal" viewBox="0 0 80 80"><circle cx="40" cy="40" r="36"/><circle cx="40" cy="40" r="31" stroke-dasharray="2 3"/><path d="M22 42c-12-18 9-29 18-15 10-14 31-3 19 15L40 60Z" fill="currentColor"/><path d="M34 32q-7-3-8 5" stroke="#fff2cd" stroke-width="4"/></symbol>
+</svg>
+<header>
+  <a href="#top" class="brand"><img src="./sugar.svg" alt="" width="53" height="45"><span data-en="BONBON">糖格</span></a>
+  <nav>
+    <a href="#passport" class="nav-pass"><svg><use href="#ticket"/></svg><span data-en="Passport">會員護照</span></a>
+    <button data-desk hidden data-en="Store desk">店端核對</button>
+    <a href="?lang=en" data-language lang="en">EN</a>
+    <button data-orders class="js bag" aria-label="我的訂單" data-label="My orders"><svg><use href="#bag"/></svg><span data-en="My orders">我的訂單</span><b id="count">0</b></button>
+  </nav>
+</header>
+<main>
+<section id="boutique">
+  <svg class="ribbon" viewBox="0 0 260 320" aria-hidden="true"><path id="twist" d="M-19 12C116 49 164 183 106 187C46 190 92 47 242 91"/><use href="#twist"/></svg>
+  <div id="story">
+    <h1>
+      <span class="word" aria-label="BONBON">
+        <svg class="star one" aria-hidden="true"><use href="#shine"/></svg>
+        <svg class="star two" aria-hidden="true"><use href="#shine"/></svg>
+        <svg class="star three" aria-hidden="true"><use href="#shine"/></svg>
+        <img src="./bon.svg" alt="BON" width="453" height="178"><img src="./bon.svg" alt="BON" width="453" height="178">
+      </span>
+      <span class="title" data-en="Chocolate gift box">夾心巧克力禮盒</span>
+    </h1>
+    <p class="spec"><span data-en="6 pieces">六入</span><i>✦</i>72 g<i>✦</i>NT$680</p>
+    <a class="primary begin" href="#flavors"><span data-en="Build my box">自選口味</span><svg><use href="#arrow"/></svg></a>
+  </div>
+  <div id="art">
+    <div id="frame">
+      <img id="cover" src="./cover.webp" fetchpriority="high" alt="莓粉條紋禮盒內的六款夾心巧克力" data-alt="Six filled chocolates in a striped pink gift box" width="1488" height="959">
+      <div id="still" class="js" aria-hidden="true"><div id="pieces"><img class="tray" src="./tray.webp" alt="" width="1212" height="1011"></div><img id="detail" alt="" hidden></div>
+      <canvas data-art="bonbon" data-self-rendered data-status="idle" aria-hidden="true"></canvas>
+      <div id="targets"></div>
+      <button id="flip" hidden></button>
+    </div>
+    <div class="tools js">
+      <span id="hint" data-en="Tap a chocolate to see inside">點一顆，看看內餡</span>
+      <svg class="swoop" viewBox="0 0 66 48" aria-hidden="true"><path d="M1 35q35 17 38-2c4-15-20-12-11 1C37 46 65 29 58 4m-9 11L58 3l6 13"/></svg>
+      <span id="static" hidden data-en="Still image">靜態展示</span>
+      <button id="replay" aria-label="重播開盒" data-label="Replay opening"><svg><use href="#turn"/></svg></button>
+      <button data-motion aria-label="暫停動畫" data-label="Pause animation">
+        <span data-pause><svg viewBox="0 0 24 24"><path stroke-width="3.2" d="M8 5v14M16 5v14"/></svg></span>
+        <span data-play hidden><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8z"/></svg></span>
+      </button>
+    </div>
+  </div>
+  <div id="picker" hidden>
+    <div class="pick-top">
+      <button id="back" data-en="← Full box">← 返回整盒</button>
+      <span id="step"></span>
+      <button id="next" data-en="Next piece →">下一格 →</button>
+    </div>
+    <div id="taste" aria-live="polite"></div>
+    <h3 data-en="Choose a flavor for this spot">替這一格選口味</h3>
+    <div id="choices"></div>
+    <div class="pick-actions"><button id="reset" class="link" data-en="Classic mix">還原經典組合</button>
+    <button id="review" class="primary"><span data-en="Review box">核對禮盒</span><svg><use href="#arrow"/></svg></button></div>
+    <p id="edit" hidden></p>
+  </div>
+</section>
+<section id="passport">
+  <div class="pass-body">
+    <div class="pass-info">
+      <small>LE CLUB BONBON</small>
+      <h2 data-en="My passport">會員護照</h2>
+      <p data-en="One stamp per order confirmed at the counter, regardless of box count. Trade three stamps for a two-piece gift.">店端每核對完成一筆訂單，無論盒數都能集一章。集滿三章，可換一份雙入巧克力。</p>
+      <p class="note" id="trial" data-en="A concept store. No charges, shipping or real pickups.">此為概念專櫃，不實際收費、寄送或取貨。</p>
+      <button class="link" data-desk hidden data-en="Switch to store desk →">切換店端核對 →</button>
+    </div>
+    <div class="passport-card">
+      <div class="edge"><b>BONBON</b><span id="balance" aria-live="polite">✦ ✦ ✦</span></div>
+      <div id="stamps" aria-hidden="true"><i>01</i><i>02</i><i>03</i></div>
+      <p id="progress" class="js"></p>
+      <div class="pass-actions js"><button data-gifts class="primary" data-en="Preview gifts">預覽贈品</button>
+        <button class="link" data-orders data-en="My records">我的紀錄</button></div>
+    </div>
+  </div>
+</section>
+<section id="flavors">
+  <div>
+    <small>LA COLLECTION</small>
+    <h2 data-en="Six flavors">六款夾心</h2>
+    <p data-en="Each piece weighs about 12 g. Pick any six, including repeats. All made around milk, soy, nuts and wheat.">每顆約 12 g，可重複選配。全系列共用含牛奶、大豆、堅果與小麥的製作環境。</p>
+    <a href="#boutique" class="primary begin js" data-en="Build my box ↑">自選口味 ↑</a>
+  </div>
+  <div id="menu"></div>
+  <noscript>
+    <p data-en="Raspberry · Salt caramel · Pistachio · Hazelnut · Rose &amp; lychee · Espresso">覆盆子・海鹽焦糖・開心果・烤榛果・荔枝玫瑰・濃縮咖啡</p>
+    <p>啟用 JavaScript 即可選配、下載清單和試訂。<br>Enable JavaScript to customize, download your list and try a reservation.</p>
+  </noscript>
+</section>
+</main>
+<footer>
+  <a data-portfolio href="/" data-en="← All projects">← 全部作品</a>
+  <button class="js" data-orders data-en="My orders">我的訂單</button>
+  <button data-desk hidden data-en="Store desk">店端核對</button>
+  <a href="#top" data-en="Back to top ↑">回到頂端 ↑</a>
+</footer>
+<dialog id="panel" aria-labelledby="heading">
+  <div class="heading"><h2 id="heading"></h2><button aria-label="關閉" data-label="Close" id="close">×</button></div>
+  <div id="content"></div>
+  <p role="alert" id="error"></p>
+</dialog>
+</body>
+</html>
