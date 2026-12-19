@@ -58,8 +58,9 @@ for(const url of sitemap) {
   assert.equal(links.length,slug === 'sill' ? 2 : 1);
   for(const next of links) {
     if (next.hash) assert(html.includes('id="'+next.hash.slice(1)+'"') || next.hash === '#works',url);
-    next.hash='';
-    assert(sitemap.includes(next.href) && next.pathname.startsWith('/'+locale+'/'),url);
+    const destination = new URL(next);
+    destination.hash='';
+    assert(sitemap.includes(destination.href) && destination.pathname.startsWith('/'+locale+'/'),url);
   }
   if(slug==='sill'){
     const {quote}=await import(pathToFileURL(join(site,path,'plan.mjs')));
@@ -94,6 +95,32 @@ for(const url of sitemap) {
     for(const value of [300-224,(300-224)/2]) assert(note.includes(String(value)));
     assert(note.includes('300 − 96 − 45 − 84') && note.includes(String(300-96-45-84)) && note.includes(String(300-96-45-84-10)),url);
     assert(note.includes(locale==='en'?'224 cm wide, 96 cm deep and 76 cm tall':'寬 224、深 96、高 76 公分'),url);
+  }
+  if (slug==='keyform') {
+    const {catalog,defaults,total}=await import(pathToFileURL(join(site,path,'catalog.mjs')));
+    assert.deepEqual(defaults,{shell:'graphite',caps:'porcelain',stem:'linear',kit:'core'});
+    const enPage=locale==='en';
+    const amounts=['linear','tactile','silent'].map(stem=>total({...defaults,stem}));
+    const prices=[...note.matchAll(/NT\$ ([\d,]+)/g)].map(m=>Number(m[1].replaceAll(',','')));
+    assert.deepEqual(prices,[...amounts,amounts[2]-amounts[1]],url);
+    for(const k of ['shell','caps','kit']) {
+      assert(note.includes(catalog[k].options[defaults[k]][enPage?1:0]),url+' '+k);
+    }
+    for(const stem of ['linear','tactile','silent']) {
+      const opt=catalog.stem.options[stem];
+      assert(note.includes(opt[enPage?1:0]) && html.includes(opt[4]),url+' '+stem);
+      assert.equal(html.split('data-build="'+stem+'"').length,2,url+' '+stem);
+    }
+    const before=html.slice(0,html.indexOf('<aside id="gq-note"'));
+    for(const label of (enPage?['Download specs','Explode','Find your switch']:['下載配置','分解','選一種手感'])) {
+      assert(before.includes(label) && note.includes(label),url+' '+label);
+    }
+    assert(note.includes(enPage?'physical switch':'實體鍵盤'),url);
+    assert.equal(before.split('id="feel"').length,2,url);
+    assert(note.includes(enPage?'rename each file':'重新命名檔案'),url);
+    // The custom builder hides the feel section while this note remains visible.
+    assert(!note.includes('#feel'),url);
+    assert.deepEqual(links.map(a=>a.href),[origin+'/'+locale+'/#works'],url);
   }
   if (slug==='turbine') {
     const {estimate}=await import(pathToFileURL(join(site,path,'plan.mjs')));
