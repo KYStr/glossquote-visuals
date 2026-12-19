@@ -88,8 +88,11 @@ for(const url of sitemap) {
   if(slug==='forma'){
     assert(html.includes('224 × 96 × 76 cm'));
     assert(html.includes('84 × 84 × 36 cm'));
+    const furniture = await read(path+'furniture.mjs');
+    assert(furniture.includes('四周預留 45 cm 通道') && furniture.includes('Allow 45 cm around the table.'),url);
+    assert(note.includes(locale==='en'?'45 cm gap':'留 45 公分'),url);
     for(const value of [300-224,(300-224)/2]) assert(note.includes(String(value)));
-    assert(note.includes('300 − 96 − 40 − 84') && note.includes(String(300-96-40-84)) && note.includes(String(300-96-40-84-10)),url);
+    assert(note.includes('300 − 96 − 45 − 84') && note.includes(String(300-96-45-84)) && note.includes(String(300-96-45-84-10)),url);
     assert(note.includes(locale==='en'?'224 cm wide, 96 cm deep and 76 cm tall':'寬 224、深 96、高 76 公分'),url);
   }
   if (slug==='turbine') {

@@ -180,5 +180,5 @@ const sofaStyle = '<style>#gq-note h3{margin:1.5em 0 .4em;font:600 1.125rem/1.6 
 
 function sofaReference(en) {
   return `<h3>${en?'Will the sofa and coffee table fit together?':'量完沙發尺寸，前面還放得下圓几嗎？'}</h3>
-  <p>${en?'Suppose the room is 300 cm deep. Start with the sofa against the wall and allow a 40 cm gap before the 84 cm Tide table. That leaves 300 − 96 − 40 − 84 = 80 cm beyond the table. If the sofa sits 10 cm away from the wall, the remaining space drops to 70 cm. Mark the edges on the floor with tape and check the door swing.':'假設房間淨深 300 公分，沙發先靠牆，與直徑 84 公分的汐紋圓几之間暫留 40 公分。圓几另一側剩下 300 − 96 − 40 − 84 ＝ 80 公分。若沙發要離牆 10 公分，就只剩 70 公分。可以用紙膠帶在地上標出邊界，試走一次，再看看門能不能完全打開。'}</p>`;
+  <p>${en?'Suppose the room is 300 cm deep. Start with the sofa against the wall and leave the 45 cm gap specified for the 84 cm Tide table. That leaves 300 − 96 − 45 − 84 = 75 cm beyond the table. If the sofa sits 10 cm away from the wall, the remaining space drops to 65 cm. Mark the edges on the floor with tape and check the door swing.':'假設房間淨深 300 公分，沙發先靠牆，依汐紋圓几的說明，在沙發和這張直徑 84 公分的圓几之間留 45 公分。圓几另一側剩下 300 − 96 − 45 − 84 ＝ 75 公分。若沙發要離牆 10 公分，就只剩 65 公分。可以用紙膠帶在地上標出邊界，試走一次，再看看門能不能完全打開。'}</p>`;
 }
