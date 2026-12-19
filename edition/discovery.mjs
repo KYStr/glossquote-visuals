@@ -179,10 +179,9 @@ export function describeWork(html, locale, slug) {
 
 function switchReference(en) {
   const text = en
-    ? 'Switching from Tactile to Silent adds NT$ 200. Use “Download specs” for each build to compare the two files. The preview shows the parts and price. Try a physical switch to judge feel and sound.'
-    : '如果已選段落軸，改成靜音軸只多 NT$ 200。切換前後各按一次「下載配置」，就能對照兩份清單。畫面能比較構造和價格，實際手感和聲音還要試按實體鍵盤。';
-  const label = en ? 'Back to Find your switch' : '回到「選一種手感」';
-  return `<p>${escape(text)}</p>\n  <a href="#feel">${escape(label)} ↑</a>`;
+    ? '“Find your switch” lists the three options. Switching from Tactile to Silent adds NT$ 200. Use “Download specs” for each build and rename each file after its switch. Try a physical switch to judge feel and sound.'
+    : '「選一種手感」列出三款軸體。從段落軸改成靜音軸多 NT$ 200。切換前後各按一次「下載配置」，用軸體名稱重新命名檔案，方便對照。實際手感和聲音還要試按實體鍵盤。';
+  return `<p>${escape(text)}</p>`;
 }
 
 const sofaStyle = '<style>#gq-note h3{margin:1.5em 0 .4em;font:600 1.125rem/1.6 system-ui,sans-serif;color:inherit;letter-spacing:normal}</style>';

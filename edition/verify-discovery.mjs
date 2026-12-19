@@ -55,7 +55,7 @@ for(const url of sitemap) {
   assert(head.includes('property="og:description" content="'+desc+'"'),url);
   assert(!/<script|\bhidden\b|display:none/i.test(note),url);
   const links = [...note.matchAll(/<a href="([^"]+)"/g)].map(match => new URL(match[1],url));
-  assert.equal(links.length,slug === 'sill' || slug === 'keyform' ? 2 : 1);
+  assert.equal(links.length,slug === 'sill' ? 2 : 1);
   for(const next of links) {
     if (next.hash) assert(html.includes('id="'+next.hash.slice(1)+'"') || next.hash === '#works',url);
     const destination = new URL(next);
@@ -117,7 +117,10 @@ for(const url of sitemap) {
     }
     assert(note.includes(enPage?'physical switch':'實體鍵盤'),url);
     assert.equal(before.split('id="feel"').length,2,url);
-    assert.deepEqual(links.map(a=>a.href),[url+'#feel',origin+'/'+locale+'/#works'],url);
+    assert(note.includes(enPage?'rename each file':'重新命名檔案'),url);
+    // The custom builder hides the feel section while this note remains visible.
+    assert(!note.includes('#feel'),url);
+    assert.deepEqual(links.map(a=>a.href),[origin+'/'+locale+'/#works'],url);
   }
   if (slug==='turbine') {
     const {estimate}=await import(pathToFileURL(join(site,path,'plan.mjs')));
