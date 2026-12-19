@@ -70,11 +70,27 @@ for(const url of sitemap) {
       const ping=Number((area*0.3025).toFixed(5));
       assert(note.includes('>'+area+' m²</th><td>'+ping+' '),url);
     }
+    const tables=[...note.matchAll(/<table>(.*?)<\/table>/gs)];
+    assert.equal(tables.length,2,url);
+    for(const table of tables) {
+      assert(table[1].includes('<caption>'),url);
+      assert.equal((table[1].match(/scope="col"/g)||[]).length,2,url);
+    }
+    for(const ping of [1,5,10,15,20,25,30,36]) {
+      const area=(ping/0.3025).toFixed(2);
+      assert(tables[1][1].includes('>'+ping+(locale==='en'?' ping':' 坪')+'</th><td>'+area+' m²<'),url);
+    }
+    const depth=300, width=400, ping=depth*width/10000*0.3025;
+    assert(note.includes('300 × 400') && note.includes(ping.toFixed(2)) && note.includes((1/0.3025).toFixed(4)),url);
+    assert(ping<Number(html.match(/<input[^>]+id="area"[^>]+min="(\d+)"/)?.[1]),url);
     for(const value of (locale==='en'?['2,565,000','3,810,000','2,607,750','3,873,500']:['256 萬 5,000','381 萬','260 萬 7,750','387 萬 3,500'])) assert(note.includes(value),value);
   }
   if(slug==='forma'){
     assert(html.includes('224 × 96 × 76 cm'));
+    assert(html.includes('84 × 84 × 36 cm'));
     for(const value of [300-224,(300-224)/2]) assert(note.includes(String(value)));
+    assert(note.includes('300 − 96 − 40 − 84') && note.includes(String(300-96-40-84)) && note.includes(String(300-96-40-84-10)),url);
+    assert(note.includes(locale==='en'?'224 cm wide, 96 cm deep and 76 cm tall':'寬 224、深 96、高 76 公分'),url);
   }
   if (slug==='turbine') {
     const {estimate}=await import(pathToFileURL(join(site,path,'plan.mjs')));

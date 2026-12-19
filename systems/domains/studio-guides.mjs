@@ -38,32 +38,34 @@ export const guides = [
     slug: 'inventory-shortage', project: 'stockroom',
     zh: {
       title: '進銷存缺貨怎麼補？從銷貨單算出採購量',
-      description: '用 70 公斤咖啡豆訂單，實際算出缺貨數量。試著下採購單、收貨再出貨，分清現有量、保留量與在途量。',
-      intro: '先算可用庫存，再用訂單需求扣掉可用量。合庫的範例有 64 公斤曼特寧，客戶訂 70 公斤，這張單要補 6 公斤。採購單開出去後，這 6 公斤仍在途中，收到貨才算入庫。',
-      heading: '用同一張銷貨單核對四個數字',
+      description: '用一張 70 公斤的咖啡豆訂單試用進銷存系統。從下單、收貨到出貨，檢查在途量、可用量和安全庫存，算出該補 6 公斤還是 36 公斤。',
+      intro: '客戶要 70 公斤曼特寧，倉庫有 64 公斤可用。只想交這張單，還缺 6 公斤。交貨後想再留 30 公斤，就要採購 36 公斤。小公司挑進銷存系統時，可以拿同一張訂單試兩次，看看採購和倉管人員各自會看到什麼。',
+      heading: '用庫存管理系統追一張訂單，採購後為什麼還顯示缺貨？',
       steps: [
         ['找出可用量', '在新試用案例查印尼曼特寧（ID-008）。期初有 72 公斤，先前出貨 8 公斤，目前現有 64 公斤。沒有其他未出貨訂單保留這批貨，因此 64 公斤都可用。'],
         ['建立 70 公斤的銷貨單', '選一位範例客戶，加入同一批曼特寧。儲存後，64 公斤撥給這張單，可用量降到 0。貨還在倉庫裡，所以現有量仍是 64 公斤。'],
-        ['採購 6 公斤，再登記收貨', '開單後先看在途量，確認是 6 公斤。試著回銷貨單看缺口，等收貨入庫後再看一次。這時現有量是 70 公斤，全部保留給原單。'],
+        ['開一張 6 公斤的採購單', '先別按收貨。採購單上有 6 公斤在途，倉庫仍只有 64 公斤，銷貨單也仍缺 6 公斤。這兩處的 6 公斤指的是同一批待補的貨，再開一張就會多買。'],
+        ['收貨後回到原單', '在同一張採購單登記收貨，確認在途量回到 0。現有量升到 70 公斤，全部保留給原單，缺貨量變成 0。這時能交貨，但還沒有多的豆子能接下一張單。'],
         ['出貨並核對異動', '回到原銷貨單完成出貨，庫存會扣掉 70 公斤。查看這批貨的異動，應該看得到收貨加 6、出貨減 70，結餘為 0 公斤。']
       ],
       question: '補完缺口就達到安全庫存了嗎？',
-      answer: '還沒。這一批的安全庫存設為 30 公斤。補 6 公斤只夠交貨。若希望交貨後還留 30 公斤，且沒有其他訂單或在途採購，這次要採購 36 公斤。可先用上面的 6 公斤流程，再試算兩種目標的差別。',
+      answer: '還沒。這批豆子的安全庫存是 30 公斤。從相同的期初狀態再試一次，把採購量改成 70 ＋ 30 − 64 ＝ 36 公斤。收貨後現有 100 公斤，出貨 70 公斤就剩 30 公斤。若原先的 6 公斤已在途中，確定會如期到貨，還要另補的只有 30 公斤。兩種算法都假設沒有其他訂單。',
       action: '打開合庫試算缺貨量'
     },
     en: {
       title: 'How much stock should you reorder for a short sales order?',
-      description: 'Work through a 70 kg coffee order. Check reserved stock, place a purchase order, receive the goods and reconcile the stock ledger.',
-      intro: 'Subtract available stock from the quantity ordered. The Stockroom demo starts with 64 kg of Mandheling available. A customer orders 70 kg, so you need 6 kg to fill the order. A purchase order records incoming stock. Only a receipt puts the beans on the shelf.',
-      heading: 'Follow one order through the stock ledger',
+      description: 'Test an inventory system with a 70 kg coffee order. Track incoming and reserved quantities to decide whether to buy 6 kg or 36 kg.',
+      intro: 'A customer wants 70 kg of Mandheling. With 64 kg available, you need 6 kg to fill this order. To keep 30 kg on hand afterwards, you need 36 kg. Try both scenarios in Stockroom to see what the buyer and the warehouse team each need to check.',
+      heading: 'Why is the sales order still short after a purchase?',
       steps: [
         ['Check availability', 'Find Indonesia Mandheling (ID-008) in a fresh demo. An earlier shipment used 8 kg from the opening balance of 72 kg. No other open orders have reserved this batch, leaving 64 kg available.'],
         ['Enter a 70 kg sale', 'Choose a sample customer and add 70 kg of that batch. Saving the order reserves all 64 kg. Available stock falls to zero, but the physical balance stays at 64 kg.'],
-        ['Order and receive 6 kg', 'Check that incoming stock shows 6 kg. Look at the shortage before and after recording receipt. Once the beans arrive, you have 70 kg on hand, all reserved for the original sale.'],
+        ['Order 6 kg', 'Pause before recording the receipt. The purchase shows 6 kg incoming. The warehouse still has 64 kg, and the sales order still shows a 6 kg shortage. One delivery will cover that gap. Ordering another 6 kg would double the purchase.'],
+        ['Receive the delivery', 'Record receipt against that purchase. Incoming stock drops to zero. All 70 kg on hand are reserved for the sale. The shortage is gone, but no beans are available for a new order.'],
         ['Ship the order', 'Return to the sale and dispatch it. The ledger for this batch should show a receipt of 6 kg and a shipment of 70 kg, leaving zero on hand.']
       ],
       question: 'Does filling the order also replenish safety stock?',
-      answer: 'This batch has a safety stock target of 30 kg. Buying 6 kg only covers the sale. To keep 30 kg after dispatch, buy 36 kg in total, assuming no other orders or incoming deliveries.',
+      answer: 'This batch has a safety stock target of 30 kg. Start again with the same balances. Buy 70 + 30 − 64 = 36 kg. After receipt you have 100 kg. Shipping 70 kg leaves 30 kg on hand. If the original 6 kg are already on the way and will arrive in time, order just 30 kg more. Both examples assume there are no other orders.',
       action: 'Try the order in Stockroom'
     }
   },
