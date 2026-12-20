@@ -101,6 +101,25 @@ test('trial apps, teams, APIs, alternate URLs, previews and errors retain noinde
   for (const path of pages) assert.equal((await preview(path)).headers['x-robots-tag'],'noindex, nofollow');
 });
 
+function readCheck(body,project,suffix,count) {
+  const article = body.split('<article class="frame workflow">')[1].split('</article>')[0];
+  const target = 'href="/'+project+'/'+suffix+'"';
+  assert.equal(article.split(target).length,3);
+  assert.ok(article.indexOf(target) < article.indexOf('<table>'));
+  assert.ok(article.indexOf('</table>') < article.indexOf('<ol>'));
+  assert.ok(article.lastIndexOf(target) > article.indexOf('</ol>'));
+  assert.ok(article.includes(suffix ? 'Use fictional data only.' : '個人試用免註冊，請只填虛構資料。'));
+  assert.match(article,/<caption>[^<]+<\/caption>/);
+  assert.equal((article.match(/<th scope="col">/g)||[]).length,count);
+  const rows = [...article.matchAll(/<tr><th scope="row">[^<]+<\/th>(.*?)<\/tr>/g)];
+  assert.equal(rows.length,4);
+  return rows.map(([,cells]) => {
+    const values = [...cells.matchAll(/<td>([^<]+)<\/td>/g)].map(([,value])=>value);
+    assert.equal(values.length,count-1);
+    return values;
+  });
+}
+
 test('stock example still matches the initial ledger', () => {
   const beans = seed().lots.find(lot => lot.id === 'ID-008');
   assert.equal(beans.available,64);
@@ -113,6 +132,7 @@ test('the inventory guide reconciles purchases, receipts and sales without count
   const get = await setup(t);
   const due = new Date(Date.now()+32*3600_000).toISOString().slice(0,10);
   const lot = 'ID-008';
+  const checkpoints = [];
   for (const amounts of [[6],[36],[6,30]]) {
     let state = inventory(seed(),'sale',{customer:'範例店',due,items:[{lot,qty:70}]});
     const sale = state.sales.at(-1).id;
@@ -120,7 +140,13 @@ test('the inventory guide reconciles purchases, receipts and sales without count
       const {onHand,reserved,available,incoming,short} = state.lots.find(row=>row.id===lot);
       return [onHand,reserved,available,incoming,short];
     };
+    const record = () => {
+      if (amounts.length!==1 || amounts[0]!==6) return;
+      const [onHand,,,incoming,short] = balance();
+      checkpoints.push([onHand,incoming,short].map(String));
+    };
     assert.deepEqual(balance(),[64,64,0,0,6]);
+    record();
     const purchases = [];
     let total = 0;
     for (const qty of amounts) {
@@ -128,16 +154,20 @@ test('the inventory guide reconciles purchases, receipts and sales without count
       purchases.push(state.purchases.at(-1).id);
       total += qty;
       assert.deepEqual(balance(),[64,64,0,total,6]);
+      record();
       assert.throws(()=>inventory(state,'ship',{id:sale}),/Receive the missing stock/);
     }
     for (const id of purchases) state = inventory(state,'receive',{id});
     const extra = total - 6;
     assert.deepEqual(balance(),[70+extra,70,extra,0,0]);
+    record();
     state = inventory(state,'ship',{id:sale});
     assert.deepEqual(balance(),[extra,0,extra,0,0]);
+    record();
   }
   for (const suffix of ['', '?lang=en']) {
     const {body} = await get('/guides/inventory-shortage/'+suffix);
+    assert.deepEqual(readCheck(body,'stockroom',suffix,4),checkpoints);
     const visible = body.split('</head>')[1];
     assert.ok(visible.includes('href="/stockroom/'+suffix+'"'));
     assert.ok(visible.includes(suffix ? '70 + 30 − 64 = 36 kg' : '70 ＋ 30 − 64 ＝ 36 公斤'));
@@ -168,8 +198,16 @@ test('restaurant guide totals and change follow an actual two-ticket trial', asy
   apply(state,'checkout',bill);
   const {total,change} = state.receipts[0];
   assert.deepEqual([total,change],[345,155]);
+  const dish = state.menu.find(row=>row.id==='karaage');
+  const extra = dish.flavors.find(row=>row.key==='mayo').extra;
   for (const suffix of ['', '?lang=en']) {
     const {body} = await get('/guides/restaurant-pos/'+suffix);
+    const rows = readCheck(body,'ember',suffix,3);
+    assert.deepEqual(rows.map(row=>row[1]),[tickets[0].total,tickets[1].total,total,change].map(String));
+    const plus = suffix ? ' + ' : ' ＋ ';
+    assert.equal(rows[1][0],dish.price+plus+extra);
+    assert.equal(rows[2][0],tickets[0].total+plus+tickets[1].total);
+    assert.equal(rows[3][0],bill.tendered+' − '+total);
     assert.ok(body.includes('href="/ember/'+suffix+'"'));
     for (const number of [total,change]) assert.ok(body.split('</head>')[1].includes(String(number)));
     assert.match(body,/\/shots\/ember(-en)?\.webp/);
