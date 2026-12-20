@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>山線 RIDGE｜立體山徑與嚮導行程預約</title>
+<meta name="description" content="轉動立體地圖，從杉谷、雲脊、丹峰挑一座營地。探索海拔剖面與嚮導行程，查詢出發日、餘位與裝備費用。虛構山區示範。">
+<meta name="theme-color" content="#10261f">
+<link rel="canonical" href="https://visuals.glossquote.com/zh-hant/works/ridge/">
+<link rel="alternate" hreflang="zh-Hant" href="https://visuals.glossquote.com/zh-hant/works/ridge/">
+<link rel="alternate" hreflang="en" href="https://visuals.glossquote.com/en/works/ridge/">
+<link rel="alternate" hreflang="x-default" href="https://visuals.glossquote.com/zh-hant/works/ridge/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="山線 RIDGE｜立體山徑與嚮導行程預約">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:description" content="從杉谷到丹峰，沿著橙色山徑挑選你的嚮導行程。虛構山區示範。">
+<meta property="og:url" content="https://visuals.glossquote.com/zh-hant/works/ridge/">
+<meta property="og:image" content="https://visuals.glossquote.com/zh-hant/works/ridge/cover.webp">
+<meta property="og:image:alt" content="雲海上的金色山脊與橙色登山軌跡">
+<link rel="icon" href="./ridge.svg">
+<link rel="preload" as="font" href="./liquid-geist.ttf" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="./ridge.css">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body id="top">
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-8-8 8 8-8 8"/></symbol>
+  <symbol id="calendar" viewBox="0 0 24 24"><path d="M3 5h18v16H3zM8 3v4m8-4v4M3 10h18m-13 5h3"/></symbol>
+  <symbol id="trail" viewBox="0 0 24 24"><path d="M6 5h10a3.5 3.5 0 0 1 0 7H8a3.5 3.5 0 0 0 0 7h10"/><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="19" r="2.5"/></symbol>
+  <symbol id="mount" viewBox="0 0 24 24"><path d="M1 20 11 3l10 17zm7-12 3 3 3-3"/></symbol>
+  <symbol id="tent" viewBox="0 0 24 24"><path d="m10 3 12 17H2L14 3M8 20l4-6 4 6"/></symbol>
+  <symbol id="morning" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+  <symbol id="evening" viewBox="0 0 24 24"><path d="M3 17h18M7 21h10M12 3v3M2 8l2 2m16 0 2-2M6 17a6 6 0 0 1 12 0"/></symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5"/></symbol>
+</svg>
+<main>
+  <section id="stage">
+    <picture id="still">
+      <source media="(max-aspect-ratio:3/5)" srcset="./tall.webp">
+      <source media="(max-aspect-ratio:1079/1000)" srcset="./tablet.webp">
+      <img src="./cover.webp" width="1550" height="1000" alt="薄霧中沿著山脊攀升的橙色山徑" data-alt="Orange trail on a sunlit ridge above a sea of clouds" fetchpriority="high">
+    </picture>
+    <canvas data-art="ridge" data-self-rendered data-status="idle" aria-hidden="true"></canvas>
+    <header>
+      <a class="brand" href="#top"><img src="./ridge.svg" width="44" height="31" alt=""><strong>RIDGE</strong><span data-en="Mountain Guides">山線嚮導</span></a>
+      <nav>
+        <a href="#trips" class="navTrips" data-en="Routes">行程介紹</a>
+        <button type="button" class="js" data-guide hidden data-en="Guide desk">嚮導後台</button>
+        <button type="button" class="js" data-mine><svg><use href="#calendar"/></svg><span data-en="My trips">我的預約</span><b id="count" hidden></b></button>
+        <a data-language lang="en" href="?lang=en">EN</a>
+      </nav>
+    </header>
+    <div id="map" class="js">
+      <div id="orbit" role="group" tabindex="0"></div>
+      <div id="camps"></div>
+    </div>
+    <div class="intro">
+      <div aria-live="polite" aria-atomic="true">
+        <div class="kicker"><span class="ruler" aria-hidden="true"><i></i><i></i><i></i></span><span id="leadGrade" data-en="Moderate">中階</span><span class="cross">/</span><span data-en="Guided trek">嚮導健行</span></div>
+        <h1 data-en="Cloud Spine">雲脊縱走</h1>
+        <div class="spec"><span><svg><use href="#trail"/></svg><span id="leadLength">11.5 km</span></span>
+          <span><svg><use href="#mount"/></svg><span id="leadHeight">2,491 m</span></span>
+          <span><svg><use href="#calendar"/></svg><span id="leadDays" data-en="2 days">兩天一夜</span></span>
+        </div>
+      </div>
+      <div class="ctaRow">
+        <a class="cta" id="start" href="#book"><span data-en="Book a trek">選日期預約</span><svg><use href="#arrow"/></svg></a>
+        <div class="price"><strong id="leadPrice">NT$4,680</strong> <span data-en="/ person">／人</span></div>
+      </div>
+      <a class="detailLink" href="#trips"><span data-en="Route &amp; elevation">路線與海拔剖面</span><span class="compact" data-en="Details">詳情</span><svg><use href="#arrow"/></svg></a>
+    </div>
+    <div class="rail js">
+      <div class="pager"><button id="prev"><svg><use href="#arrow"/></svg></button><span><b id="current">02</b> / 03</span><button id="next"><svg><use href="#arrow"/></svg></button></div>
+      <div class="legend"><span data-en="Trail">山徑</span><span data-en="50 m contours">等高線 50 m</span></div>
+      <span id="hint"></span>
+      <div class="tools">
+        <button id="light"><svg><use href="#morning"/></svg><span data-en="Dawn">清晨</span></button>
+        <button id="out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <button id="in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+        <button id="home"><svg><use href="#reset"/></svg></button>
+        <button data-motion><span data-pause><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14"/></svg></span><span data-play hidden><svg viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z"/></svg></span></button>
+      </div>
+    </div>
+  </section>
+  <section id="trips" class="wrap">
+    <div class="sectionTop"><h2 data-en="Choose your camp">選擇營地</h2><p data-en="Fictional mountains · Demo only, never use for navigation.">虛構山區示範，請勿用於實際導航。</p></div>
+    <div id="routes" class="js"></div>
+    <div id="routeDetail" class="js">
+      <article>
+        <div class="kicker" id="level"></div>
+        <h3 id="title"></h3>
+        <p id="story"></p>
+        <dl id="facts"></dl>
+      </article>
+      <div class="profile">
+        <div class="line"><h4 data-en="Elevation profile">海拔剖面</h4><output for="scrub" id="reading"></output></div>
+        <div class="plot">
+          <svg viewBox="0 0 600 180" preserveAspectRatio="none" aria-hidden="true">
+            <defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="#fd6d26" stop-opacity=".6"/><stop offset="1" stop-color="#ff8238" stop-opacity=".06"/></linearGradient></defs>
+            <path id="area" fill="url(#fill)"/><path id="elevation" vector-effect="non-scaling-stroke" fill="none" stroke="#aa4109" stroke-width="2"/>
+          </svg>
+          <div id="needle"></div>
+          <input type="range" id="scrub" min="0" max="1000" value="1000">
+        </div>
+        <div class="axis"><span>0 km</span><span id="kilometres"></span></div>
+        <div class="line"><span id="gain"></span><span data-en="Slide to inspect">滑動查海拔</span></div>
+      </div>
+    </div>
+    <noscript>
+      <h3>杉谷漫步 · Cedar Vale</h3><p>入門半日／Easy half day · 4.7 km · 1,785 m · NT$1,680</p>
+      <h3>雲脊縱走 · Cloud Spine</h3><p>中階兩天／Moderate, 2 days · 11.5 km · 2,491 m · NT$4,680</p>
+      <h3>丹峰登頂 · Amber Peak</h3><p>進階三天／Hard, 3 days · 18.1 km · 3,333 m · NT$7,980</p>
+    </noscript>
+  </section>
+  <section id="book">
+    <div class="wrap reservation">
+      <div class="overview">
+        <div class="kicker"><img src="./ridge.svg" alt="" width="33" height="25"><span data-en="Trip reservation">行程預約</span></div>
+        <h2 id="bookTitle" data-en="Cloud Spine">雲脊縱走</h2>
+        <p id="itinerary" class="js"></p>
+        <p class="notice" data-en="Fictional trips. No payment or real reservation. Use an alias.">行程僅供試訂，不扣款、不實際成行。請使用假名。</p>
+        <a class="changeRoute" href="#trips"><span data-en="Change trip">更換行程</span><svg><use href="#arrow"/></svg></a>
+        <noscript>請開啟 JavaScript 來查詢餘位、下載行前卡及試訂。<br>Enable JavaScript to check availability, download a trip card or try a booking.</noscript>
+      </div>
+      <form id="booking" class="js">
+        <div id="editing" hidden><strong></strong><button id="discard" type="button" data-en="Discard edits">放棄修改</button></div>
+        <fieldset><legend data-en="Departure">出發日期</legend><div id="dates"></div></fieldset>
+        <div class="line size">
+          <label for="party" data-en="Group size">人數</label>
+          <div class="stepper"><button id="less" type="button">−</button><output id="party">1</output><button id="more" type="button">+</button></div>
+          <span id="left" aria-live="polite"></span>
+        </div>
+        <fieldset><legend data-en="Gear per person · whole trip">每人裝備租借・全程</legend><div id="gear"></div></fieldset>
+        <label class="alias"><span data-en="Group alias">領隊假名</span><input id="alias" maxlength="20" autocomplete="off" spellcheck="false"></label>
+        <div id="sum" class="line"><div><strong data-en="Total">費用合計</strong><small id="formula"></small></div><strong id="amount" aria-live="polite"></strong></div>
+        <p role="alert" id="problem"></p>
+        <div class="actions"><button id="review" class="cta" disabled><span data-en="Review booking">核對預約</span><svg><use href="#arrow"/></svg></button>
+        <button type="button" id="card"><svg><use href="#download"/></svg><span data-en="Trip card">下載行前卡</span></button></div>
+      </form>
+    </div>
+  </section>
+</main>
+<footer class="wrap">
+  <a data-portfolio href="/" data-en="← Visuals">← 全部視覺作品</a>
+  <button class="js" data-mine data-en="My trips">我的預約</button>
+  <button class="js" data-guide hidden data-en="Guide desk">嚮導後台</button>
+  <a href="#top" data-en="Map ↑">回到地圖 ↑</a>
+</footer>
+<dialog id="panel" aria-labelledby="panelTitle">
+  <div class="panelHead"><h2 id="panelTitle"></h2><button type="button" id="close">×</button></div>
+  <div id="content"></div>
+  <div id="alert" role="alert"></div>
+</dialog>
+</body>
+</html>

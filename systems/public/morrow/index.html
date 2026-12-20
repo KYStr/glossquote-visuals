@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>暮枝 MORROW ｜ 台北深夜花藝工作室</title>
+  <meta name="description" content="暮枝為你手綁三款季節花束，附上寫給對方的花卡。預選尺寸與取件日期，在台北花房取花至夜間十一點。">
+  <meta name="theme-color" content="#210909">
+  <link rel="icon" href="./sprig.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://demo.glossquote.com/morrow/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://demo.glossquote.com/morrow/">
+  <link rel="alternate" hreflang="en" href="https://demo.glossquote.com/morrow/?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://demo.glossquote.com/morrow/">
+  <meta property="og:title" content="暮枝 MORROW ｜ 台北深夜花藝工作室">
+  <meta property="og:description" content="訂製季節花束，寫一張花卡。台北花房開到夜間十一點。">
+  <meta property="og:image" content="https://demo.glossquote.com/morrow/hero.webp">
+  <meta property="og:image:width" content="1586">
+  <meta property="og:image:height" content="992">
+  <meta property="og:image:alt" content="深紅夜色裡的奶油芍藥與酒紅玫瑰">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://demo.glossquote.com/morrow/">
+  <link rel="preload" as="image" href="./hero.webp" fetchpriority="high">
+  <link rel="preload" as="font" href="./serif.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./morrow.css">
+  <script type="module" src="./shop.mjs"></script>
+</head>
+<body>
+  <svg aria-hidden="true" width="0" height="0" class="symbols">
+    <defs>
+      <symbol id="arrow" viewBox="0 0 36 16"><path d="M0 8H35M27 1C28 4 31 7 35 8C31 9 28 12 27 15"/></symbol>
+      <symbol id="bag" viewBox="0 0 24 24"><path d="M4.5 7.5H19.5L21 21.5H3ZM8.5 10V6C8.5 1 15.5 1 15.5 6V10"/></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="M4 4L20 20M20 4L4 20"/></symbol>
+    </defs>
+  </svg>
+  <main>
+    <section class="cover" id="home" aria-labelledby="title">
+      <div class="still">
+        <img src="./hero.webp" width="1586" height="992" fetchpriority="high" alt="銀色花器上盛開的奶油芍藥、酒紅玫瑰與垂穗莧" data-alt="Ivory peonies, wine-red roses and trailing amaranth in a silver footed bowl">
+        <canvas data-art="morrow" aria-hidden="true"></canvas>
+      </div>
+      <header>
+        <a class="signature" href="#home"><img src="./sprig.svg" alt="" width="42" height="46"><span>暮枝</span></a>
+        <nav id="links">
+          <a href="#collection" data-en="Bouquets">季節花束</a>
+          <a href="#compose" data-en="Bespoke order">訂製花禮</a>
+          <a href="#pickup" data-en="Pickup guide">取件須知</a>
+          <a href="/" class="portfolio"><svg class="back" aria-hidden="true"><use href="#arrow"/></svg><span data-en="Portfolio">作品集</span></a>
+        </nav>
+        <div class="utilities">
+          <a id="language" href="?lang=en" lang="en" aria-label="English">EN</a>
+          <button type="button" id="mine" aria-haspopup="dialog" hidden>
+            <svg aria-hidden="true"><use href="#bag"/></svg><span data-en="My orders">我的花禮</span><b hidden></b>
+          </button>
+          <button type="button" class="menu" aria-expanded="false" aria-controls="links" aria-label="選單" hidden><i></i><i></i></button>
+        </div>
+      </header>
+      <div class="intro">
+        <p class="eyebrow"><i></i>FLORAL ATELIER<span>TAIPEI</span></p>
+        <h1 id="title"><img src="./wordmark.svg" width="642" height="123" alt="MORROW"><span data-en="Flowers for after dark">暮枝・深夜花藝工作室</span></h1>
+        <a class="cta" href="#compose"><span data-en="Design a bouquet">訂製花束</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+      <div class="cover-foot">
+        <a href="#collection" class="discover"><svg aria-hidden="true"><use href="#arrow"/></svg><span data-en="Browse bouquets">探索花束</span></a>
+        <div class="hours">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19.7 15A9 9 0 0 1 9 3.9A8.7 8.7 0 1 0 19.7 15Z"/><path d="M16 2V9M12.5 5.5H19.5M20 8V12M18 10H22"/></svg>
+          <span data-en="Studio pickup">花房取件</span> 16:00 — 23:00
+        </div>
+        <button type="button" data-motion hidden aria-label="暫停光影">
+          <span data-pause><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5V19M15 5V19"/></svg></span>
+          <span data-play hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5L18 12L8 19Z"/></svg></span>
+        </button>
+      </div>
+    </section>
+    <section id="collection" class="section" aria-labelledby="collection-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow"><i></i>THE COLLECTION</p>
+          <h2 id="collection-title" data-en="Seasonal bouquets">季節花束</h2>
+        </div>
+        <p data-en="Hand-tied to order. We follow the market each morning, keeping your chosen palette as the flowers change.">每一束都在取件當日手綁。依花市當天的花況調整品種，保留你選的色調與姿態。</p>
+      </div>
+      <div class="gallery">
+        <a href="#compose" data-flower="velvet">
+          <figure>
+            <div class="plate"><img loading="lazy" decoding="async" width="1122" height="1402" src="./velvet.webp" alt="夜絨的深紅玫瑰從象牙色芍藥間探出" data-alt="Nocturne, red garden roses between ivory peonies"></div>
+            <figcaption><span class="num">01</span><h3><span>夜絨</span> <em>Nocturne</em></h3><svg aria-hidden="true"><use href="#arrow"/></svg></figcaption>
+          </figure>
+          <p data-en="Garden rose, peony, trailing amaranth">庭園玫瑰、芍藥、垂穗莧</p>
+          <span class="price" data-en="From NT$2,680">NT$ 2,680 起</span>
+        </a>
+        <a href="#compose" data-flower="moon">
+          <figure>
+            <div class="plate"><img loading="lazy" decoding="async" width="1122" height="1402" src="./moon.webp" alt="月白以蝴蝶蘭與綠色繡球莢蒾搭配象牙緞帶" data-alt="Moonveil, white orchids and green viburnum with ivory ribbon"></div>
+            <figcaption><span class="num">02</span><h3><span>月白</span> <em>Moonveil</em></h3><svg aria-hidden="true"><use href="#arrow"/></svg></figcaption>
+          </figure>
+          <p data-en="Moth orchid, lisianthus, snowball viburnum">蝴蝶蘭、洋桔梗、木繡球</p>
+          <span class="price" data-en="From NT$2,380">NT$ 2,380 起</span>
+        </a>
+        <a href="#compose" data-flower="blush">
+          <figure>
+            <div class="plate"><img loading="lazy" decoding="async" width="1122" height="1402" src="./blush.webp" alt="薄暮的杏色花毛茛搭配粉色香豌豆" data-alt="Afterglow, apricot ranunculus and pink sweet peas"></div>
+            <figcaption><span class="num">03</span><h3><span>薄暮</span> <em>Afterglow</em></h3><svg aria-hidden="true"><use href="#arrow"/></svg></figcaption>
+          </figure>
+          <p data-en="Ranunculus, sweet pea, smoke bush">花毛茛、香豌豆、煙霧樹</p>
+          <span class="price" data-en="From NT$2,180">NT$ 2,180 起</span>
+        </a>
+      </div>
+    </section>
+    <section id="compose" class="section" aria-labelledby="custom-title">
+      <p class="eyebrow"><i></i>MADE FOR YOU</p>
+      <h2 id="custom-title" data-en="Your bouquet">訂製花禮</h2>
+      <noscript>
+        <p>請啟用 JavaScript，選擇花束、尺寸與取件日，留下花卡文字和取件別名。花房接單前可修改或取消。</p>
+        <p lang="en">Enable JavaScript to choose a bouquet, size and pickup date, add a card and reserve under an alias. You can edit or cancel until the studio accepts your order.</p>
+      </noscript>
+      <div class="staff-note" hidden><button class="cta" type="button" data-studio data-en="Open the studio">前往花房接單</button></div>
+      <form id="order" hidden autocomplete="off">
+        <div class="selection">
+          <fieldset><legend data-en="Bouquet">花束</legend><div class="choices" id="flowers"></div></fieldset>
+          <fieldset><legend data-en="Size · approximate width">尺寸・約略花面寬度</legend><div class="choices" id="sizes"></div></fieldset>
+          <div class="pair">
+            <label><span data-en="Pickup date">取件日</span><input type="date" name="day" id="day" required></label>
+            <label><span data-en="Pickup alias">取件別名</span><input name="alias" id="alias" type="text" maxlength="20" required pattern=".*\S.*" placeholder="請用假名" data-ph="Use a nickname"></label>
+          </div>
+          <p class="hint" data-en="Choose one of the next 30 days. Taipei studio pickup only, 16:00–23:00.">可預約明天起 30 日內，限台北花房 16:00 至 23:00 店取。</p>
+        </div>
+        <div class="stationery">
+          <label for="message"><span data-en="Handwritten card · optional">手寫花卡・選填</span><small id="length">0 / 80</small></label>
+          <textarea name="message" id="message" rows="3" maxlength="80" placeholder="有什麼話想隨花送出？" data-ph="What would you like to say?" aria-describedby="card-help"></textarea>
+          <p id="card-help" class="hint" data-en="Up to five lines. Include your signature here if you wish. Your pickup alias stays off the card.">最多五行，可自行署名。取件別名不會印在卡上。</p>
+          <figure class="paper">
+            <img id="proof" alt="花卡預覽" width="1500" height="940">
+            <figcaption><span data-en="Card preview">花卡預覽</span><button type="button" id="save" class="line" data-en="Download card">下載花卡</button></figcaption>
+          </figure>
+        </div>
+        <div class="summary">
+          <div><span data-en="Bouquet and card">花束與花卡合計</span><output id="amount" aria-live="polite"></output></div>
+          <div class="actions">
+            <button type="button" id="discard" class="line" data-en="Stop editing" hidden>放棄修改</button>
+            <button type="submit" class="cta" id="submit"><span data-en="Place order">確認留單</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          </div>
+          <p class="hint" data-en="Demo only. Use fictional details. No payment or real flowers will be arranged.">此為試用，請使用虛構資料。留單不會扣款或安排實際取件。</p>
+          <p role="alert" id="problem"></p>
+        </div>
+      </form>
+    </section>
+    <section id="pickup" class="section" aria-labelledby="pickup-title">
+      <div>
+        <p class="eyebrow"><i></i>STUDIO PICKUP</p>
+        <h2 id="pickup-title" data-en="At the studio">取件須知</h2>
+        <p class="time">16:00 <i>—</i> 23:00</p>
+        <p data-en="Taipei · Da’an studio · Pickup only">台北・大安花房｜僅供店取</p>
+      </div>
+      <dl>
+        <dt data-en="Before we start">更改與取消</dt>
+        <dd data-en="Go to My orders to make changes or cancel before the studio accepts your request.">花房接單前，可至「我的花禮」更改花束、花卡、日期或取消留單。</dd>
+        <dt data-en="When to come">到店取花</dt>
+        <dd data-en="Check My orders on your chosen day. Once marked ready, show your pickup code and alias at the studio.">取件日請先查看「我的花禮」。顯示待取件後，憑取件編號與別名到花房領取。</dd>
+        <dt data-en="Taking flowers home">花束照護</dt>
+        <dd data-en="Unwrap, trim the stems on a slant and place in fresh water. Change the water daily and keep away from direct sun.">回家後拆開包裝，斜剪花腳再放進清水。每天換水，避開日曬與冷氣出風口。</dd>
+      </dl>
+    </section>
+  </main>
+  <footer class="colophon">
+    <a class="signature" href="#home"><img src="./sprig.svg" alt="" width="36" height="39"><span>暮枝</span> MORROW</a>
+    <button type="button" data-studio hidden data-en="Florist workspace">花房工作台</button>
+    <a href="#home" data-en="Back to top">回頁首</a>
+  </footer>
+  <dialog id="records" aria-labelledby="book-title">
+    <div class="book-head">
+      <h2 id="book-title"></h2>
+      <button type="button" class="close" autofocus aria-label="關閉"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+    <p id="status" role="status"></p>
+    <div id="receipts"></div>
+    <button type="button" class="line" id="refresh" data-en="Refresh orders">更新進度</button>
+  </dialog>
+  <dialog id="question" aria-labelledby="cancel-title">
+    <h3 id="cancel-title" data-en="Cancel this order?">要取消這份花禮嗎？</h3>
+    <p></p>
+    <div class="actions"><button class="line" type="button" id="keep" autofocus data-en="Keep order">保留花禮</button>
+    <button type="button" class="cta" id="confirm" data-en="Cancel order">確認取消</button></div>
+  </dialog>
+</body>
+</html>

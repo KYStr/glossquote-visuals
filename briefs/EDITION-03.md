@@ -1,0 +1,5 @@
+# Visuals 第三輯｜聲音、舞台與精密光學
+
+2026-12-15。沿用 briefs/EDITION-02.md 的整合方式、原生 WebGPU 動態控制、客戶與角色資料規範及 docs/M04-ACCEPTANCE.md 14 條。新作與 SILL 由各自可見製作對話負責，gpt-6.3-astra / ultra。使用者已允許獨立本機 Chrome headless 背景驗收、內建 imagegen 產原創素材。採用既有的獨立商業品牌結構，無付費、無第三方請求、不要麥克風。每人只寫 systems/public/<slug>/、systems/domains/<slug>.mjs、systems/tests/<slug>.test.mjs 及 .runs/stage/<slug>/，SILL 僅改既有作品及自己的 QA。勿碰共享檔、Git、憑證、部署、桌面或另開對話。共享 API、導覽、註冊、網站首頁、團隊紀錄與正式部署由主責處理。主責目前正加入 slug。製作與核對請直接在 D:\codex\GlossQuote-Workspace\2026-11-12\glossquote-visuals。
+
+優先把首屏主體實作並實看，擴充能真正操作的商業內容。每件新作包含獨特品牌、即時主體動畫、手動互動、選擇及價格、真後端新增修改取消、下載憑證及工作室端處理。匿名與團隊 owner staff guest，後端驗證、僅本人可操作本人單，沿用 ../client.mjs。獨立的桌機與手機設計，首屏 CTA 完整。雙語資料、對比、44px 可觸、320-1440、鍵盤、減少動態、離屏、裝置遺失、無JS。canvas[data-art="<slug>"][data-self-rendered]、button[data-motion] 及 data-pause/play/status 依前輯。使用自然頁面捲動，不劫持滾輪。避免捲動才有內容或沒 GPU 就不能繼續。原創素材與授權記錄於 credits.txt，不得將參考素材或影片貼上去，無需加強制的技術展示文案。另提供該作品 cover.webp (橫式約 1.55:1 純主體，不含網頁介面，給主責作品索引，與實際作品一致)。若需要圖像請用內建 OpenAI imagegen。請留 .runs/stage/<slug>/flow.mjs，跑隔離 Chrome 實測操作與快速切換、手機、動態及商業閉環。完整跨引擎與效能主責測。完成後交代測試結果、action payload 和畫面操作方式。

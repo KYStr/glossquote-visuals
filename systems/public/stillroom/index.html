@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>銀幕 STILLROOM｜港城實驗影展與短片檔案館</title>
+<meta name="theme-color" content="#090909">
+<meta name="description" content="沿著膠卷看末班電車、港口夜雨與天光之前。挑選短片、查詢放映時間並下載觀影行程卡。">
+<link rel="canonical" href="https://visuals.glossquote.com/zh-hant/works/stillroom/">
+<link rel="alternate" hreflang="zh-Hant" href="https://visuals.glossquote.com/zh-hant/works/stillroom/">
+<link rel="alternate" hreflang="en" href="https://visuals.glossquote.com/en/works/stillroom/">
+<link rel="alternate" hreflang="x-default" href="https://visuals.glossquote.com/zh-hant/works/stillroom/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="銀幕 STILLROOM｜港城實驗影展與短片檔案館">
+<meta property="og:description" content="沿著膠卷看末班電車、港口夜雨與天光之前。挑選短片、查詢放映時間並下載觀影行程卡。">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://visuals.glossquote.com/zh-hant/works/stillroom/">
+<meta property="og:image" content="https://visuals.glossquote.com/zh-hant/works/stillroom/cover.webp">
+<meta property="og:image:alt" content="雨夜末班電車上的紅衣乘客">
+<link rel="icon" href="./mark.svg">
+<link rel="preload" href="./night-barlow-condensed-extrabold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="./screen.css">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body id="top">
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="ticket" viewBox="0 0 24 24"><path d="M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4ZM14 5v3m0 2.5v3m0 2.5v3"/></symbol>
+ <symbol id="book" viewBox="0 0 24 24"><path d="M5 3h14v18l-7-5-7 5z"/></symbol>
+ <symbol id="list" viewBox="0 0 24 24"><path d="M2 5h3m3 0h14M2 12h3m3 0h14M2 19h3m3 0h14"/></symbol>
+ <symbol id="go" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+ <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5"/></symbol>
+ <symbol id="shrink" viewBox="0 0 24 24"><path d="M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 3v18l16-9z"/></symbol>
+ <symbol id="next" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M4 5v14l12-7zM17 5h2.5v14H17z"/></symbol>
+</svg>
+<main>
+ <div class="projection">
+  <header>
+   <a class="brand" href="#top"><img width="39" height="30" src="./mark.svg" alt="">STILLROOM</a>
+   <div class="festival"><b data-en="Harbour Film Festival">銀幕・港城實驗影展</b><span>16—18 APR 2027</span></div>
+   <nav>
+    <button class="js" data-index><svg><use href="#list"/></svg><span data-en="Film index">影片索引</span></button>
+    <a href="#times" data-en="Showtimes">放映時刻</a>
+    <a data-language href="?lang=en" lang="en">EN</a>
+    <button data-plan class="js"><svg><use href="#ticket"/></svg><span data-en="My plan">我的行程</span><b id="count">0</b></button>
+   </nav>
+  </header>
+  <section id="player" aria-label="影展預告">
+   <div class="frame">
+    <img id="still" src="./cover.webp" width="1536" height="1024" alt="雨夜末班電車上的紅衣乘客" fetchpriority="high">
+    <canvas data-art="stillroom" data-self-rendered data-status="idle" aria-hidden="true"></canvas>
+    <div class="shade"></div>
+    <div class="caption">
+     <div class="slug"><strong><i></i><span id="state" data-en="Now showing">現正放映</span></strong><span id="number">01</span><u></u>03</div>
+     <h1>LAST TRAIN</h1>
+     <div class="meta"><b id="zh" lang="zh-Hant">末班電車</b><span id="format">16 mm</span><span id="length">24 MIN</span></div>
+     <div class="line">
+      <a class="primary" id="choose" href="#times"><svg><use href="#ticket"/></svg><span data-en="Choose tickets">選場次與票券</span></a>
+      <button class="js stamp" data-save="0"><svg><use href="#book"/></svg></button>
+      <span data-en="From NT$160">NT$160 起</span>
+     </div>
+    </div>
+    <div class="control js">
+     <button id="prev"><svg style="transform:scaleX(-1)"><use href="#next"/></svg></button>
+     <button data-motion><span data-pause hidden><svg viewBox="0 0 24 24"><path d="M8 3v18m8-18v18" stroke-width="5"/></svg></span><span data-play><svg><use href="#play"/></svg></span></button>
+     <button id="nextFilm"><svg><use href="#next"/></svg></button>
+     <span class="tc"><span id="time">00:00:00</span><span> / 00:30</span></span>
+     <span class="guide" data-en="← → Chapters　 /　Drag film to scrub">← → 逐章　 /　拖曳膠卷逐格觀看</span>
+     <button id="wide" aria-pressed="false"><svg><use href="#expand"/></svg></button>
+    </div>
+   </div>
+   <div class="deck js">
+    <div class="reel">
+     <div class="cells" aria-hidden="true"></div>
+     <div class="head"></div>
+     <input type="range" min="0" max="719" value="0" step="1" id="scrub" aria-label="逐格拖曳">
+    </div>
+    <div class="chapters">
+     <button data-jump="0" aria-current="true"><span>01</span><b data-en="Last Train">末班電車</b><small>00:00</small></button>
+     <button data-jump="1"><span>02</span><b data-en="Rain Port">港口夜雨</b><small>00:10</small></button>
+     <button data-jump="2"><span>03</span><b data-en="First Sun">天光之前</b><small>00:20</small></button>
+    </div>
+   </div>
+  </section>
+ </div>
+ <section class="programme" id="archive">
+  <div class="sectionTitle">
+   <h2 data-en="Film archive">短片檔案館</h2>
+   <span>STILLROOM　/　16—18 APR 2027</span>
+  </div>
+  <div class="intro">
+   <p data-en="A city from the last train to sunrise. Three experimental shorts without dialogue, for all ages.">從末班電車到日出，三部無對白的城市實驗短片，適合所有年齡觀賞。</p>
+   <p data-en="Standard NT$220 · Student NT$160 with student ID. Free seating, up to four tickets per screening.">全票 NT$220・學生票 NT$160，入場出示學生證。自由入座，每場限四張。</p>
+  </div>
+  <div class="filters js">
+   <label><span data-en="Theme">主題</span><select id="theme"><option value="" data-en="All themes">所有主題</option></select></label>
+   <label><span data-en="Date">日期</span><select id="day"><option value="" data-en="All dates">所有日期</option></select></label>
+   <label><span data-en="Time">時段</span><select id="slot"><option value="" data-en="All times">所有時段</option><option value="early" data-en="Before 18:00">18:00 前</option><option value="late" data-en="From 18:00">18:00 起</option></select></label>
+   <label class="savedOnly"><input type="checkbox" id="saved"><span data-en="Saved only">只看收藏</span></label>
+   <button data-reset data-en="Clear filters">清除條件</button>
+  </div>
+  <div id="posters"></div>
+  <div class="sectionTitle" id="times">
+   <h2 data-en="Showtimes">放映時刻</h2><span data-en="Taipei time　UTC+8">台北時間　UTC+8</span>
+  </div>
+  <p data-en="Fictional event. Trial bookings only, no payment. Change or cancel before verification.">虛構影展，僅供試訂，不收款。驗票前可改票或取消。</p>
+  <div id="schedule"></div>
+  <noscript><p>海線影廳・試訂需啟用 JavaScript。<br>Coast Cinema · Enable JavaScript to try booking.</p>
+   <p>末班電車 Last Train　24 min　16 mm<br>4/16 18:30　4/17 15:00　4/18 16:15</p>
+   <p>港口夜雨 Rain Port　32 min　DCP<br>4/16 18:45　4/17 14:00　4/18 17:00</p>
+   <p>天光之前 First Sun　21 min　Super 8<br>4/16 19:30　4/17 14:15　4/18 16:00</p></noscript>
+ </section>
+</main>
+<footer>
+ <a data-portfolio href="/" data-en="← Visuals">← 全部視覺作品</a>
+ <button data-desk class="js" hidden data-en="Ticket desk">驗票後台</button>
+ <button data-plan class="js" data-en="My plan">我的行程</button>
+ <a href="#top" data-en="Top ↑">回到頂端 ↑</a>
+</footer>
+<dialog aria-labelledby="heading" id="panel">
+ <div class="dialogHead"><h2 id="heading" tabindex="-1"></h2><button id="dismiss"><svg><use href="#close"/></svg></button></div>
+ <div id="content"></div>
+ <div id="alert" role="alert"></div>
+</dialog>
+<div id="notice" role="status"></div>
+</body>
+</html>

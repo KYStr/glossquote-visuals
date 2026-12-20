@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f9f6f0">
+  <meta name="robots" content="noindex">
+  <title>陶藝體驗課 · 土日陶所</title>
+  <meta name="description" content="土日陶所試用教室，選擇日期、報名陶藝課、查看候補順位與老師名冊。">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="kiln.css">
+  <script type="module" src="kiln.mjs"></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="wrap top">
+      <a class="brand" href="./">
+        <img src="mark.svg" width="48" height="48" alt="">
+        <span>土日陶所<small lang="en">TURI POTTERY</small></span>
+      </a>
+      <nav id="nav" aria-label="教室"></nav>
+      <a id="portfolio" href="/">← 作品集</a>
+    </div>
+  </header>
+  <main>
+    <div id="intro" class="hero">
+      <div class="wrap">
+        <p class="kicker" lang="en">Pottery Workshops</p>
+        <h1 tabindex="-1">陶藝體驗課</h1>
+        <p class="intro-note">台北大稻埕 · 試用教室</p>
+      </div>
+    </div>
+    <div class="wrap" id="workspace">
+      <div id="calendar"></div>
+      <div id="feedback" role="status"></div>
+      <div id="content">
+        <noscript>請啟用 JavaScript 查看課程及試用名冊。<br>Enable JavaScript to try booking a class and managing the roster.</noscript>
+      </div>
+    </div>
+  </main>
+  <dialog id="popup" aria-labelledby="dialogTitle"></dialog>
+</body>
+</html>

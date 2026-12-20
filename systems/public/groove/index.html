@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>刻室 GROOVE ｜ 黑膠唱片行</title>
+  <meta name="description" content="在刻室試聽三張原創黑膠，從爵士放克、氛圍 Dub 到碎拍。挑選黑膠或彩膠，預留到店自取。">
+  <meta name="theme-color" content="#f8f4e7">
+  <link rel="canonical" href="https://visuals.glossquote.com/zh-hant/works/groove/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://visuals.glossquote.com/zh-hant/works/groove/">
+  <link rel="alternate" hreflang="en" href="https://visuals.glossquote.com/en/works/groove/">
+  <link rel="alternate" hreflang="x-default" href="https://visuals.glossquote.com/zh-hant/works/groove/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="刻室 GROOVE ｜ 黑膠唱片行">
+  <meta property="og:description" content="在刻室試聽三張原創黑膠，從爵士放克、氛圍 Dub 到碎拍。挑選黑膠或彩膠，預留到店自取。">
+  <meta property="og:url" content="https://visuals.glossquote.com/zh-hant/works/groove/">
+  <meta property="og:image" content="https://visuals.glossquote.com/zh-hant/works/groove/groove.png">
+  <meta property="og:image:alt" content="刻室唱盤與 Red Shift 封套">
+  <link rel="icon" href="./mark.svg">
+  <link rel="preload" as="font" href="./prism-archivo-black.ttf" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="./shop.css">
+  <script type="module" src="./shop.mjs"></script>
+</head>
+<body>
+  <svg class="icons" width="0" height="0" aria-hidden="true"><defs>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12H22M13 3L22 12L13 21"/></symbol>
+    <symbol id="bag" viewBox="0 0 24 24"><path d="M3 7H21L22 21H2ZM8 9V6a4 4 0 0 1 8 0V9"/></symbol>
+    <symbol id="triangle" viewBox="0 0 24 24"><path d="M5 2L22 12L5 22Z" fill="currentColor" stroke="none"/></symbol>
+  </defs></svg>
+  <header class="wrap">
+    <h1><a class="logo" href="#home"><img src="./mark.svg" alt="" width="46" height="46">GROOVE<span>刻室</span></a></h1>
+    <nav>
+      <a data-portfolio href="/">↖ <span data-en="Portfolio">作品集</span></a>
+      <a href="#shelf" class="find"><span data-en="Records">選片</span></a>
+      <a href="#holds" class="account js"><svg><use href="#bag"/></svg> <span data-en="Holds">留片單</span> <b id="count">0</b></a>
+      <button id="desk" class="js" hidden><span data-en="Staff">店員</span></button>
+      <a class="locale" data-language lang="en" href="?lang=en">EN</a>
+    </nav>
+  </header>
+  <main id="home">
+    <section class="hero wrap">
+      <div class="type">
+        <div class="kicker"><i></i> <span data-en="VINYL PICKS">黑膠選片</span> <span>/</span> <b id="serial">GR–001</b></div>
+        <h2 id="album" aria-live="polite"><span>RED</span><svg viewBox="0 0 100 100" aria-hidden="true"><path transform="rotate(0 50 50)" d="M50 0V100"/><path transform="rotate(15 50 50)" d="M50 0V100"/><path transform="rotate(30 50 50)" d="M50 0V100"/><path transform="rotate(45 50 50)" d="M50 0V100"/><path transform="rotate(60 50 50)" d="M50 0V100"/><path transform="rotate(75 50 50)" d="M50 0V100"/><path transform="rotate(90 50 50)" d="M50 0V100"/><path transform="rotate(105 50 50)" d="M50 0V100"/><path transform="rotate(120 50 50)" d="M50 0V100"/><path transform="rotate(135 50 50)" d="M50 0V100"/><path transform="rotate(150 50 50)" d="M50 0V100"/><path transform="rotate(165 50 50)" d="M50 0V100"/></svg><span>SHIFT</span></h2>
+        <p class="artist"><b>Nao Ishii</b><span>Jazz Funk</span></p>
+      </div>
+      <div class="art" role="img" aria-label="刻室黑膠唱盤、唱臂與印刷封套">
+        <div class="stage">
+        <div class="sleeve"><img src="./red.svg" fetchpriority="high" width="900" height="900" alt=""></div>
+        <div class="player">
+          <img class="deck" src="./deck.svg" width="1000" height="740" alt="">
+          <div class="vinyl">
+            <div class="grooves"></div>
+            <canvas data-art="groove" data-self-rendered aria-hidden="true" width="524" height="524"></canvas>
+            <img class="label" src="./red-label.svg" width="500" height="500" alt="">
+          </div>
+          <i class="pin"></i>
+          <img class="arm" src="./arm.svg" width="128" height="530" alt="">
+        </div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="play js" type="button"><svg><use href="#triangle"/></svg><span><span data-en="Listen">試聽</span></span></button>
+        <a class="choose" href="#press"><span data-en="Reserve">選版本留片</span><svg><use href="#arrow"/></svg></a>
+        <span id="sound" role="status"></span>
+      </div>
+      <button data-motion class="js" type="button" aria-label="暫停動畫">
+        <span data-pause><i></i><span data-en="Pause motion">暫停動畫</span></span>
+        <span data-play hidden><svg><use href="#triangle"/></svg><span data-en="Play motion">播放動畫</span></span>
+      </button>
+    </section>
+    <section id="shelf" class="wrap" aria-label="唱片目錄">
+      <div class="skips js">
+        <button id="prev" aria-label="上一張"><svg><use href="#arrow"/></svg></button>
+        <button id="next" aria-label="下一張"><svg><use href="#arrow"/></svg></button>
+        <small><b id="index">01</b> / 03</small>
+      </div>
+      <button type="button" data-album="0" aria-pressed="true">
+        <img width="84" height="84" src="./red.svg" alt="">
+        <span><small>GR–001</small><strong>Red Shift</strong><span>Nao Ishii</span></span>
+        <i aria-hidden="true"></i>
+      </button>
+      <button type="button" data-album="1" aria-pressed="false">
+        <img width="84" height="84" src="./blue.svg" alt="">
+        <span><small>GR–002</small><strong>Blue Hours</strong><span>Sora Ito</span></span>
+        <i aria-hidden="true"></i>
+      </button>
+      <button type="button" data-album="2" aria-pressed="false">
+        <img width="84" height="84" src="./odd.svg" alt="">
+        <span><small>GR–003</small><strong>Odd Even</strong><span>Loop Dept.</span></span>
+        <i aria-hidden="true"></i>
+      </button>
+    </section>
+    <noscript><div class="wrap">
+      <p>刻室黑膠唱片行 · 12 吋，33⅓ 轉。啟用 JavaScript 試聽、選擇彩膠（加 NT$200）及預留門市取片。此為概念商店，沒有實際交易。<br>GROOVE vinyl records · 12″ at 33⅓ RPM. Enable JavaScript to listen and reserve a black or color pressing (+NT$200). Demo store only.</p>
+      <p>Nao Ishii / Jazz Funk / NT$980<br>Red Shift · Side Street · Night Ferry</p><p>Sora Ito / Ambient Dub / NT$880<br>Blue Hours · Low Tide · Between Islands</p><p>Loop Dept. / Broken Beat / NT$920<br>Odd Even · Switchback · Soft Return</p>
+    </div></noscript>
+    <section id="press">
+      <div class="wrap detail">
+        <div class="package">
+          <div class="jacket"><img src="./red.svg" alt="Red Shift" width="900" height="900"></div>
+          <div class="mini"><img class="label" src="./red-label.svg" alt="" width="500" height="500"></div>
+        </div>
+        <div class="release">
+          <div class="mono" id="meta">GR–001　/　12″　33⅓ RPM　STEREO</div>
+          <h2 id="recordTitle">Red Shift</h2>
+          <p id="notes">給喜歡切分節奏的耳朵。電鋼琴把拍子往後拉，低音與小鼓在縫隙裡對答。</p>
+          <div class="tracks js"></div>
+          <form class="js" id="reserve">
+            <h3 id="formTitle"><span data-en="Reserve for pickup">預留門市取片</span></h3>
+            <div class="editions"></div>
+            <div class="line">
+              <label for="alias"><span data-en="Pickup alias">取片代號</span></label>
+              <select id="alias"></select>
+              <label for="qty"><span data-en="Copies">張數</span></label>
+              <select id="qty"><option>1</option><option>2</option><option>3</option></select>
+            </div>
+            <p id="info"><span data-en="1–3 copies per hold. Change or cancel before it’s ready. Demo only, no payment or real pickup.">每單 1–3 張，備妥前可修改或取消。概念店試用，無實際扣款與取貨。</span></p>
+            <p id="problem" role="alert"></p>
+            <button type="submit" class="checkout" disabled><span><span data-en="Place hold">確認留片</span></span><b>NT$980</b></button>
+            <button type="button" id="discard" hidden><span data-en="Discard changes">放棄修改</span></button>
+          </form>
+        </div>
+      </div>
+    </section>
+    <section id="holds" class="wrap js">
+      <div class="stamp"><img width="50" height="50" src="./mark.svg" alt=""><p>GROOVE<br>RECORDS</p></div>
+      <div><h2 tabindex="-1"><span data-en="My holds">我的留片</span></h2>
+      <p id="message" role="status"></p><div class="receipts"></div></div>
+    </section>
+    <dialog aria-labelledby="counter">
+      <div class="bar"><h2 id="counter"><span data-en="Pickup desk">店員備貨</span></h2><button class="close"><span data-en="Close">關閉</span> ×</button></div>
+      <p id="staffAlert" role="status"></p>
+      <div id="queue"></div>
+    </dialog>
+  </main>
+</body>
+</html>

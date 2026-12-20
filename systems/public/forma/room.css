@@ -1,0 +1,76 @@
+dialog.forma-room{
+ --ink:#231f1b;--paper:#faf8f3;--brick:#b6330b;
+ position:fixed;inset:0;max-width:none;max-height:none;width:100%;height:100%;height:100dvh;
+ background:var(--paper);color:var(--ink);border:0;margin:0;padding:0;border-radius:0;overflow:hidden;
+ font:500 15px/1.4 system-ui,sans-serif;text-align:left;letter-spacing:normal;box-shadow:none;
+}
+.forma-room::backdrop{background:#27241f}
+.forma-room [hidden]{display:none!important}
+.forma-room *{box-sizing:border-box}
+.forma-room .rm-layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(360px,31vw,510px);grid-template-rows:auto minmax(0,1fr) auto;height:100%}
+.forma-room :is(button,select,input,summary){font:inherit;cursor:pointer;color:inherit;border-radius:0;letter-spacing:inherit;min-height:44px;min-width:44px;margin:0}
+.forma-room :is(button,select){display:inline-flex;align-items:center;justify-content:center;text-align:center;background:transparent;height:auto;width:auto;padding:6px 12px;line-height:1.28;border:1px solid #b6ada2;border-radius:5px}
+.forma-room button:disabled{opacity:.48;cursor:default}
+.forma-room :focus-visible{outline:3px solid #1275ae;outline-offset:2px}
+.forma-room p{font:inherit;margin:0;text-wrap:pretty}
+.forma-room .rm-bar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:max(9px,env(safe-area-inset-top)) 1.6vw 9px;border-bottom:1px solid #dedad3}
+.forma-room .rm-bar strong{font-size:clamp(17px,1.6vw,31px);letter-spacing:-.045em}
+.forma-room .rm-bar span{font-weight:450;font-size:.86em}
+.forma-room .rm-bar>div{display:flex;gap:10px;align-items:center}
+.forma-room .rm-bar [data-r=close]{font-size:26px;padding:0;border:none}
+.forma-room .rm-view{grid-row:2/4;position:relative;isolation:isolate;overflow:hidden;background:#e7dfd3}
+.forma-room .rm-view :is(video,img,canvas){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;margin:0;user-select:none;max-width:none;max-height:none;pointer-events:none;border:none;display:block}
+.forma-room .rm-view canvas{pointer-events:auto;touch-action:none;cursor:grab;outline-offset:-4px}
+.forma-room .rm-view canvas:active{cursor:grabbing}
+.forma-room .rm-tools{position:absolute;inset:18px 18px auto;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.forma-room .rm-tools button{pointer-events:auto;background:#fffcf6f5;border:0;box-shadow:0 2px 10px #37230f16}
+.forma-room .rm-notice{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;border-radius:24px;padding:10px 18px;background:#27221eef;color:white;pointer-events:none;font-size:14px;text-align:center;line-height:1.45}
+.forma-room .rm-notice:empty{display:none}
+.forma-room .rm-panel{padding:clamp(18px,2vw,34px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-flow:column;gap:14px;scroll-padding-bottom:84px}
+.forma-room .rm-panel>*{flex-shrink:0}
+.forma-room .rm-sources,.forma-room .rm-list,.forma-room .rm-row,.forma-room .rm-finishes{display:flex;align-items:center;gap:7px}
+.forma-room .rm-sources button{flex:1 1 0;padding:6px 2px}
+.forma-room .rm-list{flex-wrap:wrap}
+.forma-room .rm-list button{font-size:13px}
+.forma-room .rm-privacy,.forma-room .rm-cal p,.forma-room .rm-measure{font-size:14px;color:#534c44}
+.forma-room .rm-privacy{margin-top:-7px;border-bottom:1px solid #d8d1c5;padding-bottom:20px}
+.forma-room .rm-row select{font-size:clamp(18px,1.4vw,25px);font-weight:650;flex:auto;min-width:0;text-align:left;padding-left:0;border:0;max-width:100%;letter-spacing:-.02em}
+.forma-room [aria-pressed=true]:not([data-tone]){background:var(--ink);border-color:var(--ink);color:#fff}
+.forma-room [data-tone]{width:46px;height:46px;padding:4px;border:1.5px solid transparent;border-radius:50%}
+.forma-room [data-tone]::before{content:'';width:100%;height:100%;border-radius:50%;background:var(--tone);box-shadow:inset 0 0 0 1px #0001}
+.forma-room [data-tone][aria-pressed=true]{border-color:var(--ink)}
+.forma-room .rm-range{display:grid;grid-template-columns:56px 1fr 48px;align-items:center;gap:8px}
+.forma-room .rm-range input{accent-color:var(--ink);width:100%;padding:0;border:0}
+.forma-room .rm-range output{font-variant-numeric:tabular-nums;text-align:right}
+.forma-room .rm-cal{font-size:14px;border-top:1px solid #d8d1c5}
+.forma-room .rm-cal summary{padding:12px 0;line-height:1.55;color:#524b40}
+.forma-room .rm-cal .rm-row{margin-top:10px}
+.forma-room .rm-cal input{max-width:90px;background:white;padding:8px;border:1px solid #aba08d}
+.forma-room .rm-final{padding:10px clamp(18px,2vw,34px) max(12px,env(safe-area-inset-bottom));border-top:1px solid #dedad3}
+.forma-room [data-r=add]{width:100%;font-weight:650;background:var(--brick);border:none;color:white;min-height:54px;font-size:16px}
+.forma-room [data-r=immersive]{position:absolute;inset:0;z-index:10}
+@media(hover:hover){.forma-room button:not(:disabled):hover{box-shadow:inset 0 0 0 2px #9c775d}}
+@media(max-width:820px) and (orientation:portrait), (max-width:600px){
+ .forma-room .rm-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(165px,1.42fr) minmax(94px,1fr) auto}
+ .forma-room .rm-view{grid-row:auto}
+ .forma-room .rm-bar{padding:5px 10px 5px 14px}
+ .forma-room .rm-bar>div{gap:3px}
+ .forma-room .rm-tools{inset:10px 10px auto;gap:4px}
+ .forma-room .rm-notice{bottom:10px;font-size:13px;padding:6px 13px}
+ .forma-room .rm-panel{padding:12px 14px 0;gap:6px}
+ .forma-room .rm-row select{font-size:17px}
+ .forma-room .rm-privacy{padding:2px 0 6px;margin-top:0;font-size:13px}
+ .forma-room .rm-measure{font-size:13px}
+ .forma-room .rm-range{margin-top:-5px}
+ .forma-room .rm-final{padding:6px 14px max(6px,env(safe-area-inset-bottom))}
+ .forma-room [data-r=add]{min-height:46px}
+ .forma-room button{font-size:14px;padding:5px 8px}
+}
+@media(orientation:landscape) and (max-width:919px) and (min-width:601px){
+ .forma-room .rm-layout{grid-template-columns:1fr 300px}
+ .forma-room .rm-panel{padding:8px 12px;gap:7px;font-size:14px}
+ .forma-room .rm-bar{padding-block:2px}
+ .forma-room .rm-privacy{margin:0;padding-bottom:6px}
+ .forma-room .rm-tools{inset:8px 8px auto}
+ .forma-room button{font-size:14px;padding-inline:7px}
+}

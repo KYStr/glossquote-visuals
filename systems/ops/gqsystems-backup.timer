@@ -1,0 +1,7 @@
+[Unit]
+Description=Daily backup of GlossQuote systems (Taipei)
+[Timer]
+OnCalendar=*-*-* 03:15:00 Asia/Taipei
+Persistent=true
+[Install]
+WantedBy=timers.target

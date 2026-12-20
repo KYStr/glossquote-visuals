@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fcf8ef">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="麥日 LOAF 烘焙預購與出爐排程。選擇取貨日，彙整每盤數量、原料克數及門市取貨單。">
+  <title>麥日 LOAF · 烘焙台</title>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="./loaf.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap mast">
+      <div class="brand"><img width="53" height="48" src="mark.svg" alt="">麥日 <b>LOAF</b></div>
+      <nav id="tabs" aria-label="工作區"></nav>
+      <div class="tools"><a id="language" href="?lang=en" lang="en">EN</a><a data-portfolio href="/">← 作品集</a></div>
+    </div>
+  </header>
+  <main class="wrap" id="app" tabindex="-1">
+    <section class="intro">
+      <div><h1>麵包預購與出爐排程</h1><p lang="en">Bakery preorders &amp; bake sheets</p>
+      <noscript>請啟用 JavaScript 選擇取貨日、預購麵包或查看備料表。<p lang="en">Enable JavaScript to choose a pickup date, preorder or view the prep list.</p></noscript></div>
+      <img src="basket.webp" width="864" height="576" alt="麥日手作麵包籃 · LOAF bread basket">
+    </section>
+  </main>
+  <div id="trial" class="wrap"></div>
+  <dialog id="popup" aria-labelledby="title"></dialog>
+  <div id="notice" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcfcf9">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="same-origin">
+  <title>團隊試用｜GlossQuote Studio</title>
+  <link rel="icon" href="/studio.svg">
+  <link rel="stylesheet" href="/studio.css">
+  <link rel="stylesheet" href="./team.css">
+  <script type="module" src="./team.mjs"></script>
+</head>
+<body>
+  <a href="#team" class="skip" data-en="Skip to account">跳到帳號操作</a>
+  <header>
+    <div class="frame mast">
+      <a href="/" class="brand"><i class="symbol" aria-hidden="true"></i>GlossQuote <span>Studio</span></a>
+      <nav>
+        <a id="systems" href="/#systems" data-en="All systems">全部系統</a>
+        <a id="language" href="?lang=en" lang="en">EN</a>
+      </nav>
+    </div>
+  </header>
+  <main class="frame" id="team" tabindex="-1">
+    <noscript>請啟用 JavaScript 以登入或建立試用團隊。 / Enable JavaScript to access your trial team.</noscript>
+    <div id="pending" role="status" data-en="Checking your account…">正在確認登入狀態…</div>
+    <section id="entry" hidden>
+      <div id="poster">
+        <div class="copy">
+          <div class="kicker" data-en="TEAM TRIAL">多人試用</div>
+          <p id="headline"></p>
+          <p id="story"></p>
+        </div>
+        <div class="preview"><img alt="" width="1200" height="800"></div>
+      </div>
+      <div class="auth">
+        <div class="switch" role="group">
+          <button id="show-login" type="button" data-en="Sign in">登入</button>
+          <button id="show-register" type="button" data-en="Create team">建立團隊</button>
+        </div>
+        <h1 id="access-title"></h1>
+        <p id="introduction"></p>
+        <div id="access"></div>
+      </div>
+    </section>
+    <section id="workspace" hidden>
+      <div class="profile">
+        <div class="identity"><span id="username" dir="auto"></span><span id="role"></span></div>
+        <div class="tools">
+          <button type="button" id="change" data-en="Change password">修改密碼</button>
+          <button type="button" id="logout" data-en="Sign out">登出</button>
+        </div>
+      </div>
+      <div id="banner">
+        <div>
+          <div class="kicker" id="category"></div>
+          <h1 id="team-name" dir="auto"></h1>
+          <a class="primary" id="launch"><span></span><span aria-hidden="true">→</span></a>
+        </div>
+        <div class="preview"><img alt="" width="1200" height="800"></div>
+      </div>
+      <div id="handoff">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 7V4a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h7M10 16v4m-4 0h4"/><rect x="13" y="8" width="9" height="13" rx="1.5"/><path d="M17 18.5h1"/></svg>
+        <div><strong id="guide-title"></strong><p id="guide"></p><a id="device-link" dir="ltr"></a></div>
+      </div>
+      <div id="admin" hidden>
+        <section aria-labelledby="member-title">
+          <div class="section-head">
+            <h2 id="member-title"><span data-en="Members">團隊成員</span> <small id="count"></small></h2>
+            <button type="button" id="invite" class="primary" data-en="+ Add member">＋ 新增成員</button>
+          </div>
+          <p class="hint" id="permissions"></p>
+          <ul id="members"></ul>
+        </section>
+        <section aria-labelledby="log-title">
+          <div class="section-head">
+            <h2 id="log-title" data-en="Activity">近期操作</h2>
+            <button type="button" id="refresh" data-en="Refresh">重新整理</button>
+          </div>
+          <p class="hint" data-en="Up to 50 recent actions, in Taipei time.">以台北時間顯示最近 50 筆紀錄。</p>
+          <ol id="audit"></ol>
+          <button type="button" id="more" hidden></button>
+        </section>
+      </div>
+    </section>
+    <div id="feedback" role="status"></div>
+  </main>
+  <footer class="frame">
+    <span>GlossQuote Studio</span>
+    <span data-en="Use sample data only. Teams expire after 30 days without a sign-in or change.">請使用虛構資料。連續 30 天無人登入或修改資料，試用團隊將到期。</span>
+  </footer>
+  <dialog aria-labelledby="dialog-title"></dialog>
+</body>
+</html>

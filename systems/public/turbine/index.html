@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>風序 TURBINE｜離岸風電規劃</title>
+<meta name="description" content="為開發商與用電企業規劃離岸風場。調整風速與機組座數、估算年發電量，從案例挑選規劃方向並預約洽談。">
+<meta name="theme-color" content="#073c4c">
+<link rel="icon" href="./mark.svg">
+<link rel="canonical" href="https://visuals.glossquote.com/zh-hant/works/turbine/">
+<link rel="alternate" hreflang="zh-Hant" href="https://visuals.glossquote.com/zh-hant/works/turbine/">
+<link rel="alternate" hreflang="en" href="https://visuals.glossquote.com/en/works/turbine/">
+<link rel="alternate" hreflang="x-default" href="https://visuals.glossquote.com/zh-hant/works/turbine/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="風序 TURBINE｜離岸風電規劃">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://visuals.glossquote.com/zh-hant/works/turbine/">
+<meta property="og:description" content="調整海上風速與座數，試算風場規模，預約企業規劃洽談。">
+<meta property="og:image" content="https://visuals.glossquote.com/zh-hant/works/turbine/cover.webp">
+<meta property="og:image:alt" content="青藍海面上的白色離岸風機與黃色工作船">
+<link rel="stylesheet" href="./turbine.css">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17M12 4l8 8-8 8"/></symbol>
+  <symbol id="angle" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 2v13m-6-6 6 6 6-6M3 15v5h18v-5"/></symbol>
+</svg>
+<main>
+<section id="stage">
+  <picture><source media="(max-aspect-ratio: 62/100)" srcset="portrait.webp"><source media="(max-aspect-ratio: 11/10)" srcset="tablet.webp"><img class="still" alt="" src="cover.webp" fetchpriority="high"></picture>
+  <canvas data-art="turbine" data-self-rendered data-status="idle" aria-hidden="true"></canvas>
+  <header>
+    <a class="brand" href="#stage"><img src="./mark.svg" width="42" height="42" alt="">TURBINE<span>風序</span></a>
+    <div class="tools">
+      <a data-portfolio href="/" aria-label="作品集" data-label="Portfolio"><svg class="back"><use href="#arrow"/></svg><span data-en="Works">作品集</span></a>
+      <a data-language href="?lang=en" lang="en" hreflang="en">EN</a>
+      <button class="js" id="menu" aria-expanded="false" aria-controls="nav" aria-label="選單" data-label="Menu"><svg viewBox="0 0 24 24"><path d="M1 8H23M1 16H23"/></svg></button>
+    </div>
+    <nav id="nav">
+      <a href="#method" data-en="Method">規劃方法</a>
+      <a class="js" href="#cases" data-en="Projects">風場案例</a>
+      <a class="js" href="#requests" data-en="Consultations" id="my-link">我的洽談</a>
+      <a href="#desk" id="team-link" hidden data-en="Team">團隊後台</a>
+    </nav>
+  </header>
+  <div class="intro">
+    <div class="eyebrow"><i></i><span data-en="SITE SELECTION &amp; DESIGN">OFFSHORE WIND PLANNING</span></div>
+    <h1 data-en="Offshore wind planning">離岸風電規劃</h1>
+    <p data-en="We help developers and energy buyers choose sites, size wind farms and plan grid connections.">從場址篩選到併網，為開發商與用電企業規劃風場。</p>
+    <div class="leads">
+      <a class="primary" id="consult" href="#method"><span data-en="Book a consultation">預約規劃洽談</span><svg><use href="#angle"/></svg></a>
+      <a class="text-link js" href="#cases"><span data-en="Projects">探索案例</span><svg class="down"><use href="#arrow"/></svg></a>
+    </div>
+  </div>
+  <div class="playback js">
+    <span id="static" hidden data-en="Still view">靜態圖</span>
+    <button data-motion aria-label="暫停動畫"><svg viewBox="0 0 24 24" aria-hidden="true"><path data-pause d="M8.5 5V19M15.5 5v14"/><path data-play hidden d="M7 4v16l12-8Z"/></svg></button>
+  </div>
+  <div class="console js">
+    <div class="control">
+      <label for="wind"><span data-en="Wind speed">風速</span><span><output for="wind" id="wind-value">8</output> m/s</span></label>
+      <input type="range" min="4" max="14" step=".5" value="8" id="wind">
+    </div>
+    <div class="control">
+      <label for="count"><span data-en="Turbines">風機座數</span><span><output for="count" id="count-value">12</output> <span data-en="× 12 MW">座</span></span></label>
+      <input type="range" min="1" max="40" value="12" id="count">
+    </div>
+    <div class="reading">
+      <svg class="plot" viewBox="0 0 148 66" aria-hidden="true">
+        <path class="grid" d="M3 6H145M3 31H145M3 56H145"/>
+        <path id="curve"/><path id="stem"/><circle id="point" r="4"/>
+      </svg>
+      <div>
+        <button class="rule" data-formula><span data-en="Annual estimate">示意年發電量</span><span aria-hidden="true">i</span></button>
+        <div><output id="yield" for="wind count">397.4</output> GWh</div>
+      </div>
+      <button class="export" data-export aria-label="下載一頁估算" data-label="Download one-page estimate"><svg><use href="#download"/></svg><span data-en="Download">下載估算</span></button>
+    </div>
+  </div>
+</section>
+<section class="section" id="method">
+  <div class="kicker"><span>01</span><span data-en="How we plan">規劃方法</span></div>
+  <div class="spread">
+    <div>
+      <h2 data-en="Where to begin">從哪一步開始？</h2>
+      <p class="prose" data-en="Bring one question to a free 30-minute scoping call. Choose a topic below to start with your wind and turbine settings.">帶著一個問題，預約 30 分鐘免費初談。選擇下方規劃方向，帶入試算的風速與座數。</p>
+      <p class="fine" data-en="Concept studio. Projects, appointments and data are fictional. No external contact or payment.">概念品牌，案例、時段與數據均為虛構。不會實際聯繫或收費。</p>
+      <noscript><p>示意風場採用單機 12 MW，支援 1 至 40 座。請開啟 JavaScript 試算與預約。</p><p lang="en">Explore offshore wind planning for 1–40 turbines at 12 MW each. Enable JavaScript for estimates and demo consultations.</p></noscript>
+    </div>
+    <div class="methods">
+      <article><div><h3 data-en="Site screening">場址初選</h3><p data-en="Comparing sites? Map wind, depth, shipping and fishing activity to shortlist areas for a survey.">還在比較海域？疊合風況、水深、航線與漁場，列出值得現勘的區域。</p></div><button data-topic="site" class="js" aria-label="洽談場址初選" data-label="Discuss site screening"><svg><use href="#angle"/></svg></button></article>
+      <article><div><h3 data-en="Array layout">機組配置</h3><p data-en="Have a site? Compare spacing and wake effects, then draw a layout with service routes.">已選定場址？比較機組間距與尾流影響，繪製保留維修航道的配置圖。</p></div><button data-topic="layout" class="js" aria-label="洽談機組配置" data-label="Discuss array layout"><svg><use href="#angle"/></svg></button></article>
+      <article><div><h3 data-en="Grid connection">併網規劃</h3><p data-en="Know the load? Work back from the substation to compare cable landfalls and connection phases.">已掌握用電需求？從變電站反推海纜上岸點，整理分期併網方案。</p></div><button data-topic="grid" class="js" aria-label="洽談併網規劃" data-label="Discuss grid connection"><svg><use href="#angle"/></svg></button></article>
+    </div>
+  </div>
+</section>
+<section class="section js" id="cases">
+  <div class="kicker"><span>02</span><span data-en="Project index">案例資料庫</span></div>
+  <div class="heading"><h2 data-en="Wind farms">風場案例</h2><div class="filters">
+    <label><span data-en="Coast">海域</span><select id="coast"></select></label>
+    <label><span data-en="Scope">規劃方向</span><select id="topic"></select></label>
+  </div></div>
+  <div id="public" aria-live="polite"></div>
+  <button class="line" id="clear" hidden data-en="Clear filters">清除篩選</button>
+</section>
+<section class="section js" id="requests">
+  <div class="kicker"><span>03</span><span data-en="Consultations">洽談紀錄</span></div>
+  <div class="heading"><h2 id="personal" data-en="My consultations">我的洽談</h2>
+    <button class="primary" id="new"><span data-en="New request">新增預約</span><svg><use href="#angle"/></svg></button></div>
+  <p role="status" id="notice"></p>
+  <div id="records"></div>
+</section>
+<section class="section" id="desk" hidden>
+  <div class="kicker"><span>04</span><span data-en="Team desk">團隊後台</span></div>
+  <h2 data-en="Client follow-up" id="team-title">需求跟進</h2>
+  <p role="status" id="desk-notice"></p>
+  <div id="queue"></div>
+  <div class="heading"><h2 data-en="Project editor">案例編輯</h2><button id="create" class="primary" data-en="New project ＋">新增案例 ＋</button></div>
+  <p role="status" id="editor-notice"></p>
+  <div id="editions"></div>
+</section>
+</main>
+<footer><a class="brand" href="#stage"><img src="./mark.svg" width="35" height="35" alt="">TURBINE</a><a href="#stage" data-en="Estimate again ↑">回到試算 ↑</a></footer>
+<dialog aria-labelledby="panel-title" id="panel">
+  <div class="dialog-bar"><span>TURBINE　/　風序</span><button class="close" aria-label="關閉" data-label="Close"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M4 20 20 4"/></svg></button></div>
+  <div id="body"></div>
+  <p id="error" role="alert"></p>
+</dialog>
+</body>
+</html>

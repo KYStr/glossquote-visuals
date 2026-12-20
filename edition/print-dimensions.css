@@ -1,0 +1,26 @@
+/* Both archived sites disallow inline styles. Keep their original rules intact. */
+#gq-jump{display:inline-flex;align-items:center;box-sizing:border-box;max-width:100%;min-height:44px;margin-top:.5rem;color:var(--accent);font:600 1rem/1.5 system-ui,sans-serif;text-decoration:underline;text-underline-offset:.24em;overflow-wrap:anywhere}
+#gq-jump span{flex:none;margin-inline-start:.4em}
+#gq-jump:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+#gq-note:focus-visible{outline:3px solid #2549bd;outline-offset:-4px}
+#gq-to-print,#gq-note a{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;color:inherit;font:600 1rem/1.5 system-ui,sans-serif;text-decoration:underline;text-underline-offset:.22em}
+#gq-to-print:focus-visible,#gq-note :focus-visible{outline:3px solid #2549bd;outline-offset:3px}
+#gq-note{--line:#bfbcb4;--accent:#873e28;display:block;box-sizing:border-box;clear:both;padding:clamp(2rem,5vw,5rem) max(5vw,calc(50% - 33rem));color:#282421;background:#f8f5ed;border-top:1px solid var(--line);text-align:start;font:400 1rem/1.75 system-ui,sans-serif;letter-spacing:normal;overflow-wrap:anywhere;scroll-margin-top:1rem}
+.press-page #gq-note{--accent:#2237ae;background:#f7f6f1;color:#1b1b21}
+#gq-note h2,#gq-note h3,#gq-note caption{margin:1.25rem 0 .35rem;color:inherit;font:650 1.15rem/1.5 system-ui,sans-serif;letter-spacing:normal;text-align:start}
+#gq-note h2{font-size:clamp(1.4rem,2.5vw,2rem);margin-top:0}
+#gq-note p{margin:.7em 0;font:inherit;color:inherit}
+#gq-note a{margin-inline-end:1.6em;color:var(--accent)}
+#gq-note table{table-layout:fixed;width:100%;border-collapse:collapse;margin:1.25rem 0 2rem;color:inherit;font:inherit;font-variant-numeric:tabular-nums}
+#gq-note th,#gq-note td{padding:.55em .2em;border-bottom:1px solid var(--line);color:inherit;font:inherit;text-align:end}
+#gq-note th{font-weight:600}
+#gq-note th:first-child{text-align:start;width:27%}
+#gq-note thead th{border-color:currentColor}
+#gq-print{border-inline-start:3px solid var(--accent);padding-inline-start:clamp(.75rem,3vw,2rem);margin:2rem 0}
+#gq-print .gq-print-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));align-items:end;gap:.8rem 1.25rem;margin-block:1.2rem}
+#gq-print label{display:grid;gap:.3rem;min-width:0;font:600 1rem/1.5 system-ui,sans-serif;color:inherit}
+#gq-print input,#gq-print select{width:100%;min-width:0;min-height:48px;box-sizing:border-box;margin:0;padding:.6rem;background-color:#fff;color:#282421;border:1px solid #666260;border-radius:0;font:400 1rem/1.5 system-ui,sans-serif}
+#gq-print input[aria-invalid=true]{border:2px solid #962914}
+#gq-print output{display:block;font:600 1.125rem/1.7 system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:pre-line;color:var(--accent)}
+@media(max-width:30rem){#gq-note table{font-size:.9rem}#gq-note th,#gq-note td{padding-inline:.1em}}
+@media print{#gq-note,#gq-to-print,#gq-jump{display:none}}
