@@ -63,6 +63,21 @@ for(const url of sitemap) {
     assert(sitemap.includes(destination.href) && destination.pathname.startsWith('/'+locale+'/'),url);
   }
   if(slug==='sill'){
+    assert.equal((html.match(/id="gq-to-area" href="#gq-note"/g)||[]).length,1,url);
+    assert.equal((html.match(/<script type="module" src="\.\/area-converter\.mjs"><\/script>/g)||[]).length,1,url);
+    const picker=note.match(/<template id="gq-area-template">([\s\S]*?)<\/template>/)?.[1];
+    assert(picker && picker.includes(locale==='en'?'Floor area converter':'坪數換算'),url);
+    assert.equal((picker.match(/inputmode="decimal"/g)||[]).length,4,url);
+    assert.equal((picker.match(/data-area-mode="/g)||[]).length,3,url);
+    assert(!/(?:<form|\sname=|\son\w+=)/i.test(picker),url);
+    for(const mode of ['sqm','ping','cm']) {
+      assert(picker.includes('option value="'+mode+'"') && picker.includes('data-area-mode="'+mode+'"'),url);
+    }
+    const js=await read(path+'area-converter.mjs');
+    const expected=await readFile(new URL('./area-converter.mjs',import.meta.url),'utf8');
+    assert.equal(js,expected,url);
+    assert(!/\b(?:fetch|sendBeacon|XMLHttpRequest|WebSocket|localStorage|sessionStorage|cookie|innerHTML|eval)\b/.test(js),url);
+    assert(note.includes('<output aria-label="') && note.includes('aria-live="polite"'),url);
     const {quote}=await import(pathToFileURL(join(site,path,'plan.mjs')));
     assert.deepEqual([30,30.5].map(area=>quote({use:'home',level:'full',area}).total),
       [[2565000,3810000],[2607750,3873500]]);
