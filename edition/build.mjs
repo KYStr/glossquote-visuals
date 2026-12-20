@@ -127,6 +127,7 @@ try {
         return '<!doctype html>\n'+doc.documentElement.outerHTML+'\n';
       },{html,url,title:name.toUpperCase()+' | '+type,description});
       await put(folder+'index.html',describeWork(html,locale,slug));
+      if (slug === 'sill') await put(folder+'area-converter.mjs',null,join(repo,'edition/area-converter.mjs'));
     }
   }
 } finally { await browser.close(); }

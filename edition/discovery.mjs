@@ -119,12 +119,37 @@ const style = `<style>
 @media print{#gq-note{display:none}}
 </style>`;
 
+function areaPicker(en) {
+  const field = (label, value) =>
+    '<label>'+label+'<input type="text" inputmode="decimal" autocomplete="off" aria-describedby="gq-area-help" value="'+value+'"></label>';
+  return `<template id="gq-area-template">
+    <section id="gq-area" aria-labelledby="gq-area-title">
+      <h3 id="gq-area-title">${en?'Floor area converter':'坪數換算'}</h3>
+      <p id="gq-area-help">${en?'Choose Room size to enter the length and width in centimetres. Use up to four decimal places. This leaves the estimate above unchanged.':'只知道長和寬？選「房間長寬」，用公分輸入。每個數字可填到小數點後四位，換算不會改動上方的裝修試算。'}</p>
+      <div class="gq-area-row">
+        <label>${en?'Convert from':'已知資料'}
+          <select autocomplete="off">
+            <option value="sqm">${en?'Square metres':'平方公尺'}</option>
+            <option value="ping">${en?'Ping':'坪數'}</option>
+            <option value="cm">${en?'Room size':'房間長寬'}</option>
+          </select>
+        </label>
+        <div data-area-mode="sqm">${field(en?'Area (m²)':'面積（平方公尺）','100')}</div>
+        <div data-area-mode="ping">${field(en?'Area (ping)':'面積（坪）','1')}</div>
+        <div data-area-mode="cm">${field(en?'Length (cm)':'長（公分）','300')}${field(en?'Width (cm)':'寬（公分）','400')}</div>
+      </div>
+      <output aria-label="${en?'Converted area':'面積換算結果'}" aria-live="polite" aria-atomic="true"></output>
+    </section>
+  </template>`;
+}
+
 function areaReference(en) {
   const rows = [20, 40, 60, 80, 100, 120, 150].map(area =>
     '<tr><th scope="row">'+area+' m²</th><td>'+(area*3025/10000)+(en?' ping':' 坪')+'</td></tr>');
   const reverse = [1, 5, 10, 15, 20, 25, 30, 36].map(ping =>
     '<tr><th scope="row">'+ping+(en?' ping':' 坪')+'</th><td>'+(ping*10000/3025).toFixed(2)+' m²</td></tr>');
-  return `<table>
+  return `${areaPicker(en)}
+  <table>
     <caption>${en?'Floor area conversion table':'平方公尺與坪數對照表'}</caption>
     <thead><tr><th scope="col">${en?'Square metres':'平方公尺'}</th><th scope="col">${en?'Ping':'坪數'}</th></tr></thead>
     <tbody>${rows.join('')}</tbody>
@@ -142,6 +167,18 @@ function areaReference(en) {
 }
 
 const areaStyle = `<style>
+#gq-to-area{display:inline-flex;min-height:44px;align-items:center;max-width:100%;padding-block:.35rem;font:500 1rem/1.5 system-ui,sans-serif;text-decoration:underline;text-underline-offset:.22em}
+@media print{#gq-to-area{display:none}}
+#gq-note,#gq-area{scroll-margin-top:1.25rem}
+#gq-area{margin:1.5rem 0 2.5rem;padding:1.25rem 0;border-block:1px solid #9eaaa2}
+#gq-area h3{margin:0}
+#gq-area .gq-area-row,#gq-area [data-area-mode]:not([hidden]){display:grid;gap:.85rem;min-width:0}
+#gq-area label{display:grid;align-content:end;gap:.25rem;font:500 1rem/1.55 system-ui,sans-serif;min-width:0}
+#gq-area input,#gq-area select{box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:.55rem .6rem;border:1px solid #737b74;border-radius:0;background-color:#fff;color:#262724;font:inherit}
+#gq-area input[aria-invalid=true]{border:2px solid #983e23}
+#gq-area :focus-visible,#gq-to-area:focus-visible{outline:3px solid #204ab1;outline-offset:3px}
+#gq-area output{display:block;margin-top:1rem;font:600 1.18rem/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#33493b}
+@media(min-width:44rem){#gq-area .gq-area-row{grid-template-columns:2fr 3fr;align-items:end}#gq-area [data-area-mode=cm]:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}}
 #gq-note table{width:100%;max-width:32rem;border-collapse:collapse;margin:1.25em 0 1.75em;font:inherit;color:inherit;font-variant-numeric:tabular-nums}
 #gq-note caption,#gq-note h3{font:600 1.125rem/1.6 system-ui,sans-serif;text-align:start;color:inherit;letter-spacing:normal}
 #gq-note td,#gq-note th{padding:.4em .5em;border-bottom:1px solid #c7ccc7;color:inherit;font:inherit;text-align:start}
@@ -174,7 +211,16 @@ export function describeWork(html, locale, slug) {
   assert(next.includes('<title>'+title+'</title>') && next.includes('content="'+title+'"'),slug);
   assert.equal(next.split('content="'+description+'"').length,3,slug);
   assert.equal(html.split('</main>').length,2,slug);
-  return next+style+(slug==='sill'?areaStyle:slug==='forma'?sofaStyle:'')+'\n'+html.slice(head.length).replace('</main>',body+'\n</main>');
+  let main = html.slice(head.length);
+  if (slug === 'sill') {
+    // The link is outside the estimator form. No script is needed for the tables.
+    const heading = '<h2 tabindex="-1" data-en="Plan your space">'+(en?'Plan your space':'空間規劃試算')+'</h2>';
+    assert.equal(main.split(heading).length,2);
+    main = main.replace(heading, heading+'\n            <a id="gq-to-area" href="#gq-note">'+
+      (en?'Area conversion and tables':'坪數換算與對照表')+' ↓</a>');
+  }
+  const module = slug==='sill'?'\n<script type="module" src="./area-converter.mjs"></script>':'';
+  return next+style+(slug==='sill'?areaStyle:slug==='forma'?sofaStyle:'')+'\n'+main.replace('</main>',body+module+'\n</main>');
 }
 
 function switchReference(en) {
