@@ -170,6 +170,10 @@ function areaReference(en) {
 }
 
 const areaStyle = `<style>
+#gq-jump{display:inline-flex;align-items:center;box-sizing:border-box;min-height:44px;max-width:100%;margin:0 0 .65rem;color:#784329;font:550 1rem/1.5 system-ui,sans-serif;text-decoration:underline;text-underline-offset:.24em;overflow-wrap:anywhere}
+#gq-jump:focus-visible,#gq-note:focus-visible{outline:3px solid #204ab1;outline-offset:3px}
+#gq-note:focus-visible{outline-offset:-4px}
+@media print{#gq-jump{display:none}}
 #gq-to-area{display:inline-flex;min-height:44px;align-items:center;max-width:100%;padding-block:.35rem;font:500 1rem/1.5 system-ui,sans-serif;text-decoration:underline;text-underline-offset:.22em}
 @media print{#gq-to-area{display:none}}
 #gq-note,#gq-area{scroll-margin-top:1.25rem}
@@ -189,6 +193,25 @@ const areaStyle = `<style>
 #gq-note thead th{font-weight:600}
 </style>`;
 
+// A search visit starts at the top of the work, outside the gallery and
+// its product controls. Link the static tables before the first visual.
+export function converterLink(main, en, slug) {
+  const entry = {
+    'paper-light': [/<a class="primary" href="#quote">[^<]+<span aria-hidden="true">↗<\/span><\/a>/g,
+      '名片尺寸與像素換算', 'Business card sizes and pixels'],
+    'afterimage-press': [/<p class="intro">[^<]+<\/p>/g,
+      'A3、A2 海報尺寸與像素', 'A3 and A2 poster sizes'],
+    sill: [/<\/h1>/g, '用長寬或面積換算坪數', 'Convert room size to ping']
+  };
+  if (!Object.hasOwn(entry, slug)) return main;
+  const [pattern, zhLabel, enLabel] = entry[slug];
+  assert.equal(main.match(pattern)?.length, 1, slug+' introduction changed');
+  assert(!main.includes('id="gq-jump"'), slug+' already has a shortcut');
+  const label = en ? enLabel : zhLabel;
+  return main.replace(pattern, '$&\n      <a id="gq-jump" href="#gq-note">'+
+    label+'<span aria-hidden="true"> ↓</span></a>');
+}
+
 export function describeWork(html, locale, slug) {
   if (!Object.hasOwn(notes,slug)) return html;
   const en = locale === 'en';
@@ -199,7 +222,8 @@ export function describeWork(html, locale, slug) {
   const link = related?related[en?2:1]:(en?'Explore other interactive sites':'瀏覽其他互動網站案例');
   const print = printWorks.includes(slug);
   const example = print ? () => printReference(en,slug) : {forma:sofaReference, keyform:switchReference}[slug];
-  const body = `<aside id="gq-note" aria-labelledby="gq-question">
+  const focus = print || slug==='sill' ? ' tabindex="-1"' : '';
+  const body = `<aside id="gq-note" aria-labelledby="gq-question"${focus}>
   <h2 id="gq-question">${question}</h2>
   <p>${first}</p>${slug==='sill'?'\n  '+areaReference(en):''}
   <p>${second}</p>${example?'\n  '+example(en):''}
@@ -215,7 +239,7 @@ export function describeWork(html, locale, slug) {
   assert(next.includes('<title>'+title+'</title>') && next.includes('content="'+title+'"'),slug);
   assert.equal(next.split('content="'+description+'"').length,3,slug);
   assert.equal(html.split('</main>').length,2,slug);
-  let main = html.slice(head.length);
+  let main = converterLink(html.slice(head.length),en,slug);
   if (print) {
     const css = '<link rel="stylesheet" href="/print-dimensions.css">\n';
     const module = '<script type="module" src="/print-dimensions.mjs"></script>';

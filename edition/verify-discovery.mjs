@@ -48,6 +48,26 @@ for(const url of sitemap) {
     assert.equal(await read('edition.css'),await readFile(new URL('./edition.css',import.meta.url),'utf8'));
     for(const work of guidedWorks) assert(html.includes('href="./works/'+work+'/"'),url+' '+work);
   }
+  if (printWorks.includes(slug) || slug === 'sill') {
+    const link = '<a id="gq-jump" href="#gq-note">';
+    const stop = slug==='sill' ? '<section id="work"' :
+      slug==='paper-light' ? '<figure class="paper-plate">' : '<p class="formats">';
+    const at=html.indexOf(link);
+    assert.equal(html.split('id="gq-jump"').length,2,url);
+    assert(at>html.indexOf('</h1>') && at<html.indexOf(stop) && at<html.indexOf('<form'),url);
+    assert.equal(html.split('href="#gq-note"').length,3,url);
+    assert.equal(html.split('id="gq-note"').length,2,url);
+    assert(html.includes('<aside id="gq-note" aria-labelledby="gq-question" tabindex="-1">'),url);
+    const label = html.slice(at + link.length,html.indexOf('<span',at));
+    const [zh,en] = {
+      'paper-light':['名片','Business card'],
+      'afterimage-press':['海報','poster'],
+      sill:['坪數','ping']
+    }[slug];
+    assert(label.includes(locale==='en'?en:zh),url);
+  } else {
+    assert(!html.includes('id="gq-jump"'),url);
+  }
   if(!guidedWorks.includes(slug))continue;
   guides++;
   const note=html.match(/<aside id="gq-note"[^>]*>(.*?)<\/aside>/s)?.[1];
