@@ -89,6 +89,11 @@ ${projects.map(([slug,zh,name,category,type,photo,detail,detailEn],idx)=>`      
           </div>
         </a>`).join('\n')}
       </div>
+      <nav class="print-tools" aria-label="${t('印刷完稿工具','Print preparation tools')}">
+        <strong>${t('印刷尺寸換算','Print dimensions')}</strong>
+        <a href="./works/paper-light/">${t('名片尺寸與出血','Business card size and bleed')} ↗</a>
+        <a href="./works/afterimage-press/">${t('A3、A2 海報尺寸與像素','A3 and A2 poster sizes in pixels')} ↗</a>
+      </nav>
     </section>
   </main>
   <footer><a class="mark" href="#top">${sign}GlossQuote</a>

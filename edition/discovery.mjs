@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { printEntry, printNotes, printReference } from './print-reference.mjs';
 
 // These are working examples from the interactive sites. Keep them in the
 // Visuals build only. The Studio apps also use the original product templates.
@@ -88,10 +89,12 @@ const notes = {
       'For a smooth keystroke on rapid repeats, start with Ember Linear. For a distinct bump as you press down, try Amber Tactile. If you type late at night, Frost Silent cushions the impact when the key bottoms out.',
       'Select Explode to see the hot-swap switches beneath the keycaps. Keep the Graphite case, Porcelain caps and Standard kit. Changing only the switches brings the demo total to NT$ 4,280 for Linear, NT$ 4,660 for Tactile or NT$ 4,860 for Silent.'
     ]
-  }
+  },
+  ...printNotes
 };
 
 export const guidedWorks = Object.keys(notes);
+export const printWorks = Object.keys(printNotes);
 
 // The app commit stays traceable when rebuilding only the public HTML.
 export async function discoveryRelease(site) {
@@ -194,7 +197,8 @@ export function describeWork(html, locale, slug) {
   const related = work.related;
   const href = '/'+locale+'/'+(related?'works/'+related[0]+'/':'#works');
   const link = related?related[en?2:1]:(en?'Explore other interactive sites':'瀏覽其他互動網站案例');
-  const example = {forma:sofaReference, keyform:switchReference}[slug];
+  const print = printWorks.includes(slug);
+  const example = print ? () => printReference(en,slug) : {forma:sofaReference, keyform:switchReference}[slug];
   const body = `<aside id="gq-note" aria-labelledby="gq-question">
   <h2 id="gq-question">${question}</h2>
   <p>${first}</p>${slug==='sill'?'\n  '+areaReference(en):''}
@@ -212,6 +216,11 @@ export function describeWork(html, locale, slug) {
   assert.equal(next.split('content="'+description+'"').length,3,slug);
   assert.equal(html.split('</main>').length,2,slug);
   let main = html.slice(head.length);
+  if (print) {
+    const css = '<link rel="stylesheet" href="/print-dimensions.css">\n';
+    const module = '<script type="module" src="/print-dimensions.mjs"></script>';
+    return next+css+printEntry(main,en,slug).replace('</main>',body+'\n'+module+'\n</main>');
+  }
   if (slug === 'sill') {
     // The link is outside the estimator form. No script is needed for the tables.
     const heading = '<h2 tabindex="-1" data-en="Plan your space">'+(en?'Plan your space':'空間規劃試算')+'</h2>';

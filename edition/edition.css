@@ -44,6 +44,11 @@ h1{font:italic 400 clamp(140px,15.7vw,410px)/1.04 "Times New Roman",Times,serif;
 .feature{margin-left:auto;gap:12px;min-height:46px;font-size:14px;letter-spacing:.08em}
 .feature em{font-style:normal;font-size:18px;font-weight:600;letter-spacing:.06em}
 #works{padding:clamp(64px,7vw,145px) var(--edge) clamp(85px,10vw,180px);outline:none}
+.print-tools{flex-wrap:wrap;gap:.3rem 2rem;margin-top:clamp(2rem,5vw,5rem);border-top:1px solid #1f201f55;padding-top:1.5rem}
+.print-tools strong{margin-right:auto;font-size:1.25rem}
+.print-tools a{justify-content:flex-start;overflow-wrap:anywhere;font-size:1rem;text-decoration:underline;text-underline-offset:.25em}
+.print-tools a:focus-visible{outline-color:#204ab1}
+@media(max-width:50rem){.print-tools{display:grid;justify-items:start}}
 .heading{justify-content:space-between;margin-bottom:clamp(28px,4vw,68px);align-items:baseline}
 h2{font-size:clamp(31px,4vw,84px);letter-spacing:-.05em;font-weight:550}
 h2 sup{display:inline-block;vertical-align:top;margin: .5em 0 0 .55em;font-size:.39em}
