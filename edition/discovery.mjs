@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { printEntry, printNotes, printReference } from './print-reference.mjs';
+import { compareGlass, glassNotes } from './glass-reference.mjs';
 
 // These are working examples from the interactive sites. Keep them in the
 // Visuals build only. The Studio apps also use the original product templates.
@@ -90,11 +91,13 @@ const notes = {
       'Select Explode to see the hot-swap switches beneath the keycaps. Keep the Graphite case, Porcelain caps and Standard kit. Changing only the switches brings the demo total to NT$ 4,280 for Linear, NT$ 4,660 for Tactile or NT$ 4,860 for Silent.'
     ]
   },
-  ...printNotes
+  ...printNotes,
+  ...glassNotes
 };
 
 export const guidedWorks = Object.keys(notes);
 export const printWorks = Object.keys(printNotes);
+export const archiveGuides = [...printWorks, ...Object.keys(glassNotes)];
 
 // The app commit stays traceable when rebuilding only the public HTML.
 export async function discoveryRelease(site) {
@@ -239,6 +242,8 @@ export function describeWork(html, locale, slug) {
   assert(next.includes('<title>'+title+'</title>') && next.includes('content="'+title+'"'),slug);
   assert.equal(next.split('content="'+description+'"').length,3,slug);
   assert.equal(html.split('</main>').length,2,slug);
+  // The archived PRISM page only accepts external CSS from its own origin.
+  if (slug === 'prism-materials') return next+compareGlass(html.slice(head.length),en,question,first,second);
   let main = converterLink(html.slice(head.length),en,slug);
   if (print) {
     const css = '<link rel="stylesheet" href="/print-dimensions.css">\n';

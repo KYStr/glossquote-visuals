@@ -94,6 +94,12 @@ ${projects.map(([slug,zh,name,category,type,photo,detail,detailEn],idx)=>`      
         <a href="./works/paper-light/">${t('名片尺寸與出血','Business card size and bleed')} ↗</a>
         <a href="./works/afterimage-press/">${t('A3、A2 海報尺寸與像素','A3 and A2 poster sizes in pixels')} ↗</a>
       </nav>
+      <nav class="print-tools" aria-label="${t('空間規劃參考','Room planning guides')}">
+        <strong>${t('空間規劃','Room planning')}</strong>
+        <a href="./works/sill/">${t('長寬換算坪數','Room area in ping')} ↗</a>
+        <a href="./works/forma/">${t('沙發尺寸與試擺','Sofa fit and layout')} ↗</a>
+        <a href="./works/prism-materials/">${t('長虹玻璃與霧面玻璃','Reeded vs frosted glass')} ↗</a>
+      </nav>
     </section>
   </main>
   <footer><a class="mark" href="#top">${sign}GlossQuote</a>
