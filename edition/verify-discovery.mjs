@@ -172,6 +172,35 @@ for(const url of sitemap) {
     for(const value of (locale==='en'?['2,565,000','3,810,000','2,607,750','3,873,500']:['256 萬 5,000','381 萬','260 萬 7,750','387 萬 3,500'])) assert(note.includes(value),value);
   }
   if(slug==='forma'){
+    const fit='sofa-fit.mjs';
+    const source=await readFile(join(import.meta.dirname,fit),'utf8');
+    assert.equal(await read(fit),source,url);
+    assert.equal(html.split('src="/sofa-fit.mjs"').length,2,url);
+    const toFit='id="gq-fit-link" href="#gq-fit"';
+    assert.equal(html.split(toFit).length,2,url);
+    assert(html.indexOf('id="pieces"') < html.indexOf(toFit) && html.indexOf(toFit) < html.indexOf('id="collection"'),url);
+    assert.equal(note.split('id="gq-fit" tabindex="-1"').length,2,url);
+    const lang=locale==='en'?'en':'zh-Hant';
+    assert(note.includes('<fieldset id="gq-fit-fields" lang="'+lang+'" disabled>'),url);
+    assert(note.includes('role="status" aria-atomic="true"') && note.includes('type="button" data-fit-reset'),url);
+    assert(note.includes('KIVIK') && note.includes('Gislatorp') && note.includes('240 − 10 − 10'),url);
+    assert(note.includes(locale==='en'?'outside widths including the arms':'含扶手的外寬'),url);
+    assert(!note.includes('<form') && !note.includes('data-en='),url);
+    assert.equal(note.split('aria-describedby="gq-fit-tip"').length,5,url);
+    const {defaults,measure}=await import(pathToFileURL(join(site,fit)));
+    assert.deepEqual(defaults,{wall:'240',side:'10',two:'190',three:'228'});
+    for(const [key,value] of Object.entries(defaults)){
+      const id='gq-fit-'+key;
+      assert.equal(note.split('id="'+id+'"').length,2,url);
+      assert(note.includes('<label for="'+id+'">') && note.includes('<input id="'+id+'" type="text" inputmode="decimal" autocomplete="off" value="'+value+'"'),url);
+    }
+    const lines=[...note.matchAll(/<p data-fit-line>(.*?)<\/p>/g)].map(x=>x[1]);
+    assert.deepEqual(lines,measure(defaults,locale==='en').lines,url);
+    assert.deepEqual(lines.map(line=>line.match(/\d+/g)),[['220'],['190','30'],['228','8'],['224','4']],url);
+    if(locale==='zh-hant'){
+      assert(title.includes('沙發尺寸') && title.includes('房間照片試擺'),url);
+      assert(desc.includes('牆面淨寬') && desc.includes('模擬家具擺設'),url);
+    }
     assert(html.includes('224 × 96 × 76 cm'));
     assert(html.includes('84 × 84 × 36 cm'));
     const furniture = await read(path+'furniture.mjs');

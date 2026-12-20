@@ -38,7 +38,7 @@ async function copy(source,path) {
 }
 await copy(original,'');
 await put('edition.css',null,join(repo,'edition/edition.css'));
-for (const asset of ['print-dimensions.css','print-dimensions.mjs']) await put(asset,null,join(repo,'edition',asset));
+for (const asset of ['print-dimensions.css','print-dimensions.mjs','sofa-fit.mjs']) await put(asset,null,join(repo,'edition',asset));
 // The archive already provides both locales, assets, canonical links and sitemap entries.
 for (const locale of ['zh-hant','en']) for (const slug of archiveGuides) {
   const file=locale+'/works/'+slug+'/index.html';
