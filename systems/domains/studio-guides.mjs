@@ -140,7 +140,7 @@ export const guides = [
       },
       heading: '客戶多要四組社群圖，為什麼只多了 9,400 元？',
       steps: [
-        ['找出舊版少了哪一列', '在映樣的「版本紀錄」選 V.01。這版 只有前三項，共 78,000 元。讀取客戶回饋後，回到 V.02 草稿，核對最後一項是四組社群圖文套版。'],
+        ['找出舊版少了哪一列', '在映樣的「版本紀錄」選 V.01。這版只有前三項，共 78,000 元。讀取客戶回饋後，回到 V.02 草稿，核對最後一項是四組社群圖文套版。'],
         ['先加項目，再算整案折扣', '新增 14,000 元後，小計為 92,000 元。整份報價打 95 折，折扣欄填 5。扣掉 4,600 元後是 87,400 元，比舊版多 9,400 元。只對新增項目打折會算出不同的總額。'],
         ['用客戶的畫面核對', '按「送交客戶檢閱」，再按「切換至客戶檢閱」。核對版本、交付範圍、總額與期限。還要調整時可以「要求修改」。這次先走確認流程。'],
         ['確認哪一版可以下載', '依序按「確認報價」和「確認並鎖定」。V.02 鎖定後，選「下載定稿 · HTML」。在這份試用的付款安排中，簽核時和尾款各為 43,700 元。試用不會寄給真實客戶或收款。']
@@ -259,9 +259,9 @@ export const guides = [
       heading: '怎麼知道同一位技師有沒有被排到兩次？',
       steps: [
         ['確認時間和技師', '在「客服派工」找到 R-1053，按「指派」。保留當天 17:00 這個時段。陳柏宇已排 R-1046，這一格會顯示衝突。選可指派的林子安，按「確認指派」。'],
-        ['跟著工單編號接案', '切到「技師出勤」，選林子安和同一天。找到 R-1053 的工單明細，依序按「確認接案」和「確認到場」。如果畫面先列出其他行程，回到這個編號繼續。'],
-        ['分兩列回報工料', '在「填寫工料與完工摘要」選工資，名稱填「檢修」、數量 1、單價 800。按「新增工料」，類別改材料，填「零件」、數量 2、單價 250。摘要可填「已完成示範檢修」。核對合計 1,300 元，再按「提交完工，送主管核對」。'],
-        ['只核對剛才那張單', '打開「主管核帳」，從「待核對工單」選 R-1053。確認材料單價 250 元、數量 2、合計 500 元。連同工資共 1,300 元，勾選核對後按「確認結案」，再從紀錄開啟「列印完工單」。']
+        ['跟著工單編號接案', '指派後按「前往技師端」。核對工單是 R-1053、技師是林子安，依序按「確認接案」和「確認到場」。系統會直接打開這張單的「完工回報」。'],
+        ['分兩列回報工料', '在「工料明細」選工資，名稱填「檢修」、數量 1、單價 800。按「新增工料」，類別改材料，填「零件」、數量 2、單價 250。摘要可填「已完成示範檢修」。核對合計 1,300 元，再按「提交完工，送主管核對」。'],
+        ['只核對剛才那張單', '按「前往主管核對」，核對畫面上的單號是 R-1053。確認材料單價 250 元、數量 2、合計 500 元。連同工資共 1,300 元，勾選核對後按「確認結案」，再按「列印完工單」。']
       ],
       question: '比較派工系統時，除了總金額還要查什麼？',
       answer: '試著依工單編號找回原本的預約時段、接案和到場時間、負責技師、每列工料與最後的核帳狀態。交班時，這些欄位能幫下一位同事分清楚哪張單還在等主管核對，哪張已經結案。此試用不會派出真實技師。',
@@ -287,9 +287,9 @@ export const guides = [
       heading: 'Does the system flag a double booking?',
       steps: [
         ['Check the time and technician', 'In Dispatch find R-1053 and select Assign. Keep today at 17:00. Bo Chen has R-1046 in that window and appears as booked. Choose Ian Lin and select Confirm assignment.'],
-        ['Follow the same order number', 'In Field choose Ian Lin and the same date. Open the details for R-1053, then select Accept job and Check in, in that order. If another stop appears first, return to R-1053 to continue.'],
-        ['Record the charges separately', 'Open Complete report. Enter one labor item named Visit at 800. Select Add item, switch to Part and enter two units named Part at 250 each. Use “Demo visit complete” for the summary. Check NT$1,300, then select Submit for review.'],
-        ['Review one order at a time', 'Go to Billing and find R-1053 under Awaiting review. Two parts at NT$250 come to NT$500. Including labor, the order totals NT$1,300. Tick the verification box and select Close order. Open the record and choose Print report.']
+        ['Follow the same order number', 'Select Open in field view. Check that R-1053 is assigned to Ian Lin. Select Accept job, then Check in. The Service report form for this order opens automatically.'],
+        ['Record the charges separately', 'Under Labor &amp; parts, enter one labor item named Visit at 800. Select Add item, switch to Part and enter two units named Part at 250 each. Use “Demo visit complete” for the summary. Check NT$1,300, then select Submit for review.'],
+        ['Review one order at a time', 'Select Open billing desk and verify the order number is R-1053. Two parts at NT$250 come to NT$500. Including labor, the order totals NT$1,300. Tick the verification box and select Close order. Select Print report on the closed order.']
       ],
       question: 'What should a dispatcher be able to look up later?',
       answer: 'Use the order number to find the original appointment, acceptance, arrival, technician, itemized charges and final review status. This helps the next shift separate submitted reports from closed orders. The trial never dispatches a real technician.',

@@ -218,6 +218,26 @@ test('repair guide rejects an occupied technician and closes exactly one matchin
   }
 });
 
+test('the repair guide follows the open work order instead of another visit on the route',async t=>{
+  const get=await setup(t);
+  // After each command the active order is reopened. On arrival its panel already
+  // contains the report form. The separate next-stop action belongs to the route.
+  for(const suffix of ['', '?lang=en']){
+    const {body}=await get('/guides/repair-dispatch/'+suffix);
+    const instructions=body.split('<ol>')[1].split('</ol>')[0].replaceAll('&amp;', '&');
+    const actions=suffix ? ['Open in field view','Accept job','Check in','Service report','Labor & parts',
+      'Add item','Submit for review','Open billing desk','Close order','Print report'] :
+      ['前往技師端','確認接案','確認到場','完工回報','工料明細','新增工料','提交完工，送主管核對','前往主管核對','確認結案','列印完工單'];
+    let start=0;
+    for (const label of actions) {
+      const found = instructions.indexOf(label,start);
+      assert.ok(found>=start,label);
+      start=found+label.length;
+    }
+    assert.doesNotMatch(instructions,/Complete report|填寫工料與完工摘要/);
+  }
+});
+
 test('stock example still matches the initial ledger', () => {
   const beans = seed().lots.find(lot => lot.id === 'ID-008');
   assert.equal(beans.available,64);
