@@ -5,7 +5,7 @@ import { readFile, access } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { origin, gallery } from './gallery.mjs';
-import { guidedWorks, discoveryRelease } from './discovery.mjs';
+import { guidedWorks, discoveryRelease, printWorks } from './discovery.mjs';
 
 const site=resolve(process.argv[2] || '.runs/edition/site');
 const read=path=>readFile(join(site,path),'utf8');
@@ -45,6 +45,7 @@ for(const url of sitemap) {
   descriptions.add(desc);
   if (path===locale+'/') {
     assert.equal(html,gallery(locale));
+    assert.equal(await read('edition.css'),await readFile(new URL('./edition.css',import.meta.url),'utf8'));
     for(const work of guidedWorks) assert(html.includes('href="./works/'+work+'/"'),url+' '+work);
   }
   if(!guidedWorks.includes(slug))continue;
@@ -55,12 +56,46 @@ for(const url of sitemap) {
   assert(head.includes('property="og:description" content="'+desc+'"'),url);
   assert(!/<script|\bhidden\b|display:none/i.test(note),url);
   const links = [...note.matchAll(/<a href="([^"]+)"/g)].map(match => new URL(match[1],url));
-  assert.equal(links.length,slug === 'sill' ? 2 : 1);
+  assert.equal(links.length,slug === 'sill' || printWorks.includes(slug) ? 2 : 1);
   for(const next of links) {
     if (next.hash) assert(html.includes('id="'+next.hash.slice(1)+'"') || next.hash === '#works',url);
     const destination = new URL(next);
     destination.hash='';
     assert(sitemap.includes(destination.href) && destination.pathname.startsWith('/'+locale+'/'),url);
+  }
+  if (printWorks.includes(slug)) {
+    const card=slug==='paper-light';
+    const before=html.slice(0,html.indexOf('<aside id="gq-note"'));
+    assert(before.includes(card?'<dd>90 × 54 mm</dd>':'<option value="A3">A3 · 297 × 420 mm</option>'),url);
+    if(!card)assert(before.includes('<option value="A2">A2 · 420 × 594 mm</option>'),url);
+    assert.equal((before.match(/id="gq-to-print" href="#gq-note"/g)||[]).length,1,url);
+    assert(before.indexOf('id="gq-to-print"')<before.indexOf('<form') && before.includes('</form>'),url);
+    assert(!/<style\b| style=/.test(html) && head.includes("style-src 'self';") && head.includes("connect-src 'none';"),url);
+    assert.equal((head.match(/href="\/print-dimensions\.css"/g)||[]).length,1,url);
+    assert.equal((html.match(/<script type="module" src="\/print-dimensions\.mjs"><\/script>/g)||[]).length,1,url);
+    for (const file of ['print-dimensions.css','print-dimensions.mjs']) {
+      const bytes=await read(file);
+      assert.equal(bytes,await readFile(new URL('./'+file,import.meta.url),'utf8'),file);
+      assert(!/\b(?:fetch|sendBeacon|XMLHttpRequest|WebSocket|localStorage|sessionStorage|cookie|innerHTML|eval|url|@import)\b/.test(bytes),file);
+    }
+    const picker=note.match(/<template id="gq-print-template">([\s\S]*?)<\/template>/)?.[1];
+    assert(picker?.includes('aria-live="polite"') && !/<form|\sname=|\son\w+=/i.test(picker),url);
+    assert.deepEqual([...picker.matchAll(/data-print="(\w+)"/g)].map(m=>m[1]),
+      [...(card?[]:['format']),'orientation','bleed','ppi']);
+    assert(picker.includes(card?'data-fixed="card"':'<option>A3</option><option>A2</option>'),url);
+    assert(picker.includes('value="'+(card?'landscape':'portrait')+'" selected'),url);
+    assert(picker.includes('value="'+(card?'1':'3')+'"') && picker.includes('value="300"'),url);
+    const text=note.replace(/<template.*?<\/template>/s,'');
+    assert(text.includes('25.4') && text.includes('300 PPI') && text.includes('<caption>'),url);
+    assert.equal((text.match(/scope="col"/g)||[]).length,3,url);
+    assert.equal((text.match(/scope="row"/g)||[]).length,card?2:4,url);
+    const cases=card?[[90,54],[92,56]]:[[297,420],[303,426],[420,594],[426,600]];
+    for(const sides of cases) {
+      const px=sides.map(mm=>Math.ceil(mm*300/25.4));
+      assert(text.includes('<td>'+sides.join(' × ')+'</td><td>'+px.join(' × ')+'</td>'),url);
+    }
+    assert.deepEqual(links.map(a=>a.href),[url+(card?'#quote':'#print'),origin+'/'+locale+'/works/'+
+      (card?'afterimage-press':'paper-light')+'/'],url);
   }
   if(slug==='sill'){
     assert.equal((html.match(/id="gq-to-area" href="#gq-note"/g)||[]).length,1,url);
