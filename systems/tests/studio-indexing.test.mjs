@@ -5,10 +5,16 @@ import { request } from 'node:http';
 import { createSystemServer } from '../server.mjs';
 import { seed, apply as inventory } from '../domains/stockroom.mjs';
 import { seed as restaurant, apply } from '../domains/ember.mjs';
+import { seed as quote, apply as proof } from '../domains/proof.mjs';
+import { calculate, services as deliverables } from '../public/proof/quote.mjs';
+import { seed as salon, apply as bloom } from '../domains/bloom.mjs';
+import { nowInTaipei, plusDays, slots, serviceById } from '../public/bloom/schedule.mjs';
+import { seed as orders, apply as relay } from '../domains/relay.mjs';
 
 const host = 'demo.glossquote.com';
 const origin = 'https://' + host;
-const guides = ['/guides/restaurant-pos/', '/guides/class-waitlist/', '/guides/inventory-shortage/', '/guides/housekeeping-handover/'];
+const additions = ['/guides/design-quote/', '/guides/salon-booking/', '/guides/repair-dispatch/'];
+const guides = ['/guides/restaurant-pos/', '/guides/class-waitlist/', '/guides/inventory-shortage/', '/guides/housekeeping-handover/', ...additions];
 const pages = ['/', ...guides].flatMap(path => [path,path + '?lang=en']);
 
 async function setup(t, domain = host) {
@@ -71,6 +77,9 @@ test('only bilingual Studio editorial pages appear in the sitemap and link to on
     } else {
       assert.equal(page.headers['set-cookie'],undefined);
       assert.doesNotMatch(page.body,/<script|\/api\/|\/team\//);
+      for (const route of guides) if (route!==base) {
+        assert.equal(page.body.split('href="'+route+(english?'?lang=en':'')+'"').length,2);
+      }
       assert.match(page.body,/<ol>/);
       assert.ok(page.body.includes(`href="/${english ? '?lang=en' : ''}#systems"`));
     }
@@ -82,6 +91,7 @@ test('trial apps, teams, APIs, alternate URLs, previews and errors retain noinde
   const get = await setup(t);
   const paths = ['/index.html','/?q=test','/?lang=en&other=1','/team/','/api/team/me','/api/stockroom',
     '/api/studio-pages','/api/studio-guides','/guides/','/guides/class-waitlist/?draft=1','/not-found',
+    ...additions.flatMap(path=>[path+'?workspace=demo',path+'?lang=en&draft=1',path+'index.html']),
     '/guides/restaurant-pos/?team=example','/guides/restaurant-pos/?lang=en&draft=1',
     ...['ember','stockroom','bloom','relay','kiln','proof','morrow','pogo','sill','keyform','pelagic','groove',
       'halo','foldwood','aperture','forma','ridge','patch','sillage','bonbon','turbine','stillroom','loaf','stay']
@@ -101,7 +111,7 @@ test('trial apps, teams, APIs, alternate URLs, previews and errors retain noinde
   for (const path of pages) assert.equal((await preview(path)).headers['x-robots-tag'],'noindex, nofollow');
 });
 
-function readCheck(body,project,suffix,count) {
+function readCheck(body,project,suffix,count,rowCount=4) {
   const article = body.split('<article class="frame workflow">')[1].split('</article>')[0];
   const target = 'href="/'+project+'/'+suffix+'"';
   assert.equal(article.split(target).length,3);
@@ -112,13 +122,101 @@ function readCheck(body,project,suffix,count) {
   assert.match(article,/<caption>[^<]+<\/caption>/);
   assert.equal((article.match(/<th scope="col">/g)||[]).length,count);
   const rows = [...article.matchAll(/<tr><th scope="row">[^<]+<\/th>(.*?)<\/tr>/g)];
-  assert.equal(rows.length,4);
+  assert.equal(rows.length,rowCount);
   return rows.map(([,cells]) => {
     const values = [...cells.matchAll(/<td>([^<]+)<\/td>/g)].map(([,value])=>value);
     assert.equal(values.length,count-1);
     return values;
   });
 }
+
+test('quote guide agrees with V.01, draft lines, client approval and payment schedule',async t=>{
+  const get=await setup(t);
+  const state=quote();
+  const [initial,draft]=state.versions;
+  assert.equal(initial.status,'changes');
+  assert.equal(draft.status,'draft');
+  assert.equal(calculate(initial).total,78000);
+  const {items,discount,validUntil,version}=draft;
+  const {subtotal,deduction,total}=calculate(draft);
+  assert.deepEqual([version,discount,subtotal,deduction,total],[2,5,92000,4600,87400]);
+  const submitted=proof(state,'send',{items,discount,validUntil,version});
+  assert.throws(()=>proof(submitted,'approve',{version:1}));
+  const approved=proof(submitted,'approve',{version});
+  assert.equal(approved.versions.at(-1).status,'approved');
+  assert.deepEqual(approved.contract.installments.map(line=>line.amount),[43700,43700]);
+  assert.throws(()=>proof(approved,'revise',{version}));
+  const format=n=>n.toLocaleString('en-US');
+  for (const suffix of ['','?lang=en']){
+    const {body}=await get('/guides/design-quote/'+suffix);
+    const rows=readCheck(body,'proof',suffix,3,7);
+    for (const [i,line] of items.entries()){
+      assert.deepEqual(rows[i],[line.quantity+' × '+format(line.price),format(line.price*line.quantity)]);
+      const name=deliverables.find(service=>service.id===line.service)[suffix?'en':'zh'];
+      assert(body.includes('<th scope="row">'+name+'</th>'));
+    }
+    assert.deepEqual(rows.slice(-3).map(cells=>cells.at(-1)),[format(subtotal),'−'+format(deduction),format(total)]);
+    for (const amount of [total-calculate(initial).total,...approved.contract.installments.map(x=>x.amount)]) assert(body.includes(format(amount)));
+    assert(body.includes('V.02') && body.includes('V.01') && body.includes('5%'));
+  }
+});
+
+test('salon guide matches actual free starts, lunch break, closing, changes and cancellation',async t=>{
+  const get=await setup(t);
+  const state=salon(), now=nowInTaipei(), date=plusDays(now.date,2), stylist='Mina';
+  const available=service=>slots(state.events,{date,stylist,duration:serviceById(service).duration},now);
+  assert.deepEqual(['cut','color'].map(k=>serviceById(k).duration),[60,150]);
+  assert(available('cut').includes(720));
+  assert(!available('color').includes(720));
+  assert(available('color').includes(840));
+  assert.equal(available('color').at(-1),1020);
+  const starts=()=>[720,840,870,900].map(start=>available('cut').includes(start));
+  assert.deepEqual(starts(),[true,true,true,true]);
+  bloom(state,'book',{date,stylist,start:720,service:'cut',alias:'Leaf'});
+  const id=state.events.at(-1).id;
+  assert.deepEqual(starts(),[false,true,true,true]);
+  bloom(state,'reschedule',{id,date,start:840,revision:1});
+  assert.equal(state.events.at(-1).id,id);
+  assert.deepEqual(starts(),[true,false,false,true]);
+  bloom(state,'cancel',{id,revision:2});
+  assert.deepEqual(starts(),[true,true,true,true]);
+  for (const suffix of ['','?lang=en']){
+    const {body}=await get('/guides/salon-booking/'+suffix);
+    const rows=readCheck(body,'bloom',suffix,3);
+    assert.deepEqual(rows.map(cells=>cells[0]),['12:00–13:00','12:00–14:30','14:00–16:30','17:30–20:00']);
+    assert.deepEqual(rows.map(cells=>cells[1]===(suffix?'Yes':'可以')),[true,false,true,false]);
+    for(const time of ['14:30','15:00','17:00','19:30']) assert(body.includes(time));
+  }
+});
+
+test('repair guide rejects an occupied technician and closes exactly one matching report',async t=>{
+  const get=await setup(t);
+  const state=orders();
+  const id='R-1053',tech='lin',job=state.jobs.find(j=>j.id===id);
+  const {date,slot,area,device}=job;
+  assert.deepEqual([slot,area,device,job.status],['17:00','songshan','ac','pending']);
+  assert.equal(state.jobs.find(j=>j.id==='R-1046').tech,'chen');
+  assert.throws(()=>relay(state,'assign',{id,date,slot,tech:'chen'}),/technician is booked/);
+  relay(state,'assign',{id,date,slot,tech});
+  relay(state,'accept',{id,tech});
+  relay(state,'arrive',{id,tech});
+  const items=[{kind:'labor',name:'Visit',price:800,qty:1},{kind:'part',name:'Part',price:250,qty:2}];
+  relay(state,'finish',{id,tech,items,summary:'Demo visit complete'});
+  assert.equal(job.total,1300);
+  assert.equal(job.status,'review');
+  assert.throws(()=>relay(state,'close',{id,total:1050}));
+  relay(state,'close',{id,total:1300});
+  assert.equal(job.status,'closed');
+  assert.throws(()=>relay(state,'close',{id,total:1300}));
+  for (const suffix of ['','?lang=en']){
+    const {body}=await get('/guides/repair-dispatch/'+suffix);
+    const rows=readCheck(body,'relay',suffix,3,5);
+    const index=Number(!!suffix);
+    for (const value of [id,'R-1046',state.crew[tech][index],state.crew.chen[index],job.issue[index],slot,'19:00']) assert(body.includes(value),value);
+    assert.deepEqual(rows.slice(-3).map(cells=>Number(cells[1].replace(/\D/g,''))),[800,500,1300]);
+    assert(rows[3][0].includes('2 × 250'));
+  }
+});
 
 test('stock example still matches the initial ledger', () => {
   const beans = seed().lots.find(lot => lot.id === 'ID-008');

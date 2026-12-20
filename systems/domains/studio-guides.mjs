@@ -118,6 +118,185 @@ export const guides = [
     }
   },
   {
+    slug: 'design-quote', project: 'proof',
+    zh: {
+      title: '設計報價單格式範例，從品項、折扣到客戶簽核',
+      description: '用一份活動設計報價單，看主視覺、海報和社群圖文怎麼列單價與數量。比較 78,000 元初版和 87,400 元修訂版，試著切換到客戶端確認定稿。',
+      intro: '設計報價單先寫客戶、版本、報價日期和有效期限，再依交付項目列出數量、單價與金額。把整案折扣放在小計之後，另列付款時點和修改範圍。客戶拿到兩份報價時，就能看出價格為什麼改變。',
+      trial: '試算這份設計報價單',
+      check: {
+        caption: '活動設計報價單範例，修訂版 V.02（新台幣）',
+        columns: ['交付項目','數量 × 單價','金額'],
+        rows: [
+          ['主視覺設計','1 × 42,000','42,000'],
+          ['活動海報設計','2 × 12,000','24,000'],
+          ['周邊商品設計','2 × 6,000','12,000'],
+          ['社群圖文套版','4 × 3,500','14,000'],
+          ['小計','共四項','92,000'],
+          ['整案折扣','92,000 × 5%','−4,600'],
+          ['報價總額','小計扣掉折扣','87,400']
+        ],
+        tip: '試用資料中的金額只為示範計算。自己寫報價時，請列清楚原始檔是否交付、包含幾次修改，以及印刷費和稅費如何處理。'
+      },
+      heading: '客戶多要四組社群圖，為什麼只多了 9,400 元？',
+      steps: [
+        ['找出舊版少了哪一列', '在映樣的「版本紀錄」選 V.01。這版 只有前三項，共 78,000 元。讀取客戶回饋後，回到 V.02 草稿，核對最後一項是四組社群圖文套版。'],
+        ['先加項目，再算整案折扣', '新增 14,000 元後，小計為 92,000 元。整份報價打 95 折，折扣欄填 5。扣掉 4,600 元後是 87,400 元，比舊版多 9,400 元。只對新增項目打折會算出不同的總額。'],
+        ['用客戶的畫面核對', '按「送交客戶檢閱」，再按「切換至客戶檢閱」。核對版本、交付範圍、總額與期限。還要調整時可以「要求修改」。這次先走確認流程。'],
+        ['確認哪一版可以下載', '依序按「確認報價」和「確認並鎖定」。V.02 鎖定後，選「下載定稿 · HTML」。在這份試用的付款安排中，簽核時和尾款各為 43,700 元。試用不會寄給真實客戶或收款。']
+      ],
+      question: '要把這份報價單當範本，怎麼寫一列才清楚？',
+      answer: '可以照「交付項目、檔案規格、數量、單價、小計」排列。例如「活動海報設計，A1 印刷完稿與數位海報，2 款，每款 12,000 元，小計 24,000 元」。再寫一行版本差異，像是「V.02 新增四組社群圖文，整案折扣 5%」。把定稿和修改前的版本分開保存。',
+      action: '回到映樣核對版本'
+    },
+    en: {
+      title: 'Design quote example with line items, a discount and client approval',
+      description: 'Compare a design quote for NT$78,000 with a revision for NT$87,400. Check quantities, apply a project discount and approve the right version as the client.',
+      intro: 'Start a design quote with the client, version, issue date and expiry date. Give each deliverable a quantity, unit price and line total. Put any project discount below the subtotal and explain payment dates and revisions. A client can then tell what changed between quotes.',
+      trial: 'Try this design quote',
+      check: {
+        caption: 'Event design quote, revision V.02 (NT$)',
+        columns: ['Deliverable','Qty × unit price','Amount'],
+        rows: [
+          ['Key visual design','1 × 42,000','42,000'],
+          ['Festival poster','2 × 12,000','24,000'],
+          ['Merchandise design','2 × 6,000','12,000'],
+          ['Social templates','4 × 3,500','14,000'],
+          ['Subtotal','Four items','92,000'],
+          ['Discount','92,000 × 5%','−4,600'],
+          ['Quote total','After discount','87,400']
+        ],
+        tip: 'These are sample figures. In your own quote, specify source files, revision rounds and how you handle printing charges and taxes.'
+      },
+      heading: 'Why do four extra templates add only NT$9,400?',
+      steps: [
+        ['Check what changed', 'Choose V.01 under Version history in Proof. It has only the first three items for NT$78,000. Read the client feedback, then check the four social templates on the V.02 draft.'],
+        ['Apply the discount to the full project', 'Adding NT$14,000 brings the subtotal to NT$92,000. Enter 5 for a 5% discount. Subtract NT$4,600 to get NT$87,400, up NT$9,400 from V.01. Discounting just the templates would give a different total.'],
+        ['Read the quote as the client', 'Select Send for review and Open client review. Check the version, scope, amount and expiry. Request changes if something is wrong. For this example, continue to approval.'],
+        ['Download the approved version', 'Select Approve quote and then Approve and lock. Download HTML saves the final V.02 quote. This example splits the fee into two payments of NT$43,700. The trial never contacts a real client or collects money.']
+      ],
+      question: 'How can I reuse this format?',
+      answer: 'Give the deliverable, file specifications, quantity, unit price and line total on one line. For example, two festival posters with A1 artwork and digital copies at NT$12,000 each come to NT$24,000. Add a revision note such as “V.02 adds four social templates and a 5% project discount.” Keep the signed version separate from drafts.',
+      action: 'Check versions in Proof'
+    }
+  },
+  {
+    slug: 'salon-booking', project: 'bloom',
+    zh: {
+      title: '美業預約系統怎麼試？用剪髮、染髮和改期核對空檔',
+      description: '在美髮線上預約系統裡，試試同一位設計師中午能剪髮卻不能染髮的情況，再到櫃檯排班確認改期後有沒有釋出原時段。',
+      intro: '試用美業預約系統時，可以先選同一位設計師和日期，只換服務項目。在留白髮所的示範班表，午休是 13:00 到 14:00。中午 12 點留得下 60 分鐘剪髮，150 分鐘的染髮就會跨過午休。',
+      trial: '試用美髮預約系統',
+      check: {
+        caption: '後天的 Mina，尚未加入任何預約時（台北時間）',
+        columns: ['服務','預計起訖','可預約嗎？'],
+        rows: [
+          ['質感剪髮','12:00–13:00','可以'],
+          ['單色染髮','12:00–14:30','跨午休'],
+          ['單色染髮','14:00–16:30','可以'],
+          ['單色染髮','17:30–20:00','超過打烊時間']
+        ],
+        tip: '這間示範店 19:30 打烊，時段每半小時一格。單色染髮最後可從 17:00 開始。表中跨午休或超過打烊時間的選項不會出現在可預約清單。'
+      },
+      heading: '把一筆剪髮從中午改到下午',
+      steps: [
+        ['比較兩個服務的清單', '從「線上預約」選單色染髮，指定 Mina，日期選後天。確認可選 14:00，找不到 12:00。回到服務選擇，改選質感剪髮，仍選 Mina 和後天。'],
+        ['記下同一筆預約', '選 12:00，用虛構別名「小葉」確認預約。記下預約編號，按「查看櫃檯排班」。在 Mina 欄找出 12:00 到 13:00 這一筆。'],
+        ['改期後查看原時段', '點這筆預約，按「改期」。日期仍選後天，改成 14:00，按「確認改期」。回到「預約查詢」，用原編號查看新時間。'],
+        ['用下一位客人的角度檢查', '重新選質感剪髮、Mina 和後天。12:00 應重新開放，14:00 和 14:30 都會重疊，15:00 才能接下一位。單看可選清單即可，不用再預約一次。']
+      ],
+      question: '選線上預約系統，怎麼測試取消後的排班？',
+      answer: '在櫃檯選剛改到 14:00 的那筆，按「取消預約」和「確認取消」。再次查看 Mina 的剪髮時段，14:00 和 14:30 都應恢復。比較不同系統時，可用同樣的服務時間，記錄顧客可選的時段、櫃檯顯示的預約編號和修改後的狀態。',
+      action: '到留白髮所試一次改期'
+    },
+    en: {
+      title: 'How to test salon booking software with two services and a reschedule',
+      description: 'Compare a haircut with a longer color booking. Move a visit to the afternoon, check the front desk and see whether the original slot reopens.',
+      intro: 'Keep the stylist and day fixed and change just the service. At Bloom the lunch break runs from 13:00 to 14:00. A 60-minute haircut at noon fits. A 150-minute color appointment would run through lunch.',
+      trial: 'Try salon bookings',
+      check: {
+        caption: 'Mina, two days from today before you book (Taipei time)',
+        columns: ['Service','Time range','Available?'],
+        rows: [
+          ['Haircut','12:00–13:00','Yes'],
+          ['Single color','12:00–14:30','Lunch break'],
+          ['Single color','14:00–16:30','Yes'],
+          ['Single color','17:30–20:00','After closing']
+        ],
+        tip: 'Bloom closes at 19:30 and offers starts every half hour. The last possible start for a color service is 17:00. Times that run into lunch or past closing stay off the list.'
+      },
+      heading: 'Move a haircut from noon to the afternoon',
+      steps: [
+        ['Compare the choices', 'Under Book, select Single color with Mina two days from today. Look for 14:00. Noon should be missing. Return to the services, select Haircut, then pick Mina and the same day.'],
+        ['Save the reference', 'Choose 12:00 and confirm with a fictional nickname such as Leaf. Write down the booking reference. Select View at desk and find the appointment from 12:00 to 13:00 under Mina.'],
+        ['Move the appointment', 'Open the booking, select Reschedule, keep the date and choose 14:00. Select Confirm change. Under Bookings, search by the original reference to check the new time.'],
+        ['Check what another customer sees', 'Look up another haircut with Mina on the same day. Noon should be free again. Starts at 14:00 and 14:30 would overlap. The next free start after that appointment is 15:00. Just check the list without booking.']
+      ],
+      question: 'How can I test what happens after a cancellation?',
+      answer: 'At the front desk select the 14:00 visit, then Cancel booking and Confirm cancellation. Check that haircuts can start at both 14:00 and 14:30 again. When comparing systems, record what the customer can select, the booking reference at the desk and the final status.',
+      action: 'Reschedule a visit at Bloom'
+    }
+  },
+  {
+    slug: 'repair-dispatch', project: 'relay',
+    zh: {
+      title: '維修派工單範本與派工系統試用，從指派技師到核帳',
+      description: '用一張到府維修工單，試著找出同時段衝突的技師，登錄工資和兩份材料，再由主管核對 1,300 元、結案與列印完工單。',
+      intro: '維修派工單先記工單編號、到府日期和時段、服務地點、設備、故障說明與負責技師。接案後，沿用同一個編號補上到場紀錄、工料、完工摘要與核帳狀態。用巡修的 R-1053 試一次，就能從客服一路對到主管。',
+      trial: '試用維修派工系統',
+      check: {
+        caption: 'R-1053 派工單範例，當天 17:00 到 19:00',
+        columns: ['欄位','示範內容','核對重點'],
+        rows: [
+          ['派工','松山區冷氣','出風不冷'],
+          ['負責技師','林子安','無時段衝突'],
+          ['工資','檢修 1 × 800','800 元'],
+          ['材料','零件 2 × 250','500 元'],
+          ['工料合計','800 ＋ 500','1,300 元']
+        ],
+        tip: '工資和材料是練習填寫的示意金額。找單時先核對 R-1053，主管的待核對清單裡還有其他工單。'
+      },
+      heading: '怎麼知道同一位技師有沒有被排到兩次？',
+      steps: [
+        ['確認時間和技師', '在「客服派工」找到 R-1053，按「指派」。保留當天 17:00 這個時段。陳柏宇已排 R-1046，這一格會顯示衝突。選可指派的林子安，按「確認指派」。'],
+        ['跟著工單編號接案', '切到「技師出勤」，選林子安和同一天。找到 R-1053 的工單明細，依序按「確認接案」和「確認到場」。如果畫面先列出其他行程，回到這個編號繼續。'],
+        ['分兩列回報工料', '在「填寫工料與完工摘要」選工資，名稱填「檢修」、數量 1、單價 800。按「新增工料」，類別改材料，填「零件」、數量 2、單價 250。摘要可填「已完成示範檢修」。核對合計 1,300 元，再按「提交完工，送主管核對」。'],
+        ['只核對剛才那張單', '打開「主管核帳」，從「待核對工單」選 R-1053。確認材料單價 250 元、數量 2、合計 500 元。連同工資共 1,300 元，勾選核對後按「確認結案」，再從紀錄開啟「列印完工單」。']
+      ],
+      question: '比較派工系統時，除了總金額還要查什麼？',
+      answer: '試著依工單編號找回原本的預約時段、接案和到場時間、負責技師、每列工料與最後的核帳狀態。交班時，這些欄位能幫下一位同事分清楚哪張單還在等主管核對，哪張已經結案。此試用不會派出真實技師。',
+      action: '到巡修找 R-1053'
+    },
+    en: {
+      title: 'Repair work order example from dispatch to final review',
+      description: 'Test a dispatch conflict, record labor and two parts, check an NT$1,300 service total and print the closed order in a repair dispatch demo.',
+      intro: 'Start a work order with a reference, date, time window, service location, appliance, fault and technician. Use the same number for arrival, parts, labor, a summary of the work and the final review. Follow R-1053 through Relay to see the handover.',
+      trial: 'Try repair dispatch',
+      check: {
+        caption: 'Work order R-1053 for today, 17:00 to 19:00',
+        columns: ['Field','Example','Check'],
+        rows: [
+          ['Dispatch','Songshan AC','Not cooling'],
+          ['Technician','Ian Lin','Available'],
+          ['Labor','Visit 1 × 800','NT$800'],
+          ['Parts','Part 2 × 250','NT$500'],
+          ['Total','800 + 500','NT$1,300']
+        ],
+        tip: 'Use these sample amounts for practice. Look for R-1053 because the billing desk has other orders awaiting review.'
+      },
+      heading: 'Does the system flag a double booking?',
+      steps: [
+        ['Check the time and technician', 'In Dispatch find R-1053 and select Assign. Keep today at 17:00. Bo Chen has R-1046 in that window and appears as booked. Choose Ian Lin and select Confirm assignment.'],
+        ['Follow the same order number', 'In Field choose Ian Lin and the same date. Open the details for R-1053, then select Accept job and Check in, in that order. If another stop appears first, return to R-1053 to continue.'],
+        ['Record the charges separately', 'Open Complete report. Enter one labor item named Visit at 800. Select Add item, switch to Part and enter two units named Part at 250 each. Use “Demo visit complete” for the summary. Check NT$1,300, then select Submit for review.'],
+        ['Review one order at a time', 'Go to Billing and find R-1053 under Awaiting review. Two parts at NT$250 come to NT$500. Including labor, the order totals NT$1,300. Tick the verification box and select Close order. Open the record and choose Print report.']
+      ],
+      question: 'What should a dispatcher be able to look up later?',
+      answer: 'Use the order number to find the original appointment, acceptance, arrival, technician, itemized charges and final review status. This helps the next shift separate submitted reports from closed orders. The trial never dispatches a real technician.',
+      action: 'Find R-1053 in Relay'
+    }
+  },
+  {
     slug: 'class-waitlist', project: 'kiln',
     zh: {
       title: '課程候補怎麼遞補？用兩人同行測試取消與補位',
