@@ -4,14 +4,15 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { printEntry, printNotes, printReference } from './print-reference.mjs';
 import { compareGlass, glassNotes } from './glass-reference.mjs';
+import { defaults, labels, measure } from './sofa-fit.mjs';
 
 // These are working examples from the interactive sites. Keep them in the
 // Visuals build only. The Studio apps also use the original product templates.
 const notes = {
   forma: {
     zh: [
-      '用房間照片模擬家具擺設｜3D 沙發、圓几試擺・見間 FORMA',
-      '選範例房或自己的房間照片，試擺沙發、低椅、圓几和立燈，調整比例後下載搭配圖。用一面 3 公尺的牆示範如何核對家具寬度。可不開相機。',
+      '雙人、三人沙發尺寸怎麼選？牆寬試算與房間照片試擺｜見間 FORMA',
+      '輸入牆面淨寬和左右留白，比較雙人沙發、三人沙發靠牆能不能放。用 240 公分的牆示範怎麼量含扶手的外寬，再用房間照片模擬家具擺設，下載沙發和圓几的搭配圖。',
       '怎麼用房間照片試擺沙發？',
       '選「疊嶼沙發」，點「看材質與試擺」。先用範例房調整位置，再換成自己的 JPG、PNG、WebP 或 AVIF 照片，不必開相機。一般模式最多可放四件家具。試著加一張圓几，下載搭配圖比較動線。',
       '試擺圖是手動縮放，請另外量牆面和地板。疊嶼沙發寬 224、深 96、高 76 公分。假設牆面淨寬 3 公尺，換成 300 公分，扣掉沙發寬度，兩邊合計剩 76 公分。若沙發置中，每側剩 38 公分。'
@@ -257,7 +258,14 @@ export function describeWork(html, locale, slug) {
     main = main.replace(heading, heading+'\n            <a id="gq-to-area" href="#gq-note">'+
       (en?'Area conversion and tables':'坪數換算與對照表')+' ↓</a>');
   }
-  const module = slug==='sill'?'\n<script type="module" src="./area-converter.mjs"></script>':'';
+  if (slug==='forma') {
+    const collection = '<div id="collection">';
+    assert.equal(main.split(collection).length,2);
+    main = main.replace(collection, '<a id="gq-fit-link" href="#gq-fit">'+
+      (en?'Compare sofa widths against your wall':'量牆寬，比較雙人與三人沙發尺寸')+' ↓</a>\n    '+collection);
+  }
+  const module = slug==='sill'?'\n<script type="module" src="./area-converter.mjs"></script>':
+    slug==='forma'?'\n<script type="module" src="/sofa-fit.mjs"></script>':'';
   return next+style+(slug==='sill'?areaStyle:slug==='forma'?sofaStyle:'')+'\n'+main.replace('</main>',body+module+'\n</main>');
 }
 
@@ -268,9 +276,43 @@ function switchReference(en) {
   return `<p>${escape(text)}</p>`;
 }
 
-const sofaStyle = '<style>#gq-note h3{margin:1.5em 0 .4em;font:600 1.125rem/1.6 system-ui,sans-serif;color:inherit;letter-spacing:normal}</style>';
+const sofaStyle = `<style>
+#gq-note h3{margin:1.5em 0 .4em;font:600 1.125rem/1.6 system-ui,sans-serif;color:inherit;letter-spacing:normal}
+#gq-fit-link{display:inline-block;font-size:1rem;text-decoration:underline;text-underline-offset:.24em;min-height:44px;padding:.55em 0;margin:0 0 1em}
+#gq-fit{scroll-margin-top:2rem}
+#gq-fit-fields{border:0;border-block:1px solid #cfc8b9;margin:1.5rem 0;padding:1em 0;min-inline-size:0;font:inherit}
+#gq-fit-fields legend{font-weight:600;max-inline-size:100%;padding-inline-end:1em}
+#gq-fit-fields .gq-fit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em;align-items:end}
+#gq-fit-fields input{display:block;width:100%;min-width:0;min-height:44px;margin-top:.25em;padding:.5em .7em;font:inherit;font-size:max(1rem,16px);line-height:1.4;color:inherit;background:#fff;border:1px solid #797267;border-radius:0}
+#gq-fit-fields input[aria-invalid=true]{border:2px solid #a52809}
+#gq-fit-fields input:focus-visible,#gq-fit:focus-visible{outline:3px solid #0861a7;outline-offset:3px}
+#gq-fit-fields [role=status]{font-variant-numeric:tabular-nums;margin:.85em 0}
+#gq-fit-fields [data-fit-line]{margin:.22em 0}
+#gq-fit-fields [data-fit-line]:first-child{font-weight:650}
+#gq-fit-fields button{padding:.4em 1em;border:1px solid currentColor;min-height:44px;max-width:100%;font:inherit}
+@media(max-width:32rem){#gq-fit-fields .gq-fit-grid{grid-template-columns:1fr}}
+</style>`;
 
 function sofaReference(en) {
-  return `<h3>${en?'Will the sofa and coffee table fit together?':'量完沙發尺寸，前面還放得下圓几嗎？'}</h3>
+  const t=(zh,english)=>en?english:zh;
+  const fields = Object.entries(defaults).map(([key,value])=>
+    `<label for="gq-fit-${key}">${labels[key][+en]} (cm)<input id="gq-fit-${key}" type="text" inputmode="decimal" autocomplete="off" value="${value}" aria-describedby="gq-fit-tip"></label>`).join('\n      ');
+  const results = measure(defaults,en).lines.map(line=>'<p data-fit-line>'+line+'</p>').join('\n      ');
+  return `<h3 id="gq-fit" tabindex="-1">${t('雙人沙發和三人沙發尺寸差多少？','How much wider is a three-seat sofa?')}</h3>
+  <p>${t('以 IKEA 台灣的 KIVIK 灰米色 Gislatorp 為例，雙人座外寬 190 公分，三人座外寬 228 公分，相差 38 公分。兩款的座面寬各為 140、180 公分。量牆時請看含扶手的外寬，其他款式可以換成自己的數字。','For example, IKEA Taiwan lists the grey-beige KIVIK Gislatorp two-seater at 190 cm wide and the three-seater at 228 cm, a difference of 38 cm. Their seats measure 140 cm and 180 cm respectively. Compare the outside widths including the arms. Enter the dimensions of your own choices below.')}</p>
+  <p>${t('先量門框到櫃子之間能用的牆寬。假設有 240 公分，左右各想留 10 公分，外寬上限就是 240 − 10 − 10 ＝ 220 公分。留白可依需求調整。','Measure the clear wall between obstacles such as a door frame and a cabinet. With 240 cm of wall and a 10 cm gap at each end, the maximum width is 240 − 10 − 10 = 220 cm. Choose your own gaps.')}</p>
+  <fieldset id="gq-fit-fields" lang="${t('zh-Hant','en')}" disabled>
+    <legend>${t('靠牆放得下嗎？','Will it fit along the wall?')}</legend>
+    <div class="gq-fit-grid">
+      ${fields}
+    </div>
+    <p id="gq-fit-tip">${t('請填公分，最多一位小數。兩邊貼齊時，每側留白填 0。','Use centimetres to one decimal place. For no gap, enter 0.')}</p>
+    <div role="status" aria-atomic="true">
+      ${results}
+    </div>
+    <button type="button" data-fit-reset>${t('還原範例','Restore example')}</button>
+  </fieldset>
+  <p>${t('這裡只比牆面寬度。還要核對沙發深度、開門方向和搬運路線。照片試擺使用展間的疊嶼沙發。','This compares widths only. Check depth, door swing and the delivery route separately. The photo preview uses the showroom’s Fold sofa.')}</p>
+  <h3>${en?'Will the sofa and coffee table fit together?':'量完沙發尺寸，前面還放得下圓几嗎？'}</h3>
   <p>${en?'Suppose the room is 300 cm deep. Start with the sofa against the wall and leave the 45 cm gap specified for the 84 cm Tide table. That leaves 300 − 96 − 45 − 84 = 75 cm beyond the table. If the sofa sits 10 cm away from the wall, the remaining space drops to 65 cm. Mark the edges on the floor with tape and check the door swing.':'假設房間淨深 300 公分，沙發先靠牆，依汐紋圓几的說明，在沙發和這張直徑 84 公分的圓几之間留 45 公分。圓几另一側剩下 300 − 96 − 45 − 84 ＝ 75 公分。若沙發要離牆 10 公分，就只剩 65 公分。可以用紙膠帶在地上標出邊界，試走一次，再看看門能不能完全打開。'}</p>`;
 }
