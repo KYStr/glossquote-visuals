@@ -76,12 +76,27 @@ for(const url of sitemap) {
   assert(head.includes('property="og:description" content="'+desc+'"'),url);
   assert(!/<script|\bhidden\b|display:none/i.test(note),url);
   const links = [...note.matchAll(/<a href="([^"]+)"/g)].map(match => new URL(match[1],url));
-  assert.equal(links.length,slug === 'sill' || printWorks.includes(slug) ? 2 : 1);
+  assert.equal(links.length,slug === 'sill' || slug === 'prism-materials' || printWorks.includes(slug) ? 2 : 1);
   for(const next of links) {
     if (next.hash) assert(html.includes('id="'+next.hash.slice(1)+'"') || next.hash === '#works',url);
     const destination = new URL(next);
     destination.hash='';
     assert(sitemap.includes(destination.href) && destination.pathname.startsWith('/'+locale+'/'),url);
+  }
+  if (slug === 'prism-materials') {
+    const enPage = locale === 'en';
+    assert(head.includes("style-src 'self'") && !/<style\b| style="/i.test(html),url);
+    assert.equal(html.split('id="gq-glass" href="#gq-note"').length,2,url);
+    assert(html.includes('id="gq-note" class="frame section" aria-labelledby="gq-question" tabindex="-1"'),url);
+    assert(html.indexOf('id="gq-glass"') < html.indexOf('class="hero-figure"'),url);
+    assert(html.indexOf('id="materials"') < html.indexOf('id="gq-note"'),url);
+    assert(html.indexOf('id="gq-note"') < html.indexOf('id="sample-builder"'),url);
+    assert.deepEqual(links.map(a=>a.href),[url+'#materials',url+'#sample-builder'],url);
+    for(const term of (enPage?['Reeded glass','Frosted glass','2 cm','30 cm','Add to list','Download sample brief']:
+      ['長虹玻璃','霧面玻璃','壓花玻璃','2 公分','30 公分','加入清單','下載選樣需求'])) assert(note.includes(term),term);
+    const options = [...html.matchAll(/data-code="([^"]+)"[^>]*>.*?<h3 data-name>([^<]+)<\/h3>/gs)];
+    assert.equal(options.length,3,url);
+    for(const [,code,label] of options) assert(note.includes('>'+code+'</span><h3>'+label+'</h3>'),code);
   }
   if (printWorks.includes(slug)) {
     const card=slug==='paper-light';

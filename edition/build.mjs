@@ -4,7 +4,7 @@ import { mkdir, readFile, copyFile, readdir, writeFile } from 'node:fs/promises'
 import { join, dirname, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { gallery, origin, projects } from './gallery.mjs';
-import { describeWork, discoveryRelease, printWorks } from './discovery.mjs';
+import { describeWork, discoveryRelease, archiveGuides } from './discovery.mjs';
 
 // Compose the verified 19-work release and the commercial sites. All paths
 // are relative to this checkout. Never publish the server, private QA or .git.
@@ -40,7 +40,7 @@ await copy(original,'');
 await put('edition.css',null,join(repo,'edition/edition.css'));
 for (const asset of ['print-dimensions.css','print-dimensions.mjs']) await put(asset,null,join(repo,'edition',asset));
 // The archive already provides both locales, assets, canonical links and sitemap entries.
-for (const locale of ['zh-hant','en']) for (const slug of printWorks) {
+for (const locale of ['zh-hant','en']) for (const slug of archiveGuides) {
   const file=locale+'/works/'+slug+'/index.html';
   await put(file, describeWork(await readFile(join(original,file),'utf8'),locale,slug));
 }

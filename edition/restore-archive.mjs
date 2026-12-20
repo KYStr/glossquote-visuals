@@ -1,5 +1,6 @@
-// Reconstruct the exact pre-split static release on a new checkout. The six
-// replaced files are inlined. Only unchanged, hash-pinned public assets are fetched.
+// Reconstruct the exact pre-split static release on a new checkout. Inlined
+// originals include any page whose current public HTML has an edition guide.
+// Only unchanged, hash-pinned public assets are fetched.
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile, lstat } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
