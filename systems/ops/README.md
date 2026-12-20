@@ -4,9 +4,9 @@
 
 ## 公開索引的範圍
 
-伺服器預設回傳 `X-Robots-Tag: noindex, nofollow`。僅正式的 `https://demo.glossquote.com` 解除首頁、三篇操作指南及其 `?lang=en` 版本的限制。這八個頁面使用固定的作品與教學資料。登入、團隊、試用介面、API、未列入的網址及預覽站保留限制。存取權限由原有身分檢查與資料隔離負責。
+伺服器預設回傳 `X-Robots-Tag: noindex, nofollow`。僅正式的 `https://demo.glossquote.com` 解除首頁、四篇操作指南（餐飲點餐、進銷存、課程候補、房務交接）及其 `?lang=en` 版本的限制。這十個頁面使用固定的作品與教學資料。登入、團隊、試用介面、API、未列入的網址及預覽站保留限制。存取權限由原有身分檢查與資料隔離負責。
 
-發布前從專案根目錄執行 `node --test systems/tests/studio-indexing.test.mjs`，再執行完整測試。發布後檢查 `/robots.txt` 含正確的 Sitemap 行、`/sitemap.xml` 僅列上述八頁。抽查每頁的繁英切換、原始 HTML 的標題和內容、canonical、自訂試用連結和標頭。確認 `/team/`、`/api/team/me` 及試用介面仍有 noindex，且正式網域以外的預覽不開放索引。若代理層額外加上限制，先核對實際 HTTP 回應及規則範圍。
+發布前從專案根目錄執行 `node --test systems/tests/studio-indexing.test.mjs`，再執行完整測試。發布後檢查 `/robots.txt` 含正確的 Sitemap 行、`/sitemap.xml` 僅列上述十頁。餐飲與進銷存指南的雙語核對表須與試用程式的實際算例相符，兩個試用入口均須保留語系。抽查每頁的繁英切換、原始 HTML 的標題和內容、canonical、自訂試用連結和標頭。確認 `/team/`、`/api/team/me` 及試用介面仍有 noindex，且正式網域以外的預覽不開放索引。若代理層額外加上限制，先核對實際 HTTP 回應及規則範圍。
 
 ## 環境與更新
 

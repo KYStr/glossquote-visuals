@@ -67,6 +67,26 @@ export function studioHome(template, english) {
     .replace('<!-- studio-guides -->',moreGuides(english));
 }
 
+// Only these fixed examples are rendered here. They never use a visitor's data.
+function trialCheck(text, href, english) {
+  if (!text.check) return '';
+  const {caption,columns,rows,tip} = text.check;
+  const headings = columns.map(col => `<th scope="col">${col}</th>`).join('');
+  const body = rows.map(([step,...values]) =>
+    `<tr><th scope="row">${step}</th>${values.map(value => `<td>${value}</td>`).join('')}</tr>`);
+  return `
+      <div class="trial-check">
+        <a class="primary" href="${href}">${text.trial} ↗</a>
+        <p>${english ? 'No signup required for an individual trial. Use fictional data only.' : '個人試用免註冊，請只填虛構資料。'}</p>
+        <table>
+          <caption>${caption}</caption>
+          <thead><tr>${headings}</tr></thead>
+          <tbody>${body.join('\n')}</tbody>
+        </table>
+        <p>${tip}</p>
+      </div>`;
+}
+
 function guidePage(guide, english) {
   const lang = english ? 'en' : 'zh-Hant';
   const suffix = english ? '?lang=en' : '';
@@ -92,7 +112,7 @@ function guidePage(guide, english) {
     <article class="frame workflow">
       <a href="/${suffix}#systems">← ${english ? 'All systems' : '所有試用系統'}</a>
       <h1>${text.title}</h1>
-      <p>${text.intro}</p>
+      <p>${text.intro}</p>${trialCheck(text,'/'+guide.project+'/'+suffix,english)}
       <h2>${text.heading}</h2>
       <ol>${text.steps.map(([name,detail]) => `<li><h3>${name}</h3><p>${detail}</p></li>`).join('\n')}</ol>
       <h2>${text.question}</h2>

@@ -6,7 +6,19 @@ export const guides = [
     zh: {
       title: '餐飲 POS 系統怎麼比較？用一桌兩張單試點餐、出餐和結帳',
       description: '線上試用餐飲 POS 系統，用同桌加點核對口味加價、廚房出單與合併結帳。兩張單共 345 元，收 500 元應找 155 元。附現場試機的核對方式。',
-      intro: '比較餐飲 POS 系統，可以請店員先送一張單，再替同桌加點一份加價的餐點。到廚房看兩張單能否分開出餐，回櫃檯看能否一次結清。用這個方法，連口味加價是否漏算也能一起查。',
+      intro: '試用餐廳的點餐系統時，先替第 8 桌送一張單，再替同桌加點一份有口味加價的餐點。到廚房看兩張單能否分開出餐，回櫃檯看能否一次結清。兩張單應收 345 元，拿 500 元結帳，應找 155 元。',
+      trial: '試用點餐系統',
+      check: {
+        caption: '第 8 桌的兩張單和找零（新台幣）',
+        columns: ['項目','算法','金額'],
+        rows: [
+          ['月見牛丼','招牌原味',180],
+          ['若雞唐揚','150 ＋ 15',165],
+          ['合併結帳','180 ＋ 165',345],
+          ['找零','500 − 345',155]
+        ],
+        tip: '試著只出第一道菜就結帳。這套示範會等唐揚雞也出餐，才讓櫃檯收款。'
+      },
       heading: '第 8 桌加點了一份唐揚雞',
       steps: [
         ['先送第一張單', '在炭町選第 8 桌，點一份招牌原味的月見牛丼。打開「明細」，核對 180 元，按「送出訂單」。記下桌號和單號。'],
@@ -22,6 +34,18 @@ export const guides = [
       title: 'How to compare restaurant POS systems with two orders at one table',
       description: 'Try a restaurant POS with one table, two tickets and a paid extra. Check the kitchen queue, a combined NT$345 bill and NT$155 in change.',
       intro: 'Place an order, then add a dish with a paid extra at the same table. Check that the kitchen can serve each ticket separately and that the cashier can settle both together. The extra should appear exactly once on the bill.',
+      trial: 'Try the restaurant POS',
+      check: {
+        caption: 'Table 8 · Two tickets and change (NT$)',
+        columns: ['Item','Calculation','Amount'],
+        rows: [
+          ['Beef &amp; egg rice bowl','House style',180],
+          ['Chicken karaage','150 + 15',165],
+          ['Both tickets','180 + 165',345],
+          ['Change','500 − 345',155]
+        ],
+        tip: 'Try settling the bill after serving just the bowl. This demo waits for the chicken to be served before the cashier can take payment.'
+      },
       heading: 'Table 8 adds a side of chicken',
       steps: [
         ['Send the first ticket', 'In Sumimachi, select table 8 and add a beef and egg rice bowl, house style. Open the cart, check the NT$180 total and place the order. Note the table and ticket numbers.'],
@@ -37,9 +61,21 @@ export const guides = [
   {
     slug: 'inventory-shortage', project: 'stockroom',
     zh: {
-      title: '進銷存缺貨怎麼補？從銷貨單算出採購量',
+      title: '進銷存系統怎麼試？用一張銷貨單核對採購和庫存',
       description: '用一張 70 公斤的咖啡豆訂單試用進銷存系統。從下單、收貨到出貨，檢查在途量、可用量和安全庫存，算出該補 6 公斤還是 36 公斤。',
       intro: '客戶要 70 公斤曼特寧，倉庫有 64 公斤可用。只想交這張單，還缺 6 公斤。交貨後想再留 30 公斤，就要採購 36 公斤。小公司挑進銷存系統時，可以拿同一張訂單試兩次，看看採購和倉管人員各自會看到什麼。',
+      trial: '試用進銷存系統',
+      check: {
+        caption: '只補足這張訂單，逐步核對庫存（公斤）',
+        columns: ['操作後','現有','在途','缺貨'],
+        rows: [
+          ['接單 70 公斤',64,0,6],
+          ['採購 6 公斤',64,6,6],
+          ['收到 6 公斤',70,0,0],
+          ['出貨 70 公斤',0,0,0]
+        ],
+        tip: '現有量是倉庫裡的貨。接單後，64 公斤已全數保留給這張單，能接新單的可用量是 0。'
+      },
       heading: '用庫存管理系統追一張訂單，採購後為什麼還顯示缺貨？',
       steps: [
         ['找出可用量', '在新試用案例查印尼曼特寧（ID-008）。期初有 72 公斤，先前出貨 8 公斤，目前現有 64 公斤。沒有其他未出貨訂單保留這批貨，因此 64 公斤都可用。'],
@@ -56,6 +92,18 @@ export const guides = [
       title: 'How much stock should you reorder for a short sales order?',
       description: 'Test an inventory system with a 70 kg coffee order. Track incoming and reserved quantities to decide whether to buy 6 kg or 36 kg.',
       intro: 'A customer wants 70 kg of Mandheling. With 64 kg available, you need 6 kg to fill this order. To keep 30 kg on hand afterwards, you need 36 kg. Try both scenarios in Stockroom to see what the buyer and the warehouse team each need to check.',
+      trial: 'Try the inventory system',
+      check: {
+        caption: 'Stock levels when you buy just enough to fill the order (kg)',
+        columns: ['After','On hand','In transit','Short'],
+        rows: [
+          ['Sale of 70 kg',64,0,6],
+          ['Order 6 kg',64,6,6],
+          ['Receive 6 kg',70,0,0],
+          ['Ship 70 kg',0,0,0]
+        ],
+        tip: 'On hand counts the beans in the warehouse. The sale reserves all 64 kg, leaving nothing available for a new customer.'
+      },
       heading: 'Why is the sales order still short after a purchase?',
       steps: [
         ['Check availability', 'Find Indonesia Mandheling (ID-008) in a fresh demo. An earlier shipment used 8 kg from the opening balance of 72 kg. No other open orders have reserved this batch, leaving 64 kg available.'],
